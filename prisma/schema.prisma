@@ -75,6 +75,8 @@ model User {
   riddleRoomsHosted       RiddleRoom[]          @relation("riddleRoomHost")
   riddleRoomMemberships   RiddleRoomMember[]    @relation("riddleRoomMember")
   riddleAttempts          RiddleAttempt[]       @relation("riddleAttempts")
+  smashKartRacesHosted    SmashKartRace[]       @relation("smashKartHost")
+  smashKartParticipations SmashKartParticipant[] @relation("smashKartParticipant")
 
   @@index([role, createdAt(sort: Desc)], map: "users_role_created_at_desc_idx")
   @@map("users")
@@ -1548,3 +1550,53 @@ model RiddleAttempt {
   @@index([roomId, submittedAt])
   @@map("riddle_attempts")
 }
+
+// -------- Smash Kart --------
+
+enum SmashKartRaceStatus {
+  LOBBY
+  COUNTDOWN
+  RACING
+  FINISHED
+  ABORTED
+}
+
+model SmashKartRace {
+  id         String              @id @default(uuid())
+  code       String              @unique
+  hostId     String              @map("host_id")
+  status     SmashKartRaceStatus @default(LOBBY)
+  maxPlayers Int                 @default(8) @map("max_players")
+  laps       Int                 @default(3)
+  fillBots   Boolean             @default(true) @map("fill_bots")
+  isPublic   Boolean             @default(true) @map("is_public")
+  startedAt  DateTime?           @map("started_at")
+  endedAt    DateTime?           @map("ended_at")
+  createdAt  DateTime            @default(now()) @map("created_at")
+
+  host         User                   @relation("smashKartHost", fields: [hostId], references: [id], onDelete: Cascade)
+  participants SmashKartParticipant[]
+
+  @@index([status, isPublic, createdAt])
+  @@map("smash_kart_races")
+}
+
+model SmashKartParticipant {
+  id           String    @id @default(uuid())
+  raceId       String    @map("race_id")
+  userId       String    @map("user_id")
+  color        String
+  rank         Int?
+  score        Int       @default(0)
+  bestLapMs    Int?      @map("best_lap_ms")
+  finishTimeMs Int?      @map("finish_time_ms")
+  finishedAt   DateTime? @map("finished_at")
+
+  race SmashKartRace @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  user User          @relation("smashKartParticipant", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([raceId, userId])
+  @@index([raceId])
+  @@map("smash_kart_participants")
+}
+

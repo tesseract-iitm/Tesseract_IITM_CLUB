@@ -253,6 +253,71 @@ export interface TypeWarsRoom {
   participants: GameParticipant[];
 }
 
+export interface SmashKartParticipant {
+  userId: string;
+  name: string;
+  avatar?: string | null;
+  color: string;
+  ready: boolean;
+  active: boolean;
+  rank: number | null;
+  score: number;
+  bestLapMs: number | null;
+  finishTimeMs: number | null;
+  finished: boolean;
+}
+
+export interface SmashKartStanding {
+  id: string;
+  userId: string | null;
+  name: string;
+  color: string;
+  isBot: boolean;
+  rank: number;
+  score: number;
+  lapsCompleted: number;
+  bestLapMs: number | null;
+  finishTimeMs: number | null;
+  finished: boolean;
+}
+
+export interface SmashKartRoom {
+  code: string;
+  status: GameRoomStatus;
+  hostUserId: string;
+  maxPlayers: number;
+  laps: number;
+  fillBots: boolean;
+  isPublic: boolean;
+  startedAt: number | null;
+  endedAt: number | null;
+  rematchCode: string | null;
+  participants: SmashKartParticipant[];
+  standings: SmashKartStanding[];
+}
+
+export interface SmashKartLobby {
+  code: string;
+  hostName: string;
+  playerCount: number;
+  maxPlayers: number;
+  laps: number;
+  fillBots: boolean;
+  createdAt: string;
+}
+
+export interface SmashKartHistoryEntry {
+  code: string;
+  rank: number | null;
+  score: number;
+  laps: number;
+  fillBots: boolean;
+  bestLapMs: number | null;
+  finishTimeMs: number | null;
+  humanCount: number;
+  endedAt: string | null;
+}
+
 export interface TriviaQuestionAdmin {
   id: string;
   prompt: string;
@@ -2412,6 +2477,27 @@ export const api = {
     }),
   getGameLeaderboard: (gameId: string, limit = 10) =>
     request<{ leaderboard: GameLeaderboardEntry[] }>(`/games/${gameId}/leaderboard?limit=${limit}`),
+
+  listSmashKartRooms: (token: string) =>
+    request<{ rooms: SmashKartLobby[] }>('/games/smash-kart/rooms', { token }),
+  getSmashKartHistory: (token: string) =>
+    request<{ history: SmashKartHistoryEntry[] }>('/games/smash-kart/history', { token }),
+  createSmashKartRoom: (
+    token: string,
+    data?: { maxPlayers?: number; laps?: number; fillBots?: boolean; isPublic?: boolean },
+  ) =>
+    request<{ code: string; room: SmashKartRoom }>('/games/smash-kart/rooms', {
+      method: 'POST',
+      body: JSON.stringify(data ?? {}),
+      token,
+    }),
+  joinSmashKartRoom: (code: string, token: string) =>
+    request<{ room: SmashKartRoom }>(`/games/smash-kart/rooms/${encodeURIComponent(code)}/join`, {
+      method: 'POST',
+      token,
+    }),
+  getSmashKartRoom: (code: string, token: string) =>
+    request<{ room: SmashKartRoom }>(`/games/smash-kart/rooms/${encodeURIComponent(code)}`, { token }),
 
   createTypeWarsRoom: (token: string, data?: { passageDifficulty?: GameDifficulty }) =>
     request<{ code: string; passage: { id: string; text: string; wordCount: number }; room: TypeWarsRoom }>('/games/type-wars/rooms', { method: 'POST', body: JSON.stringify(data ?? {}), token }),

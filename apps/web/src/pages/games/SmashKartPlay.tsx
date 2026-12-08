@@ -1,214 +1,297 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { Link, useSearchParams } from 'react-router-dom';
+import { io, type Socket } from 'socket.io-client';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  api,
+  SOCKET_URL,
+  type SmashKartHistoryEntry,
+  type SmashKartLobby,
+  type SmashKartRoom,
+  type SmashKartStanding,
+} from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import { PlayError, PlayShell } from './PlayShell';
-
-const TRACK_W = 960;
-const TRACK_H = 540;
-const TOTAL_LAPS = 3;
-const ITEM_RESPAWN_MS = 9000;
-const COUNTDOWN_SECS = 3;
-const MAX_RACE_TIME = 240;
-
-type Vec = { x: number; y: number };
-
-interface Kart {
-  id: string;
-  name: string;
-  color: string;
-  pos: Vec;
-  vel: Vec;
-  angle: number;
-  speed: number;
-  lap: number;
-  nextCheckpoint: number;
-  isPlayer: boolean;
-  finishedAt: number | null;
-  boostUntil: number;
-  hitUntil: number;
-}
-
-interface BananaPeel {
-  id: number;
-  pos: Vec;
-}
-
-interface ItemBox {
-  id: number;
-  pos: Vec;
-  active: boolean;
-  respawnAt: number;
-}
-
-type GameState = 'idle' | 'countdown' | 'racing' | 'finished';
-
-// Oval-ish track defined as inner/outer boundaries. We'll compute geometry from a centerline.
-// Centerline polyline (clockwise) — outlines a curved figure-8-ish track.
-const CENTERLINE: Vec[] = [
-  { x: 200, y: 120 },
-  { x: 460, y: 90 },
-  { x: 720, y: 110 },
-  { x: 860, y: 200 },
-  { x: 820, y: 330 },
-  { x: 660, y: 420 },
-  { x: 480, y: 430 },
-  { x: 300, y: 410 },
-  { x: 140, y: 330 },
-  { x: 110, y: 220 },
-];
-const TRACK_HALF_WIDTH = 56;
-
-const CHECKPOINTS = CENTERLINE.map((p, i) => ({ ...p, idx: i }));
-
-const AI_COLORS = ['#3bb0ff', '#5eff7a', '#a855f7', '#ff8a3b'];
-const AI_NAMES = ['CPU·NEON', 'CPU·VOLT', 'CPU·PIXEL', 'CPU·RUSH'];
-
-function dist(a: Vec, b: Vec): number {
-  return Math.hypot(a.x - b.x, a.y - b.y);
-}
-
-function pointToSegment(p: Vec, a: Vec, b: Vec): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const len2 = dx * dx + dy * dy;
-  if (len2 === 0) return dist(p, a);
-  let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2;
-  t = Math.max(0, Math.min(1, t));
-  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
-}
-
-function distanceToTrackCenter(p: Vec): number {
-  let min = Infinity;
-  for (let i = 0; i < CENTERLINE.length; i++) {
-    const a = CENTERLINE[i]!;
-    const b = CENTERLINE[(i + 1) % CENTERLINE.length]!;
-    min = Math.min(min, pointToSegment(p, a, b));
-  }
-  return min;
-}
-
-function formatTime(ms: number): string {
-  const s = Math.max(0, ms / 1000);
-  const mm = Math.floor(s / 60);
-  const ss = Math.floor(s % 60);
-  const cs = Math.floor((s * 100) % 100);
-  return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
-}
-
-function createKart(opts: Partial<Kart> & Pick<Kart, 'id' | 'name' | 'color' | 'isPlayer'>): Kart {
-  const start = CENTERLINE[0]!;
-  return {
-    pos: { x: start.x, y: start.y },
-    vel: { x: 0, y: 0 },
-    angle: 0,
-    speed: 0,
-    lap: 0,
-    nextCheckpoint: 1,
-    finishedAt: null,
-    boostUntil: 0,
-    hitUntil: 0,
-    ...opts,
-  };
-}
+import { PlayError, PlayLoading, PlayShell } from './PlayShell';
+import { interpolateSnapshot, renderTrackAndRace } from './smash-kart/renderer';
+import {
+  playBoostSound,
+  playCountdownBeep,
+  playFinalLapSiren,
+  playPeelHitSound,
+} from './smash-kart/sound';
+import {
+  CENTERLINE,
+  formatRaceTime,
+  TRACK_H,
+  TRACK_W,
+  type RaceDiscreteEvent,
+  type RaceSnapshot,
+  type TimedSnapshot,
+} from './smash-kart/types';
 
 export default function SmashKartPlay() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const queryClient = useQueryClient();
+  const roomCodeParam = params.get('room')?.toUpperCase() ?? null;
+
+  const socketRef = useRef<Socket | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stateRef = useRef<{
-    karts: Kart[];
-    peels: BananaPeel[];
-    items: ItemBox[];
-    keys: Set<string>;
-    playerHasItem: 'boost' | 'peel' | null;
-    startTime: number;
-    countdownStart: number;
-    state: GameState;
-    bananaSeed: number;
-    raf: number;
+  const snapshotBufferRef = useRef<TimedSnapshot[]>([]);
+  const keysRef = useRef<Set<string>>(new Set());
+  const pendingUseItemRef = useRef(false);
+  const inputSeqRef = useRef(0);
+  const lastSentInputRef = useRef({ throttle: 0, steer: 0 });
+  const countdownRef = useRef<number | null>(null);
+  const sirenUntilRef = useRef(0);
+  const mutedRef = useRef(false);
+
+  const [room, setRoom] = useState<SmashKartRoom | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [muted, setMuted] = useState(false);
+  const [sirenBanner, setSirenBanner] = useState(false);
+  const [joinInput, setJoinInput] = useState('');
+
+  // Create-room form state
+  const [maxPlayers, setMaxPlayers] = useState(8);
+  const [laps, setLaps] = useState(3);
+  const [fillBots, setFillBots] = useState(true);
+  const [isPublic, setIsPublic] = useState(true);
+
+  // Live HUD state derived from latest snapshot
+  const [hud, setHud] = useState<{
+    lap: number;
+    pos: number;
+    totalKarts: number;
+    timeMs: number;
+    item: 'boost' | 'peel' | null;
+    lastPlaceBoost: boolean;
+    localFinishedRank: number | null;
   }>({
-    karts: [],
-    peels: [],
-    items: [],
-    keys: new Set(),
-    playerHasItem: null,
-    startTime: 0,
-    countdownStart: 0,
-    state: 'idle',
-    bananaSeed: 0,
-    raf: 0,
+    lap: 1,
+    pos: 1,
+    totalKarts: 5,
+    timeMs: 0,
+    item: null,
+    lastPlaceBoost: false,
+    localFinishedRank: null,
   });
 
-  const [, setTick] = useState(0);
-  const [gameState, setGameState] = useState<GameState>('idle');
-  const [hudLap, setHudLap] = useState(0);
-  const [hudPos, setHudPos] = useState(1);
-  const [hudTime, setHudTime] = useState(0);
-  const [hudItem, setHudItem] = useState<'boost' | 'peel' | null>(null);
-  const [countdownNum, setCountdownNum] = useState(COUNTDOWN_SECS);
-  const [results, setResults] = useState<{ place: number; time: number; score: number } | null>(null);
-  const [posted, setPosted] = useState(false);
+  useEffect(() => {
+    mutedRef.current = muted;
+  }, [muted]);
 
-  const sessionMutation = useMutation({
-    mutationFn: (payload: { score: number; durationSeconds: number }) => {
-      if (!token) throw new Error('Sign in required');
-      return api.createGameSession('smash-kart', token, payload);
-    },
-    onSuccess: () => toast.success('Race recorded · leaderboard updated'),
-    onError: (error) => toast.error(error instanceof Error ? error.message : 'Failed to record race'),
+  const lobbiesQuery = useQuery({
+    queryKey: ['smash-kart-lobbies'],
+    queryFn: () => api.listSmashKartRooms(token!),
+    enabled: Boolean(token) && !room,
+    refetchInterval: !room ? 5000 : false,
   });
 
-  const beginRace = useCallback(() => {
-    const player = createKart({ id: 'player', name: 'YOU', color: '#ff3b3b', isPlayer: true });
-    player.pos = { x: CENTERLINE[0]!.x, y: CENTERLINE[0]!.y + 18 };
-    player.angle = Math.atan2(CENTERLINE[1]!.y - CENTERLINE[0]!.y, CENTERLINE[1]!.x - CENTERLINE[0]!.x);
+  const historyQuery = useQuery({
+    queryKey: ['smash-kart-history'],
+    queryFn: () => api.getSmashKartHistory(token!),
+    enabled: Boolean(token) && !room,
+    staleTime: 15_000,
+  });
 
-    const ais: Kart[] = AI_COLORS.map((color, i) => {
-      const k = createKart({ id: `ai-${i}`, name: AI_NAMES[i]!, color, isPlayer: false });
-      k.pos = { x: CENTERLINE[0]!.x + (i - 1.5) * 14, y: CENTERLINE[0]!.y - 12 - i * 4 };
-      k.angle = player.angle;
-      return k;
+  const pushSnapshot = useCallback((snapshot: RaceSnapshot) => {
+    const now = performance.now();
+    const buf = snapshotBufferRef.current;
+    buf.push({ receivedAt: now, snapshot });
+    if (buf.length > 8) {
+      buf.splice(0, buf.length - 8);
+    }
+
+    // Compute live ranking for HUD
+    const sorted = [...snapshot.karts].sort((a, b) => {
+      if (a.fin !== null && b.fin !== null) return a.fin - b.fin;
+      if (a.fin !== null) return -1;
+      if (b.fin !== null) return 1;
+      if (b.lap !== a.lap) return b.lap - a.lap;
+      const aNext = CENTERLINE[a.cp % CENTERLINE.length]!;
+      const bNext = CENTERLINE[b.cp % CENTERLINE.length]!;
+      const da = a.cp * 1000 - Math.hypot(a.x - aNext.x, a.y - aNext.y);
+      const db = b.cp * 1000 - Math.hypot(b.x - bNext.x, b.y - bNext.y);
+      return db - da;
     });
 
-    const items: ItemBox[] = [2, 5, 8].map((idx, i) => ({
-      id: i,
-      pos: { ...CENTERLINE[idx]! },
-      active: true,
-      respawnAt: 0,
-    }));
+    const localIdx = user ? sorted.findIndex((k) => k.userId === user.id) : -1;
+    const local = localIdx >= 0 ? sorted[localIdx]! : null;
 
-    stateRef.current.karts = [player, ...ais];
-    stateRef.current.peels = [];
-    stateRef.current.items = items;
-    stateRef.current.playerHasItem = null;
-    stateRef.current.bananaSeed = 0;
-    stateRef.current.countdownStart = performance.now();
-    stateRef.current.state = 'countdown';
-    setGameState('countdown');
-    setCountdownNum(COUNTDOWN_SECS);
-    setHudLap(0);
-    setHudPos(1);
-    setHudTime(0);
-    setHudItem(null);
-    setResults(null);
-    setPosted(false);
-  }, []);
+    setHud({
+      lap: local ? local.lap + 1 : 1,
+      pos: localIdx >= 0 ? localIdx + 1 : 1,
+      totalKarts: snapshot.karts.length,
+      timeMs: local?.fin ?? snapshot.t,
+      item: local?.item ?? null,
+      lastPlaceBoost: Boolean(local?.lp),
+      localFinishedRank: local && local.fin !== null ? localIdx + 1 : null,
+    });
+  }, [user]);
 
-  // Input handlers
+  const connectSocket = useCallback((code: string) => {
+    if (!token) return;
+    socketRef.current?.disconnect();
+    snapshotBufferRef.current = [];
+    sirenUntilRef.current = 0;
+    setSirenBanner(false);
+
+    const socket = io(`${SOCKET_URL}/games/smash-kart`, {
+      transports: ['polling', 'websocket'],
+      auth: { token },
+    });
+    socketRef.current = socket;
+
+    socket.on('connect', () => {
+      socket.emit(
+        'room:join',
+        { code },
+        (response: { ok: boolean; room?: SmashKartRoom; snapshot?: RaceSnapshot | null; error?: string }) => {
+          if (!response.ok) {
+            toast.error(response.error || 'Failed to join Smash Kart room');
+            return;
+          }
+          if (response.room) setRoom(response.room);
+          if (response.snapshot) pushSnapshot(response.snapshot);
+        },
+      );
+    });
+
+    socket.on('room:state', (nextRoom: SmashKartRoom) => {
+      setRoom(nextRoom);
+      if (nextRoom.status === 'LOBBY') {
+        snapshotBufferRef.current = [];
+        countdownRef.current = null;
+        setCountdown(null);
+        setSirenBanner(false);
+      }
+    });
+
+    socket.on('race:countdown', ({ value }: { value: number }) => {
+      countdownRef.current = value;
+      setCountdown(value);
+      playCountdownBeep(false, mutedRef.current);
+    });
+
+    socket.on('race:start', ({ snapshot }: { startedAt: number; laps: number; snapshot: RaceSnapshot }) => {
+      countdownRef.current = null;
+      setCountdown(null);
+      sirenUntilRef.current = 0;
+      setSirenBanner(false);
+      snapshotBufferRef.current = [];
+      pushSnapshot(snapshot);
+      playCountdownBeep(true, mutedRef.current);
+    });
+
+    socket.on('race:snapshot', (snapshot: RaceSnapshot) => {
+      pushSnapshot(snapshot);
+    });
+
+    socket.on('race:event', ({ events }: { events: RaceDiscreteEvent[] }) => {
+      for (const ev of events) {
+        if (ev.type === 'FINAL_LAP_SIREN') {
+          sirenUntilRef.current = performance.now() + 3500;
+          setSirenBanner(true);
+          playFinalLapSiren(mutedRef.current);
+          setTimeout(() => setSirenBanner(false), 3500);
+        } else if (ev.type === 'ITEM_USE' && ev.item === 'boost' && ev.kartId === user?.id) {
+          playBoostSound(mutedRef.current);
+        } else if (ev.type === 'PEEL_HIT' && ev.kartId === user?.id) {
+          playPeelHitSound(mutedRef.current);
+        }
+      }
+    });
+
+    socket.on('race:results', () => {
+      void queryClient.invalidateQueries({ queryKey: ['games-leaderboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['smash-kart-history'] });
+      toast.success('Race complete · leaderboard updated');
+    });
+
+    socket.on('room:rematch', ({ code: nextCode }: { code: string }) => {
+      toast.info(`Moving to rematch room ${nextCode}`);
+      setParams({ room: nextCode });
+    });
+
+    socket.on('room:aborted', () => {
+      toast.info('Room closed');
+      setRoom(null);
+      setParams({});
+    });
+  }, [pushSnapshot, queryClient, setParams, token, user?.id]);
+
+  // Hydrate room from ?room=CODE
+  useEffect(() => {
+    if (!roomCodeParam || !token) return;
+    setLoading(true);
+    api.getSmashKartRoom(roomCodeParam, token)
+      .then(({ room: fetched }) => {
+        setRoom(fetched);
+        connectSocket(fetched.code);
+      })
+      .catch((error) => {
+        toast.error(error instanceof Error ? error.message : 'Room not found');
+        setParams({});
+      })
+      .finally(() => setLoading(false));
+
+    return () => {
+      socketRef.current?.disconnect();
+    };
+  }, [connectSocket, roomCodeParam, setParams, token]);
+
+  // Keyboard listeners + 20Hz input emitter while racing
+  const sendCurrentInput = useCallback((force = false) => {
+    const socket = socketRef.current;
+    if (!socket || room?.status !== 'RACING') return;
+    const keys = keysRef.current;
+    let throttle = 0;
+    let steer = 0;
+    if (keys.has('arrowup') || keys.has('w')) throttle += 1;
+    if (keys.has('arrowdown') || keys.has('s')) throttle -= 0.6;
+    if (keys.has('arrowleft') || keys.has('a')) steer -= 1;
+    if (keys.has('arrowright') || keys.has('d')) steer += 1;
+
+    const useItem = pendingUseItemRef.current;
+    const changed =
+      throttle !== lastSentInputRef.current.throttle ||
+      steer !== lastSentInputRef.current.steer ||
+      useItem;
+
+    if (!changed && !force) return;
+
+    lastSentInputRef.current = { throttle, steer };
+    pendingUseItemRef.current = false;
+    inputSeqRef.current += 1;
+    socket.emit('player:input', {
+      seq: inputSeqRef.current,
+      throttle,
+      steer,
+      useItem,
+    });
+  }, [room?.status]);
+
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const k = e.key.toLowerCase();
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'w', 'a', 's', 'd'].includes(k)) {
-        e.preventDefault();
+        if (room?.status === 'RACING' || room?.status === 'COUNTDOWN') {
+          e.preventDefault();
+        }
       }
-      stateRef.current.keys.add(k);
-      if (k === ' ' && stateRef.current.playerHasItem) {
-        useItem();
+      keysRef.current.add(k);
+      if (k === ' ' && !e.repeat) {
+        pendingUseItemRef.current = true;
       }
+      sendCurrentInput(false);
     };
     const up = (e: KeyboardEvent) => {
-      stateRef.current.keys.delete(e.key.toLowerCase());
+      keysRef.current.delete(e.key.toLowerCase());
+      sendCurrentInput(false);
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -216,441 +299,131 @@ export default function SmashKartPlay() {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [room?.status, sendCurrentInput]);
 
-  const useItem = useCallback(() => {
-    const s = stateRef.current;
-    const player = s.karts[0];
-    if (!player || !s.playerHasItem) return;
-    if (s.playerHasItem === 'boost') {
-      player.boostUntil = performance.now() + 2000;
-    } else {
-      // Drop banana peel slightly behind player.
-      const back = 16;
-      s.peels.push({
-        id: ++s.bananaSeed,
-        pos: {
-          x: player.pos.x - Math.cos(player.angle) * back,
-          y: player.pos.y - Math.sin(player.angle) * back,
-        },
-      });
-    }
-    s.playerHasItem = null;
-    setHudItem(null);
-  }, []);
+  useEffect(() => {
+    if (room?.status !== 'RACING') return;
+    const interval = setInterval(() => sendCurrentInput(true), 50);
+    return () => clearInterval(interval);
+  }, [room?.status, sendCurrentInput]);
 
-  // Main game loop
+  // 60fps Canvas render loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let last = performance.now();
+    let rafId = 0;
     const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      stepGame(dt, now);
-      render(ctx, now);
-      stateRef.current.raf = requestAnimationFrame(loop);
+      const interpolated = interpolateSnapshot(snapshotBufferRef.current, now);
+      renderTrackAndRace(ctx, {
+        nowMs: now,
+        localUserId: user?.id ?? null,
+        countdownNum: countdownRef.current,
+        sirenActiveUntilMs: sirenUntilRef.current,
+        snapshot: interpolated,
+      });
+      rafId = requestAnimationFrame(loop);
     };
-    stateRef.current.raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(stateRef.current.raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    rafId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(rafId);
+  }, [room?.status, user?.id]);
 
-  function stepGame(dt: number, now: number) {
-    const s = stateRef.current;
-    if (s.state === 'countdown') {
-      const elapsed = (now - s.countdownStart) / 1000;
-      const remaining = COUNTDOWN_SECS - elapsed;
-      const display = Math.max(0, Math.ceil(remaining));
-      if (display !== countdownNum) setCountdownNum(display);
-      if (remaining <= 0) {
-        s.state = 'racing';
-        s.startTime = now;
-        setGameState('racing');
-      }
-      return;
+  const handleCreateRoom = async (overrides?: {
+    maxPlayers?: number;
+    laps?: number;
+    fillBots?: boolean;
+    isPublic?: boolean;
+  }) => {
+    if (!token) return;
+    setLoading(true);
+    try {
+      const res = await api.createSmashKartRoom(token, {
+        maxPlayers: overrides?.maxPlayers ?? maxPlayers,
+        laps: overrides?.laps ?? laps,
+        fillBots: overrides?.fillBots ?? fillBots,
+        isPublic: overrides?.isPublic ?? isPublic,
+      });
+      setRoom(res.room);
+      setParams({ room: res.code });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to create room');
+    } finally {
+      setLoading(false);
     }
-    if (s.state !== 'racing') return;
+  };
 
-    const player = s.karts[0]!;
-    const elapsed = (now - s.startTime) / 1000;
-    setHudTime(elapsed);
-
-    // Hard time limit safety
-    if (elapsed > MAX_RACE_TIME) {
-      finishRace(now, false);
-      return;
+  const handleJoinRoom = async (codeRaw: string) => {
+    if (!token) return;
+    const code = codeRaw.trim().toUpperCase();
+    if (!code) return;
+    setLoading(true);
+    try {
+      const res = await api.joinSmashKartRoom(code, token);
+      setRoom(res.room);
+      setParams({ room: res.room.code });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to join room');
+    } finally {
+      setLoading(false);
     }
+  };
 
-    // Reactivate items
-    for (const item of s.items) {
-      if (!item.active && now >= item.respawnAt) {
-        item.active = true;
-      }
-    }
-
-    // Update karts
-    for (const k of s.karts) {
-      if (k.finishedAt !== null) continue;
-      const isHit = now < k.hitUntil;
-      const boost = now < k.boostUntil;
-
-      let throttle = 0;
-      let steer = 0;
-      if (k.isPlayer) {
-        const keys = s.keys;
-        if (keys.has('arrowup') || keys.has('w')) throttle = 1;
-        if (keys.has('arrowdown') || keys.has('s')) throttle = -0.6;
-        if (keys.has('arrowleft') || keys.has('a')) steer = -1;
-        if (keys.has('arrowright') || keys.has('d')) steer = 1;
-      } else {
-        // Simple AI: aim at next checkpoint with mild noise; slow into hits.
-        const target = CENTERLINE[k.nextCheckpoint % CENTERLINE.length]!;
-        const tx = target.x - k.pos.x;
-        const ty = target.y - k.pos.y;
-        const targetAngle = Math.atan2(ty, tx);
-        let diff = targetAngle - k.angle;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        steer = Math.max(-1, Math.min(1, diff * 3));
-        const offTrack = distanceToTrackCenter(k.pos) > TRACK_HALF_WIDTH - 6;
-        throttle = offTrack ? 0.6 : 1;
-      }
-
-      if (isHit) throttle *= 0.2;
-
-      const maxSpeed = (k.isPlayer ? 180 : 168) * (boost ? 1.6 : 1) * (isHit ? 0.4 : 1);
-      const accel = 240 * throttle;
-      const friction = 1.6;
-
-      k.speed += accel * dt;
-      k.speed -= k.speed * friction * dt;
-      k.speed = Math.max(-maxSpeed * 0.4, Math.min(maxSpeed, k.speed));
-
-      // Steering responsiveness scaled by speed
-      const speedRatio = Math.min(1, Math.abs(k.speed) / maxSpeed);
-      k.angle += steer * 2.4 * dt * (0.4 + speedRatio * 0.8);
-
-      k.vel.x = Math.cos(k.angle) * k.speed;
-      k.vel.y = Math.sin(k.angle) * k.speed;
-      k.pos.x += k.vel.x * dt;
-      k.pos.y += k.vel.y * dt;
-
-      // Off-track penalty
-      const dToCenter = distanceToTrackCenter(k.pos);
-      if (dToCenter > TRACK_HALF_WIDTH) {
-        k.speed *= 0.92;
-        const overshoot = dToCenter - TRACK_HALF_WIDTH;
-        // Nudge back toward center
-        let nearest: Vec = CENTERLINE[0]!;
-        let best = Infinity;
-        for (const c of CENTERLINE) {
-          const d = dist(c, k.pos);
-          if (d < best) {
-            best = d;
-            nearest = c;
-          }
-        }
-        const nx = nearest.x - k.pos.x;
-        const ny = nearest.y - k.pos.y;
-        const nlen = Math.hypot(nx, ny) || 1;
-        k.pos.x += (nx / nlen) * overshoot * 0.6 * dt * 60;
-        k.pos.y += (ny / nlen) * overshoot * 0.6 * dt * 60;
-      }
-
-      // Clamp to bounds
-      k.pos.x = Math.max(10, Math.min(TRACK_W - 10, k.pos.x));
-      k.pos.y = Math.max(10, Math.min(TRACK_H - 10, k.pos.y));
-
-      // Checkpoint progression
-      const cp = CHECKPOINTS[k.nextCheckpoint % CHECKPOINTS.length]!;
-      if (dist(k.pos, cp) < 80) {
-        k.nextCheckpoint += 1;
-        if (k.nextCheckpoint % CHECKPOINTS.length === 0) {
-          k.lap += 1;
-          if (k.lap >= TOTAL_LAPS) {
-            k.finishedAt = now;
-          }
-        }
-      }
-
-      // Banana peel collisions
-      for (let i = s.peels.length - 1; i >= 0; i--) {
-        const peel = s.peels[i]!;
-        if (dist(k.pos, peel.pos) < 12) {
-          k.hitUntil = now + 900;
-          k.speed *= 0.2;
-          s.peels.splice(i, 1);
-        }
-      }
-
-      // Item box pickup (player only — AI doesn't use items)
-      if (k.isPlayer && !s.playerHasItem) {
-        for (const item of s.items) {
-          if (item.active && dist(k.pos, item.pos) < 18) {
-            item.active = false;
-            item.respawnAt = now + ITEM_RESPAWN_MS;
-            const pick = Math.random() < 0.55 ? 'boost' : 'peel';
-            s.playerHasItem = pick;
-            setHudItem(pick);
-          }
-        }
-      }
-    }
-
-    // Kart-kart bumping
-    for (let i = 0; i < s.karts.length; i++) {
-      for (let j = i + 1; j < s.karts.length; j++) {
-        const a = s.karts[i]!;
-        const b = s.karts[j]!;
-        const d = dist(a.pos, b.pos);
-        if (d < 16 && d > 0) {
-          const push = (16 - d) / 2;
-          const nx = (b.pos.x - a.pos.x) / d;
-          const ny = (b.pos.y - a.pos.y) / d;
-          a.pos.x -= nx * push;
-          a.pos.y -= ny * push;
-          b.pos.x += nx * push;
-          b.pos.y += ny * push;
-          a.speed *= 0.85;
-          b.speed *= 0.85;
-        }
-      }
-    }
-
-    // HUD updates
-    setHudLap(Math.min(TOTAL_LAPS, player.lap + 1));
-    const ranking = computeRanking(s.karts);
-    const playerPlace = ranking.findIndex((k) => k.isPlayer) + 1;
-    setHudPos(playerPlace);
-
-    // Race end: player finished AND all AIs finished, OR player finished
-    if (player.finishedAt !== null) {
-      // Once player finishes, run a brief tail for AIs but freeze HUD time.
-      finishRace(now, true);
-    }
-  }
-
-  function computeRanking(karts: Kart[]): Kart[] {
-    return [...karts].sort((a, b) => {
-      // Finished karts first by finish time
-      if (a.finishedAt !== null && b.finishedAt !== null) return a.finishedAt - b.finishedAt;
-      if (a.finishedAt !== null) return -1;
-      if (b.finishedAt !== null) return 1;
-      // Otherwise: lap count, then progress to next checkpoint
-      if (b.lap !== a.lap) return b.lap - a.lap;
-      const aNext = CHECKPOINTS[a.nextCheckpoint % CHECKPOINTS.length]!;
-      const bNext = CHECKPOINTS[b.nextCheckpoint % CHECKPOINTS.length]!;
-      const da = a.nextCheckpoint * 1000 - dist(a.pos, aNext);
-      const db = b.nextCheckpoint * 1000 - dist(b.pos, bNext);
-      return db - da;
+  const handleLeaveRoom = () => {
+    socketRef.current?.emit('room:leave', {}, () => {
+      socketRef.current?.disconnect();
+      socketRef.current = null;
+      setRoom(null);
+      setParams({});
     });
-  }
+  };
 
-  function finishRace(now: number, _completed: boolean) {
-    const s = stateRef.current;
-    if (s.state === 'finished') return;
-    s.state = 'finished';
-    setGameState('finished');
-    const player = s.karts[0]!;
-    const ranking = computeRanking(s.karts);
-    const place = ranking.findIndex((k) => k.isPlayer) + 1;
-    const elapsed = ((player.finishedAt ?? now) - s.startTime) / 1000;
-    const placeBonus = Math.max(0, (5 - place) * 200);
-    const timeScore = Math.max(0, Math.floor((MAX_RACE_TIME - elapsed) * 8));
-    const lapBonus = player.lap * 50;
-    const score = placeBonus + timeScore + lapBonus;
-    setResults({ place, time: elapsed, score });
-    setTick((n) => n + 1);
-  }
+  const handleStartRace = () => {
+    socketRef.current?.emit(
+      'room:start',
+      {},
+      (ack: { ok: boolean; error?: string; minPlayers?: number; currentPlayers?: number }) => {
+        if (!ack?.ok) {
+          if (ack?.error === 'NEED_MORE_PLAYERS') {
+            toast.error('Need at least 2 players when AI bots are disabled');
+          } else {
+            toast.error(ack?.error || 'Could not start race');
+          }
+        }
+      },
+    );
+  };
 
-  // Post score once when results are available.
-  useEffect(() => {
-    if (!results || posted || !token) return;
-    setPosted(true);
-    sessionMutation.mutate({ score: results.score, durationSeconds: Math.round(results.time) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [results, posted, token]);
-
-  function render(ctx: CanvasRenderingContext2D, now: number) {
-    const s = stateRef.current;
-    ctx.clearRect(0, 0, TRACK_W, TRACK_H);
-
-    // Background grid
-    ctx.fillStyle = '#0a0a0f';
-    ctx.fillRect(0, 0, TRACK_W, TRACK_H);
-    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < TRACK_W; x += 32) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, TRACK_H);
-      ctx.stroke();
-    }
-    for (let y = 0; y < TRACK_H; y += 32) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(TRACK_W, y);
-      ctx.stroke();
-    }
-
-    // Track surface (offset stroke for two-tone look)
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-    ctx.lineWidth = TRACK_HALF_WIDTH * 2 + 6;
-    drawCenterline(ctx);
-    ctx.strokeStyle = '#16161e';
-    ctx.lineWidth = TRACK_HALF_WIDTH * 2;
-    drawCenterline(ctx);
-
-    // Center dashed line
-    ctx.setLineDash([10, 14]);
-    ctx.strokeStyle = 'rgba(255,217,59,0.35)';
-    ctx.lineWidth = 2;
-    drawCenterline(ctx);
-    ctx.setLineDash([]);
-
-    // Start/finish line
-    const start = CENTERLINE[0]!;
-    const next = CENTERLINE[1]!;
-    const angle = Math.atan2(next.y - start.y, next.x - start.x);
-    ctx.save();
-    ctx.translate(start.x, start.y);
-    ctx.rotate(angle + Math.PI / 2);
-    for (let i = -TRACK_HALF_WIDTH; i < TRACK_HALF_WIDTH; i += 8) {
-      ctx.fillStyle = ((i / 8) | 0) % 2 === 0 ? '#fff' : '#222';
-      ctx.fillRect(i, -3, 8, 6);
-    }
-    ctx.restore();
-
-    // Item boxes
-    for (const item of s.items) {
-      if (!item.active) continue;
-      const pulse = 1 + Math.sin(now / 200) * 0.15;
-      ctx.save();
-      ctx.translate(item.pos.x, item.pos.y);
-      ctx.rotate(now / 400);
-      ctx.scale(pulse, pulse);
-      ctx.fillStyle = 'rgba(255,217,59,0.18)';
-      ctx.strokeStyle = '#ffd93b';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.rect(-10, -10, 20, 20);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#ffd93b';
-      ctx.font = 'bold 12px monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('?', 0, 1);
-      ctx.restore();
-    }
-
-    // Banana peels
-    for (const peel of s.peels) {
-      ctx.save();
-      ctx.translate(peel.pos.x, peel.pos.y);
-      ctx.fillStyle = '#ffd93b';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 7, 4, Math.PI / 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Karts
-    for (const k of s.karts) {
-      const boost = now < k.boostUntil;
-      const isHit = now < k.hitUntil;
-      ctx.save();
-      ctx.translate(k.pos.x, k.pos.y);
-      ctx.rotate(k.angle);
-      if (boost) {
-        ctx.fillStyle = 'rgba(255,217,59,0.5)';
-        ctx.beginPath();
-        ctx.ellipse(-14, 0, 12, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
+  const handleRematch = () => {
+    socketRef.current?.emit('room:rematch', {}, (ack: { ok: boolean; code?: string; error?: string }) => {
+      if (!ack?.ok) {
+        toast.error(ack?.error || 'Failed to create rematch');
+      } else if (ack.code) {
+        setParams({ room: ack.code });
       }
-      // Kart body
-      ctx.fillStyle = k.color;
-      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.rect(-8, -6, 16, 12);
-      ctx.fill();
-      ctx.stroke();
-      // Windshield
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.fillRect(2, -4, 4, 8);
-      // Wheels
-      ctx.fillStyle = '#111';
-      ctx.fillRect(-8, -8, 4, 2);
-      ctx.fillRect(-8, 6, 4, 2);
-      ctx.fillRect(4, -8, 4, 2);
-      ctx.fillRect(4, 6, 4, 2);
-      if (isHit) {
-        ctx.strokeStyle = '#ff3b3b';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, 12 + Math.sin(now / 80) * 2, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
+    });
+  };
 
-      // Name tag
-      ctx.save();
-      ctx.translate(k.pos.x, k.pos.y - 16);
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.font = 'bold 9px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(k.name, 0.5, 0.5);
-      ctx.fillStyle = k.isPlayer ? '#fff' : 'rgba(255,255,255,0.8)';
-      ctx.fillText(k.name, 0, 0);
-      ctx.restore();
+  const handleCopyInvite = async () => {
+    if (!room) return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success(`Invite link for ${room.code} copied`);
+    } catch {
+      toast.info(`Share room code: ${room.code}`);
     }
+  };
 
-    // Countdown overlay
-    if (s.state === 'countdown') {
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(0, 0, TRACK_W, TRACK_H);
-      ctx.fillStyle = '#ffd93b';
-      ctx.font = 'bold 140px "Audiowide", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const label = countdownNum > 0 ? String(countdownNum) : 'GO!';
-      ctx.fillText(label, TRACK_W / 2, TRACK_H / 2);
-    }
-  }
-
-  function drawCenterline(ctx: CanvasRenderingContext2D) {
-    ctx.beginPath();
-    for (let i = 0; i <= CENTERLINE.length; i++) {
-      const p = CENTERLINE[i % CENTERLINE.length]!;
-      const prev = CENTERLINE[(i - 1 + CENTERLINE.length) % CENTERLINE.length]!;
-      const next = CENTERLINE[(i + 1) % CENTERLINE.length]!;
-      if (i === 0) {
-        ctx.moveTo(p.x, p.y);
-      } else {
-        // Smooth via quadratic
-        const cx = (prev.x + p.x) / 2;
-        const cy = (prev.y + p.y) / 2;
-        ctx.quadraticCurveTo(prev.x, prev.y, cx, cy);
-        ctx.lineTo(p.x, p.y);
-      }
-      void next;
-    }
-    ctx.closePath();
-    ctx.stroke();
-  }
-
-  const totalScore = useMemo(() => results?.score ?? 0, [results]);
+  const isHost = Boolean(room && user && room.hostUserId === user.id);
+  const localParticipant = useMemo(
+    () => (room && user ? room.participants.find((p) => p.userId === user.id) ?? null : null),
+    [room, user],
+  );
+  const activeHumansCount = useMemo(
+    () => (room ? room.participants.filter((p) => p.active).length : 0),
+    [room],
+  );
 
   if (!token) {
     return (
@@ -662,144 +435,608 @@ export default function SmashKartPlay() {
 
   return (
     <PlayShell title="SMASH KART" accent="red">
-      <div style={{ display: 'grid', gap: 16 }}>
-        <div
-          className="lb-mono"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 12,
-            fontSize: 12,
-            color: 'rgba(255,255,255,0.7)',
-          }}
-        >
-          <span>
-            LAP <strong style={{ color: 'var(--c-yellow)' }}>{hudLap || 0}</strong> / {TOTAL_LAPS}
-          </span>
-          <span>
-            POS <strong style={{ color: 'var(--c-yellow)' }}>P{hudPos}</strong> / 5
-          </span>
-          <span>
-            TIME <strong style={{ color: 'var(--c-yellow)' }}>{formatTime(hudTime * 1000)}</strong>
-          </span>
-          <span>
-            ITEM{' '}
-            <strong
-              style={{
-                color: hudItem === 'boost' ? 'var(--c-green)' : hudItem === 'peel' ? 'var(--c-yellow)' : 'rgba(255,255,255,0.3)',
-              }}
-            >
-              {hudItem === 'boost' ? 'BOOST' : hudItem === 'peel' ? 'PEEL' : '—'}
-            </strong>
-          </span>
-        </div>
-
-        <div
-          style={{
-            position: 'relative',
-            border: '1px solid rgba(255,255,255,0.12)',
-            background: '#0a0a0f',
-            overflow: 'hidden',
-          }}
-        >
-          <canvas
-            ref={canvasRef}
-            width={TRACK_W}
-            height={TRACK_H}
-            style={{ display: 'block', width: '100%', height: 'auto', maxWidth: TRACK_W, margin: '0 auto' }}
-          />
-
-          {gameState === 'idle' && (
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: 'rgba(0,0,0,0.78)',
-                padding: 24,
-                textAlign: 'center',
-              }}
-            >
-              <div className="lb-mono" style={{ color: 'var(--c-red)', fontSize: 11, marginBottom: 12 }}>
-                // pre_race · 3 laps · 4 ai opponents
-              </div>
-              <h2 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: 32, margin: '0 0 16px' }}>READY TO RACE?</h2>
-              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13, lineHeight: 1.7, maxWidth: 420, marginBottom: 24 }}>
-                Arrow keys or WASD to drive · Space to use items · Drive over <span style={{ color: 'var(--c-yellow)' }}>?</span> boxes to pick up a boost or banana peel.
-              </p>
-              <button className="lb-btn-primary lb-btn-lg" onClick={beginRace}>
-                ▶ START RACE
+      <div style={{ display: 'grid', gap: 18 }}>
+        {!room && (
+          <div style={{ display: 'grid', gap: 20 }}>
+            {/* Quick Actions */}
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button
+                className="lb-btn-primary lb-btn-lg"
+                disabled={loading}
+                onClick={() => void handleCreateRoom({ maxPlayers: 5, fillBots: true, isPublic: false, laps: 3 })}
+              >
+                ▶ SOLO VS BOTS
               </button>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleJoinRoom(joinInput);
+                }}
+                style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+              >
+                <input
+                  value={joinInput}
+                  onChange={(e) => setJoinInput(e.target.value.toUpperCase())}
+                  placeholder="ROOM CODE"
+                  maxLength={8}
+                  className="lb-mono"
+                  style={{
+                    background: 'transparent',
+                    border: '1px solid rgba(255,255,255,0.18)',
+                    color: '#fff',
+                    padding: '10px 12px',
+                    width: 140,
+                    letterSpacing: '0.1em',
+                  }}
+                />
+                <button className="lb-btn-ghost" type="submit" disabled={loading || !joinInput.trim()}>
+                  JOIN CODE
+                </button>
+              </form>
             </div>
-          )}
 
-          {gameState === 'finished' && results && (
+            {/* Host Multiplayer Room Config */}
             <div
               style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: 'rgba(0,0,0,0.82)',
-                padding: 24,
-                textAlign: 'center',
+                border: '1px solid rgba(255,255,255,0.12)',
+                padding: 16,
+                background: 'rgba(255,255,255,0.02)',
+                display: 'grid',
+                gap: 14,
               }}
             >
-              <div className="lb-mono" style={{ color: 'var(--c-red)', fontSize: 11, marginBottom: 12 }}>
-                // race_complete
+              <div className="lb-mono" style={{ fontSize: 11, color: 'var(--c-red)' }}>
+                // HOST MULTIPLAYER LOBBY (2–12 PLAYERS)
               </div>
-              <h2 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: 40, margin: '0 0 8px' }}>
-                {results.place === 1 ? '🥇 P1' : results.place === 2 ? '🥈 P2' : results.place === 3 ? '🥉 P3' : `P${results.place}`}
-              </h2>
-              <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14, marginBottom: 4 }}>
-                Finish time · <strong style={{ color: 'var(--c-yellow)' }}>{formatTime(results.time * 1000)}</strong>
-              </div>
-              <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14, marginBottom: 24 }}>
-                Score · <strong style={{ color: 'var(--c-green)' }}>{totalScore}</strong>
-              </div>
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button className="lb-btn-primary" onClick={beginRace}>
-                  ▶ RACE AGAIN
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+                <label className="lb-mono" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  MAX PLAYERS
+                  <select
+                    value={maxPlayers}
+                    onChange={(e) => setMaxPlayers(Number(e.target.value))}
+                    style={{
+                      background: '#111118',
+                      color: '#fff',
+                      border: '1px solid rgba(255,255,255,0.2)',
+                      padding: '6px 10px',
+                    }}
+                  >
+                    {[2, 4, 6, 8, 10, 12].map((n) => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="lb-mono" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  LAPS
+                  <select
+                    value={laps}
+                    onChange={(e) => setLaps(Number(e.target.value))}
+                    style={{
+                      background: '#111118',
+                      color: '#fff',
+                      border: '1px solid rgba(255,255,255,0.2)',
+                      padding: '6px 10px',
+                    }}
+                  >
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="lb-mono" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={fillBots}
+                    onChange={(e) => setFillBots(e.target.checked)}
+                  />
+                  FILL WITH AI BOTS
+                </label>
+
+                <label className="lb-mono" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={isPublic}
+                    onChange={(e) => setIsPublic(e.target.checked)}
+                  />
+                  PUBLIC LOBBY
+                </label>
+
+                <button
+                  className="lb-btn-primary"
+                  disabled={loading}
+                  onClick={() => void handleCreateRoom()}
+                >
+                  {loading ? 'CREATING...' : 'CREATE LOBBY'}
                 </button>
               </div>
-              {sessionMutation.isPending && (
-                <div className="lb-mono ts-blink" style={{ marginTop: 12, fontSize: 11, color: 'var(--c-green)' }}>
-                  {'>'} posting to leaderboard...
+            </div>
+
+            {/* Open Public Lobbies */}
+            <div style={{ display: 'grid', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="lb-mono" style={{ fontSize: 11, color: 'var(--c-yellow)' }}>
+                  // OPEN PUBLIC LOBBIES
+                </span>
+                <button
+                  className="lb-btn-ghost"
+                  style={{ fontSize: 11, padding: '4px 10px' }}
+                  onClick={() => void lobbiesQuery.refetch()}
+                >
+                  REFRESH
+                </button>
+              </div>
+              {lobbiesQuery.data?.rooms.length ? (
+                <div style={{ display: 'grid', gap: 8 }}>
+                  {lobbiesQuery.data.rooms.map((lobby: SmashKartLobby) => (
+                    <div
+                      key={lobby.code}
+                      className="lb-board-row"
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '10px 14px',
+                        gap: 12,
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <div className="lb-mono" style={{ fontSize: 12 }}>
+                        <strong style={{ color: 'var(--c-yellow)' }}>{lobby.code}</strong>
+                        <span style={{ color: 'rgba(255,255,255,0.65)', marginLeft: 12 }}>
+                          HOST: {lobby.hostName}
+                        </span>
+                        <span style={{ color: 'rgba(255,255,255,0.5)', marginLeft: 12 }}>
+                          {lobby.playerCount}/{lobby.maxPlayers} RACERS · {lobby.laps} LAPS
+                          {lobby.fillBots ? ' · BOTS ON' : ' · PVP ONLY'}
+                        </span>
+                      </div>
+                      <button
+                        className="lb-btn-primary"
+                        style={{ padding: '6px 14px', fontSize: 11 }}
+                        onClick={() => void handleJoinRoom(lobby.code)}
+                      >
+                        JOIN RACE
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="lb-mono" style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>
+                  No public lobbies open right now — create one above to invite others.
                 </div>
               )}
             </div>
-          )}
-        </div>
 
-        <div
-          className="lb-mono"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-            gap: 8,
-            fontSize: 11,
-            color: 'rgba(255,255,255,0.5)',
-          }}
-        >
-          <div>
-            <span style={{ color: 'var(--c-yellow)' }}>↑ W</span> · accelerate
+            {/* Persistent Race History */}
+            {Boolean(historyQuery.data?.history.length) && (
+              <div style={{ display: 'grid', gap: 10 }}>
+                <div className="lb-mono" style={{ fontSize: 11, color: 'var(--c-green)' }}>
+                  // YOUR RECENT RACES
+                </div>
+                <div style={{ display: 'grid', gap: 6 }}>
+                  {historyQuery.data!.history.slice(0, 6).map((entry: SmashKartHistoryEntry) => (
+                    <div
+                      key={entry.code}
+                      className="lb-board-row"
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '70px 90px 110px 100px 1fr',
+                        padding: '8px 12px',
+                        fontSize: 12,
+                        alignItems: 'center',
+                      }}
+                    >
+                      <span className="lb-mono" style={{ color: 'var(--c-yellow)' }}>
+                        {entry.rank ? `P${entry.rank}` : 'DNF'}
+                      </span>
+                      <span className="lb-mono">{entry.score} PTS</span>
+                      <span className="lb-mono" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                        {entry.finishTimeMs !== null ? formatRaceTime(entry.finishTimeMs) : '—'}
+                      </span>
+                      <span className="lb-mono" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                        {entry.humanCount}P · {entry.laps}L
+                      </span>
+                      <button
+                        className="lb-mono"
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: 'var(--c-blue)',
+                          textAlign: 'right',
+                          cursor: 'pointer',
+                          fontSize: 11,
+                        }}
+                        onClick={() => setParams({ room: entry.code })}
+                      >
+                        VIEW {entry.code} →
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-          <div>
-            <span style={{ color: 'var(--c-yellow)' }}>↓ S</span> · reverse
-          </div>
-          <div>
-            <span style={{ color: 'var(--c-yellow)' }}>← → A D</span> · steer
-          </div>
-          <div>
-            <span style={{ color: 'var(--c-yellow)' }}>SPACE</span> · use item
-          </div>
-        </div>
+        )}
+
+        {room && (
+          <>
+            {/* Room Header */}
+            <div
+              className="lb-mono"
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 10,
+                fontSize: 12,
+              }}
+            >
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span style={{ color: 'var(--c-yellow)' }}>
+                  ROOM <strong>{room.code}</strong>
+                </span>
+                <span style={{ color: 'rgba(255,255,255,0.6)' }}>
+                  {room.status} · {room.laps} LAPS · {room.fillBots ? 'BOTS ON' : 'PVP ONLY'}
+                </span>
+                {room.status === 'LOBBY' && (
+                  <button
+                    className="lb-btn-ghost"
+                    style={{ fontSize: 11, padding: '4px 10px' }}
+                    onClick={() => void handleCopyInvite()}
+                  >
+                    COPY INVITE
+                  </button>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <button
+                  className="lb-btn-ghost"
+                  style={{ fontSize: 11, padding: '4px 10px' }}
+                  onClick={() => setMuted((m) => !m)}
+                >
+                  {muted ? '🔇 MUTED' : '🔊 SFX ON'}
+                </button>
+                <button
+                  className="lb-btn-ghost"
+                  style={{ fontSize: 11, padding: '4px 10px' }}
+                  onClick={handleLeaveRoom}
+                >
+                  LEAVE
+                </button>
+              </div>
+            </div>
+
+            {/* LOBBY VIEW */}
+            {room.status === 'LOBBY' && (
+              <div style={{ display: 'grid', gap: 16 }}>
+                <div style={{ display: 'grid', gap: 8 }}>
+                  <div className="lb-mono" style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>
+                    RACERS ({room.participants.length} / {room.maxPlayers})
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 10 }}>
+                    {room.participants.map((p) => (
+                      <div
+                        key={p.userId}
+                        style={{
+                          border: '1px solid rgba(255,255,255,0.14)',
+                          padding: '10px 12px',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          opacity: p.active ? 1 : 0.45,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <span
+                            style={{
+                              width: 14,
+                              height: 14,
+                              background: p.color,
+                              display: 'inline-block',
+                              border: '1px solid rgba(255,255,255,0.4)',
+                            }}
+                          />
+                          <span className="lb-mono" style={{ fontSize: 12 }}>
+                            {p.name}
+                            {p.userId === room.hostUserId ? ' ★' : ''}
+                          </span>
+                        </div>
+                        <span
+                          className="lb-mono"
+                          style={{
+                            fontSize: 10,
+                            color: !p.active
+                              ? 'var(--c-red)'
+                              : p.ready
+                                ? 'var(--c-green)'
+                                : 'rgba(255,255,255,0.45)',
+                          }}
+                        >
+                          {!p.active ? 'OFFLINE' : p.ready ? 'READY' : 'WAIT'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {isHost ? (
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: 14,
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      borderTop: '1px solid rgba(255,255,255,0.08)',
+                      paddingTop: 14,
+                    }}
+                  >
+                    <label className="lb-mono" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={room.fillBots}
+                        onChange={(e) => socketRef.current?.emit('room:config', { fillBots: e.target.checked })}
+                      />
+                      FILL WITH AI BOTS
+                    </label>
+                    <label className="lb-mono" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={room.isPublic}
+                        onChange={(e) => socketRef.current?.emit('room:config', { isPublic: e.target.checked })}
+                      />
+                      PUBLIC LOBBY
+                    </label>
+                    <label className="lb-mono" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      LAPS
+                      <select
+                        value={room.laps}
+                        onChange={(e) => socketRef.current?.emit('room:config', { laps: Number(e.target.value) })}
+                        style={{
+                          background: '#111118',
+                          color: '#fff',
+                          border: '1px solid rgba(255,255,255,0.2)',
+                          padding: '5px 8px',
+                        }}
+                      >
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <option key={n} value={n}>{n}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      className="lb-btn-primary lb-btn-lg"
+                      onClick={handleStartRace}
+                      disabled={!room.fillBots && activeHumansCount < 2}
+                    >
+                      ▶ START RACE
+                    </button>
+                    {!room.fillBots && activeHumansCount < 2 && (
+                      <span className="lb-mono" style={{ fontSize: 11, color: 'var(--c-yellow)' }}>
+                        Waiting for at least 2 players (or enable AI bots)
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                    <button
+                      className="lb-btn-primary"
+                      onClick={() => socketRef.current?.emit('room:ready', { ready: !localParticipant?.ready })}
+                    >
+                      {localParticipant?.ready ? 'UNREADY' : 'MARK READY'}
+                    </button>
+                    <span className="lb-mono" style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)' }}>
+                      Waiting for host to start the race...
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* COUNTDOWN & RACING VIEW */}
+            {(room.status === 'COUNTDOWN' || room.status === 'RACING') && (
+              <div style={{ display: 'grid', gap: 14 }}>
+                <div
+                  className="lb-mono"
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 12,
+                    fontSize: 12,
+                    color: 'rgba(255,255,255,0.75)',
+                  }}
+                >
+                  <span>
+                    LAP <strong style={{ color: 'var(--c-yellow)' }}>{Math.min(room.laps, hud.lap)}</strong> / {room.laps}
+                  </span>
+                  <span>
+                    POS <strong style={{ color: 'var(--c-yellow)' }}>P{hud.pos}</strong> / {hud.totalKarts}
+                  </span>
+                  <span>
+                    TIME <strong style={{ color: 'var(--c-yellow)' }}>{formatRaceTime(hud.timeMs)}</strong>
+                  </span>
+                  <span>
+                    ITEM{' '}
+                    <strong
+                      style={{
+                        color: hud.item === 'boost'
+                          ? 'var(--c-green)'
+                          : hud.item === 'peel'
+                            ? 'var(--c-yellow)'
+                            : 'rgba(255,255,255,0.3)',
+                      }}
+                    >
+                      {hud.item === 'boost' ? 'BOOST [SPACE]' : hud.item === 'peel' ? 'PEEL [SPACE]' : '—'}
+                    </strong>
+                  </span>
+                  {hud.lastPlaceBoost && (
+                    <span style={{ color: 'var(--c-blue)' }}>⚡ CATCH-UP BOOST</span>
+                  )}
+                  {sirenBanner && (
+                    <span className="ts-blink" style={{ color: 'var(--c-red)', fontWeight: 700 }}>
+                      🚨 FINAL LAP!
+                    </span>
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    position: 'relative',
+                    border: '1px solid rgba(255,255,255,0.14)',
+                    background: '#0a0a0f',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <canvas
+                    ref={canvasRef}
+                    width={TRACK_W}
+                    height={TRACK_H}
+                    style={{ display: 'block', width: '100%', height: 'auto', maxWidth: TRACK_W, margin: '0 auto' }}
+                  />
+                  {countdown !== null && (
+                    <div
+                      className="lb-mono"
+                      style={{
+                        position: 'absolute',
+                        bottom: 14,
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        color: 'var(--c-yellow)',
+                        fontSize: 12,
+                        letterSpacing: '0.15em',
+                      }}
+                    >
+                      ENGINES READY · {room.laps} LAPS
+                    </div>
+                  )}
+                  {hud.localFinishedRank !== null && room.status === 'RACING' && (
+                    <div
+                      className="lb-mono"
+                      style={{
+                        position: 'absolute',
+                        top: 12,
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        background: 'rgba(10,10,15,0.88)',
+                        border: '1px solid var(--c-green)',
+                        padding: '8px 16px',
+                        fontSize: 12,
+                        color: 'var(--c-green)',
+                      }}
+                    >
+                      FINISHED P{hud.localFinishedRank}! Waiting for remaining racers...
+                    </div>
+                  )}
+                </div>
+
+                <div
+                  className="lb-mono"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                    gap: 8,
+                    fontSize: 11,
+                    color: 'rgba(255,255,255,0.5)',
+                  }}
+                >
+                  <div><span style={{ color: 'var(--c-yellow)' }}>↑ W</span> · accelerate</div>
+                  <div><span style={{ color: 'var(--c-yellow)' }}>↓ S</span> · reverse</div>
+                  <div><span style={{ color: 'var(--c-yellow)' }}>← → A D</span> · steer</div>
+                  <div><span style={{ color: 'var(--c-yellow)' }}>SPACE</span> · use item</div>
+                </div>
+              </div>
+            )}
+
+            {/* FINISHED PODIUM VIEW */}
+            {room.status === 'FINISHED' && (
+              <div style={{ display: 'grid', gap: 16 }}>
+                <div>
+                  <div className="lb-mono" style={{ color: 'var(--c-red)', fontSize: 11, marginBottom: 6 }}>
+                    // race_complete · {room.code}
+                  </div>
+                  <h2 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: 28, margin: 0 }}>
+                    FINAL STANDINGS
+                  </h2>
+                </div>
+
+                <div style={{ display: 'grid', gap: 8 }}>
+                  {room.standings.map((entry: SmashKartStanding) => {
+                    const isSelf = user && entry.userId === user.id;
+                    return (
+                      <div
+                        key={entry.id}
+                        className="lb-board-row"
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: '64px 1fr 110px 110px 90px',
+                          padding: '10px 14px',
+                          alignItems: 'center',
+                          borderColor: isSelf ? 'var(--c-yellow)' : undefined,
+                          gap: 8,
+                        }}
+                      >
+                        <span className="lb-mono" style={{ fontSize: 14, color: 'var(--c-yellow)' }}>
+                          {entry.rank === 1 ? '🥇 P1' : entry.rank === 2 ? '🥈 P2' : entry.rank === 3 ? '🥉 P3' : `P${entry.rank}`}
+                        </span>
+                        <span className="lb-mono" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+                          <span
+                            style={{
+                              width: 12,
+                              height: 12,
+                              background: entry.color,
+                              display: 'inline-block',
+                              flexShrink: 0,
+                            }}
+                          />
+                          <span>
+                            {entry.name}
+                            {isSelf ? ' (YOU)' : ''}
+                          </span>
+                        </span>
+                        <span className="lb-mono" style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }}>
+                          {entry.finishTimeMs !== null ? formatRaceTime(entry.finishTimeMs) : 'DNF'}
+                        </span>
+                        <span className="lb-mono" style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>
+                          {entry.bestLapMs !== null ? `BEST ${formatRaceTime(entry.bestLapMs)}` : '—'}
+                        </span>
+                        <span className="lb-mono" style={{ fontSize: 12, color: 'var(--c-green)', textAlign: 'right' }}>
+                          {entry.score} PTS
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  {isHost && (
+                    <button className="lb-btn-primary" onClick={handleRematch}>
+                      ▶ REMATCH
+                    </button>
+                  )}
+                  <button
+                    className="lb-btn-ghost"
+                    onClick={() => {
+                      socketRef.current?.disconnect();
+                      socketRef.current = null;
+                      setRoom(null);
+                      setParams({});
+                    }}
+                  >
+                    NEW LOBBY
+                  </button>
+                  <Link to="/games" className="lb-btn-ghost" style={{ textDecoration: 'none' }}>
+                    BACK TO GAMES
+                  </Link>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {loading && <PlayLoading />}
       </div>
     </PlayShell>
   );
