@@ -1350,6 +1350,7 @@ export interface CertificateBulkGenerateResponse {
   results: Array<{
     certId: string;
     pdfUrl: string;
+    verifyUrl?: string;
     name: string;
     email: string;
     type?: CertType;
@@ -1362,6 +1363,43 @@ export interface CertificateBulkGenerateResponse {
   emailsSent?: number;
   emailsFailed?: number;
 }
+
+export interface VerifiedCertificate {
+  valid: true;
+  certId: string;
+  recipientName: string;
+  eventName: string;
+  type: CertType;
+  position?: string | null;
+  domain?: string | null;
+  description?: string | null;
+  template?: string;
+  issuedAt: string;
+  signatoryName?: string | null;
+  signatoryTitle?: string | null;
+  facultyName?: string | null;
+  facultyTitle?: string | null;
+  viewCount?: number;
+  downloadUrl?: string | null;
+  verifyUrl?: string;
+  hasPdf?: boolean;
+}
+
+export interface InvalidCertificateResult {
+  valid: false;
+  reason: 'not_found' | 'revoked' | 'invalid_id' | 'rate_limited' | 'server_error';
+  certId?: string;
+  revokedReason?: string | null;
+  revokedAt?: string | null;
+  // Returned only when viewed by an authenticated ADMIN / PRESIDENT
+  recipientName?: string;
+  eventName?: string;
+  type?: CertType;
+  issuedAt?: string;
+  adminView?: boolean;
+}
+
+export type CertificateVerificationResult = VerifiedCertificate | InvalidCertificateResult;
 
 // Attendance types
 export interface DayAttendance {
@@ -2342,6 +2380,69 @@ export const api = {
     request<{ certId: string }>(`/certificates/${certId}`, { method: 'DELETE', token }),
   resendCertificateEmail: (certId: string, token: string) =>
     request<{ sent: boolean }>(`/certificates/${certId}/resend`, { method: 'POST', token }),
+  verifyCertificate: async (certId: string, token?: string | null): Promise<CertificateVerificationResult> => {
+    const normalizedId = certId.trim().replace(/\s+/g, '').toUpperCase();
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/certificates/verify/${encodeURIComponent(normalizedId)}`, {
+        method: 'GET',
+        credentials: 'include', // lets logged-in admins see revoked cert details
+        headers,
+      });
+
+      const payload = await response.json().catch(() => null) as CertificateVerificationResult | null;
+      if (payload && typeof payload === 'object' && 'valid' in payload) {
+        return payload;
+      }
+
+      if (response.status === 429) {
+        return { valid: false, reason: 'rate_limited' };
+      }
+      if (response.status === 404) {
+        return { valid: false, reason: 'not_found' };
+      }
+      if (response.status === 400) {
+        return { valid: false, reason: 'invalid_id' };
+      }
+      return { valid: false, reason: 'server_error' };
+    } catch {
+      return { valid: false, reason: 'server_error' };
+    }
+  },
+  stampCertificate: async (formData: FormData, token: string): Promise<{
+    certId: string;
+    pdfUrl: string;
+    downloadUrl: string;
+    verifyUrl: string;
+  }> => {
+    const response = await fetch(`${API_URL}/certificates/stamp`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+      body: formData,
+    });
+
+    const payload = await response.json().catch(() => null) as ApiEnvelope<{
+      certId: string;
+      pdfUrl: string;
+      downloadUrl: string;
+      verifyUrl: string;
+    }> | null;
+
+    if (!response.ok || !payload?.data) {
+      const message = extractApiErrorMessage(payload, `Stamp upload failed (${response.status})`);
+      throw new Error(message);
+    }
+
+    return payload.data;
+  },
 
   // === Attendance ===
   getMyQR: (eventId: string, token: string) =>

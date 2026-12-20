@@ -8,6 +8,7 @@ import { prisma } from '../lib/prisma.js';
 import QRCode from 'qrcode';
 import { escapeHtml, sanitizeHtml, sanitizeText, sanitizeUrl } from './sanitize.js';
 import { signInvitationClaimToken } from './jwt.js';
+import { buildCertificateVerifyUrl, getFrontendBaseUrl } from './publicUrl.js';
 
 // ============================================
 // Email Category & Notification Settings
@@ -2234,7 +2235,8 @@ class EmailService {
     const safeName = sanitizeText(name);
     const safeEventName = sanitizeText(eventName);
     const safeCertId = sanitizeText(certId);
-    const verifyUrl = `${SITE_URL}/verify/${certId}`;
+    const siteUrl = getFrontendBaseUrl();
+    const verifyUrl = buildCertificateVerifyUrl(certId);
     const template = {
       subject: `🎓 Your Certificate for ${safeEventName} is Ready!`,
       html: generateEmailTemplate({
@@ -2259,7 +2261,7 @@ class EmailService {
         `,
         cta: { text: '⬇ Download Certificate PDF', url: downloadUrl },
         secondaryCta: { text: '🔍 Verify Certificate', url: verifyUrl },
-        footer: `This certificate is permanently verifiable at ${SITE_URL}`,
+        footer: `This certificate is permanently verifiable at ${siteUrl}`,
       }),
       text: `Hi ${safeName}, your certificate for ${safeEventName} is ready! Certificate ID: ${safeCertId}. Download PDF: ${downloadUrl}. Verify at: ${verifyUrl}`,
     };

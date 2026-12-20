@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Award, Download, ExternalLink, AlertCircle } from 'lucide-react';
+import { Loader2, Award, Download, ExternalLink, AlertCircle, QrCode, Copy } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/context/SettingsContext';
 import { api } from '@/lib/api';
 import { Brackets, MetaChip, type Accent } from '@/components/tesseract';
+import {
+  CertificateQrDialog,
+  buildCertificateVerifyLink,
+} from '@/components/certificates/CertificateQrDialog';
 
 interface CertificateLite {
   id: string;
@@ -32,6 +37,7 @@ export default function DashboardCertificates() {
   const [items, setItems] = useState<CertificateLite[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [qrTarget, setQrTarget] = useState<CertificateLite | null>(null);
 
   useEffect(() => {
     if (!enabled || !token) {
@@ -160,7 +166,7 @@ export default function DashboardCertificates() {
                       </span>
                     )}
 
-                    <div className="flex gap-2 mt-2">
+                    <div className="flex flex-wrap gap-2 mt-2">
                       {cert.pdfUrl && (
                         <a href={cert.pdfUrl} target="_blank" rel="noopener noreferrer" className="lb-btn-ghost lb-btn-sm">
                           <Download className="h-3 w-3" /> PDF
@@ -169,6 +175,25 @@ export default function DashboardCertificates() {
                       <Link to={`/verify/${cert.certId}`} className="lb-btn-ghost lb-btn-sm">
                         <ExternalLink className="h-3 w-3" /> VERIFY
                       </Link>
+                      <button
+                        type="button"
+                        onClick={() => setQrTarget(cert)}
+                        className="lb-btn-ghost lb-btn-sm"
+                      >
+                        <QrCode className="h-3 w-3" /> QR
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard
+                            .writeText(buildCertificateVerifyLink(cert.certId))
+                            .then(() => toast.success('Verify link copied!'))
+                            .catch(() => toast.error('Copy failed'));
+                        }}
+                        className="lb-btn-ghost lb-btn-sm"
+                      >
+                        <Copy className="h-3 w-3" /> COPY
+                      </button>
                     </div>
                   </div>
                 </Brackets>
@@ -176,6 +201,16 @@ export default function DashboardCertificates() {
             );
           })}
         </div>
+      )}
+
+      {qrTarget && (
+        <CertificateQrDialog
+          open={Boolean(qrTarget)}
+          onOpenChange={(open) => !open && setQrTarget(null)}
+          certId={qrTarget.certId}
+          recipientName={qrTarget.recipientName}
+          eventName={qrTarget.eventName ?? undefined}
+        />
       )}
     </div>
   );

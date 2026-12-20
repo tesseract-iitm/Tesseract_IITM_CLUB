@@ -48,7 +48,13 @@ import {
   ShieldCheck,
   AlertTriangle,
   RotateCcw,
+  QrCode,
+  Copy,
 } from 'lucide-react';
+import {
+  CertificateQrDialog,
+  buildCertificateVerifyLink,
+} from '@/components/certificates/CertificateQrDialog';
 import {
   aggregateCompetitionCandidates,
   buildCompetitionBulkRecipients,
@@ -221,6 +227,7 @@ export default function EventCertificateWizard({
   const [managementSearch, setManagementSearch] = useState('');
   const [managementSelected, setManagementSelected] = useState<Set<string>>(new Set());
   const [actionLoading, setActionLoading] = useState<Record<string, boolean>>({});
+  const [qrTarget, setQrTarget] = useState<{ certId: string; recipientName: string } | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean;
     action: 'revoke' | 'delete';
@@ -2411,6 +2418,29 @@ export default function EventCertificateWizard({
                             variant="ghost"
                             size="sm"
                             className="h-8 w-8 p-0"
+                            onClick={() => setQrTarget({ certId: certificate.certId, recipientName: certificate.recipientName })}
+                            title="View / Download QR code"
+                          >
+                            <QrCode className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0"
+                            onClick={() => {
+                              navigator.clipboard
+                                .writeText(buildCertificateVerifyLink(certificate.certId))
+                                .then(() => toast.success('Verify link copied!'))
+                                .catch(() => toast.error('Copy failed'));
+                            }}
+                            title="Copy verify link"
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0"
                             onClick={() => handleResendEmail(certificate.certId)}
                             disabled={actionLoading[`mail-${certificate.certId}`]}
                             title="Resend Email"
@@ -2553,6 +2583,16 @@ export default function EventCertificateWizard({
             </ConfirmDialogFooter>
           </ConfirmDialogContent>
         </AlertDialog>
+
+        {qrTarget && (
+          <CertificateQrDialog
+            open={Boolean(qrTarget)}
+            onOpenChange={(open) => !open && setQrTarget(null)}
+            certId={qrTarget.certId}
+            recipientName={qrTarget.recipientName}
+            eventName={eventName}
+          />
+        )}
       </CardContent>
     </Card>
   );

@@ -46,9 +46,12 @@ import {
   Trash2,
   PenLine,
   ImageIcon,
+  QrCode,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDate } from '@/lib/dateUtils';
+import { CertificateQrDialog } from '@/components/certificates/CertificateQrDialog';
+import { StampCertificateDialog } from '@/components/certificates/StampCertificateDialog';
 
 const CERT_TYPES = ['PARTICIPATION', 'COMPLETION', 'WINNER', 'SPEAKER'] as const;
 
@@ -585,6 +588,8 @@ export default function AdminCertificates() {
 
   const [resendingId, setResendingId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [qrTarget, setQrTarget] = useState<Certificate | null>(null);
+  const [showStamp, setShowStamp] = useState(false);
 
   const fetchCerts = useCallback(async () => {
     setLoading(true);
@@ -927,7 +932,11 @@ export default function AdminCertificates() {
           </h1>
           <p className="text-gray-500 dark:text-zinc-400 text-sm mt-0.5">{total} certificate{total !== 1 ? 's' : ''} total</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setShowStamp(true)} variant="outline" className="gap-2">
+            <QrCode className="w-4 h-4" />
+            Stamp QR
+          </Button>
           <Button onClick={() => setShowBulk(true)} variant="outline" className="gap-2">
             <Users className="w-4 h-4" />
             Bulk Generate
@@ -1112,6 +1121,9 @@ export default function AdminCertificates() {
                             {downloadingId === cert.certId ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                           </Button>
                         )}
+                        <Button variant="outline" size="sm" className="h-7 w-7 p-0" onClick={() => setQrTarget(cert)} title="View / Download QR code">
+                          <QrCode className="w-3.5 h-3.5" />
+                        </Button>
                         <Button variant="outline" size="sm" className="h-7 w-7 p-0" onClick={() => copyVerifyLink(cert.certId)} title="Copy verify link">
                           <Copy className="w-3.5 h-3.5" />
                         </Button>
@@ -1563,6 +1575,27 @@ export default function AdminCertificates() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {qrTarget && (
+        <CertificateQrDialog
+          open={Boolean(qrTarget)}
+          onOpenChange={(open) => !open && setQrTarget(null)}
+          certId={qrTarget.certId}
+          recipientName={qrTarget.recipientName}
+          eventName={qrTarget.eventName}
+        />
+      )}
+
+      {token && (
+        <StampCertificateDialog
+          open={showStamp}
+          onOpenChange={setShowStamp}
+          token={token}
+          onStamped={() => {
+            void fetchCerts();
+          }}
+        />
+      )}
 
     </div>
   );

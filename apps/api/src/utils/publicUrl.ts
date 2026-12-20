@@ -7,8 +7,23 @@ function ensureApiSuffix(baseUrl: string): string {
   return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
 }
 
+export function getFrontendBaseUrl(): string {
+  const explicitFrontendUrl = process.env.FRONTEND_URL?.trim();
+  if (explicitFrontendUrl) {
+    return trimTrailingSlash(explicitFrontendUrl);
+  }
+  return 'http://localhost:5173';
+}
+
+export function buildCertificateVerifyUrl(certId: string): string {
+  return `${getFrontendBaseUrl()}/verify/${encodeURIComponent(certId)}`;
+}
+
 export function getPublicApiBaseUrl(): string {
-  const explicitBaseUrl = process.env.API_BASE_URL || process.env.PUBLIC_API_BASE_URL;
+  const explicitBaseUrl =
+    process.env.API_BASE_URL ||
+    process.env.PUBLIC_API_BASE_URL ||
+    process.env.BACKEND_URL;
   if (explicitBaseUrl) {
     return ensureApiSuffix(explicitBaseUrl);
   }

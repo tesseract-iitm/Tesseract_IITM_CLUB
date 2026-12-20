@@ -10,6 +10,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { marked, type Token, type Tokens } from 'marked';
 import { logger } from './logger.js';
+import { buildCertificateVerifyUrl, getFrontendBaseUrl } from './publicUrl.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LOGOS_DIR = path.join(__dirname, '..', '..', 'public', 'logos');
@@ -98,8 +99,6 @@ export function resetFontInitializationForTests(): void {
   fontsInitialized = false;
   fontInitPromise = null;
 }
-
-const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
 
 export interface CertData {
   recipientName:            string;
@@ -611,10 +610,13 @@ export async function generateCertificatePDF(data: CertData): Promise<Buffer> {
 
   const type       = data.type.toUpperCase();
   const certId = normalizeOptionalText(data.certId);
-  const verifyUrl = certId ? `${FRONTEND_URL}/verify/${encodeURIComponent(certId)}` : `${FRONTEND_URL}/verify`;
-  const qrDataUrl  = await QRCode.toDataURL(verifyUrl, {
-    width: 400, margin: 1,
-    color: { dark: '#000000', light: '#ffffff' },
+  const frontendUrl = getFrontendBaseUrl();
+  const verifyUrl = certId ? buildCertificateVerifyUrl(certId) : `${frontendUrl}/verify`;
+  const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
+    width: 512,
+    margin: 2,
+    errorCorrectionLevel: 'M',
+    color: { dark: '#000000', light: '#FFFFFF' },
   });
   const subtitle = subtitleMap[type] ?? 'of Participation';
   const recipientName = normalizeOptionalText(data.recipientName);
@@ -633,7 +635,7 @@ export async function generateCertificatePDF(data: CertData): Promise<Buffer> {
   const customDescription = normalizeOptionalText(data.description);
   const hasCustomDescription = Boolean(customDescription);
   const descriptionLayout = getDescriptionLayoutConfig(customDescription);
-  const verifyDomain = FRONTEND_URL.replace(/^https?:\/\//, '');
+  const verifyDomain = frontendUrl.replace(/^https?:\/\//, '');
   const descElements = buildDescription(data, type, hasEventName);
   const teamLine = teamName ? `Member of Team ${teamName}` : null;
 
@@ -884,14 +886,22 @@ export async function generateCertificatePDF(data: CertData): Promise<Buffer> {
           },
             React.createElement(View, { style: { width: sideReserveWidth } }),
 
-            // CENTRE — Verification block (QR 52x52, no border box)
+            // CENTRE — Verification block (QR 64x64 with white quiet-zone pad)
             React.createElement(View, {
               style: { alignItems: 'center', justifyContent: 'flex-end' },
             },
-              React.createElement(Image, {
-                src: qrDataUrl,
-                style: { width: 52, height: 52, marginBottom: 10 },
-              }),
+              React.createElement(View, {
+                style: {
+                  backgroundColor: C.white,
+                  padding: 2,
+                  marginBottom: 8,
+                },
+              },
+                React.createElement(Image, {
+                  src: qrDataUrl,
+                  style: { width: 64, height: 64 },
+                }),
+              ),
               ...(certId
                 ? [
                     React.createElement(Text, {
@@ -908,7 +918,7 @@ export async function generateCertificatePDF(data: CertData): Promise<Buffer> {
                   fontFamily: 'CormorantGaramond', fontSize: 11,
                   color: C.textMuted,
                 },
-              }, `Verify at ${verifyDomain}`),
+              }, `Scan to verify · ${verifyDomain}`),
             ),
 
             React.createElement(View, { style: { width: sideReserveWidth } }),

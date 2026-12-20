@@ -1,12 +1,14 @@
 import { Router, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
+import multer from 'multer';
+import QRCode from 'qrcode';
 import { z } from 'zod';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { CertType, Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
-import { authMiddleware, getAuthUser } from '../middleware/auth.js';
+import { authMiddleware, optionalAuthMiddleware, getAuthUser } from '../middleware/auth.js';
 import { requireRole } from '../middleware/role.js';
 import { requireFeature } from '../middleware/featureFlag.js';
 import { ApiResponse, ErrorCodes } from '../utils/response.js';
@@ -17,11 +19,51 @@ import { uploadCertificate } from '../utils/uploadCertificate.js';
 import { emailService } from '../utils/email.js';
 import { sanitizeText } from '../utils/sanitize.js';
 import { auditLog } from '../utils/audit.js';
-import { buildPublicCertificateDownloadUrl } from '../utils/publicUrl.js';
+import { buildCertificateVerifyUrl, buildPublicCertificateDownloadUrl } from '../utils/publicUrl.js';
+import { generateCertificateQrBuffer, stampCertificateWithQr } from '../utils/stampCertificate.js';
 import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary.js';
 
-const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
 const RESEND_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
+const MAX_STAMP_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+const ALLOWED_STAMP_MIME_TYPES = new Set([
+  'application/pdf',
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+]);
+
+const stampUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_STAMP_FILE_BYTES },
+  fileFilter: (_req, file, cb) => {
+    if (ALLOWED_STAMP_MIME_TYPES.has(file.mimetype.toLowerCase())) {
+      cb(null, true);
+    } else {
+      cb(new Error('Unsupported file type. Upload a PDF, PNG, JPG, or WebP certificate.'));
+    }
+  },
+});
+
+function normalizeVerifyCertId(raw: string | undefined): string {
+  return (raw || '').trim().replace(/\s+/g, '').toUpperCase();
+}
+
+function isValidVerifyCertId(certId: string): boolean {
+  return /^[A-Z0-9-]{4,20}$/.test(certId);
+}
+
+function safeBuildPublicDownloadUrl(certId: string): string | null {
+  try {
+    return buildPublicCertificateDownloadUrl(certId);
+  } catch (error) {
+    logger.warn('Could not build public certificate download URL', {
+      certId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return null;
+  }
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LOGOS_DIR = path.join(__dirname, '..', '..', 'public', 'logos');
@@ -266,10 +308,6 @@ function resolveBulkRecipient(
     description: sanitizeOptionalText(recipient.description ?? defaults.description),
     teamName: sanitizeOptionalText(recipient.teamName),
   };
-}
-
-function buildCertificateVerifyUrl(certId: string): string {
-  return `${FRONTEND_URL}/verify/${certId}`;
 }
 
 function extractCertIdFromFilename(filename: string): string | null {
@@ -864,6 +902,256 @@ certificatesRouter.get('/', authMiddleware, requireRole('ADMIN'), async (req: Re
   }
 });
 
+const stampSchema = z.object({
+  recipientName: z.string().min(2).max(100),
+  recipientEmail: z.string().email().transform(v => v.trim().toLowerCase()),
+  recipientId: z.string().optional().nullable(),
+  eventId: z.string().optional().nullable(),
+  eventName: z.string().max(200).optional().nullable(),
+  type: z.enum(certTypes).default('PARTICIPATION'),
+  position: z.string().max(100).optional().nullable(),
+  domain: z.string().max(100).optional().nullable(),
+  description: z.string().max(400).optional().nullable(),
+  qrXPercent: z.coerce.number().min(0).max(100).default(86),
+  qrYPercent: z.coerce.number().min(0).max(100).default(84),
+  qrSizePercent: z.coerce.number().min(5).max(40).default(16),
+  showLabel: z.union([z.boolean(), z.string()]).transform((v) => v === true || v === 'true' || v === '1').default(true),
+  pageIndex: z.coerce.number().int().min(0).max(50).default(0),
+  sendEmail: z.union([z.boolean(), z.string()]).transform((v) => v === true || v === 'true' || v === '1').default(false),
+});
+
+// ──────────────────────────────────────────────────────────────────
+// PRIVATE: Upload an external certificate (PDF/PNG/JPG/WebP), stamp a QR code
+// + Cert ID onto it, store on Cloudinary, and register it for verification.
+// POST /api/certificates/stamp
+// ──────────────────────────────────────────────────────────────────
+certificatesRouter.post(
+  '/stamp',
+  authMiddleware,
+  requireRole('ADMIN'),
+  requireFeature('certificates'),
+  (req: Request, res: Response, next) => {
+    stampUpload.single('file')(req, res, (err: unknown) => {
+      if (err) {
+        const message = err instanceof Error ? err.message : 'Invalid file upload';
+        return ApiResponse.badRequest(res, message);
+      }
+      next();
+    });
+  },
+  async (req: Request, res: Response) => {
+    const authUser = getAuthUser(req)!;
+
+    const featureSettings = await prisma.settings.findUnique({ where: { id: 'default' }, select: { certificatesEnabled: true } });
+    if (featureSettings && featureSettings.certificatesEnabled === false) {
+      return ApiResponse.error(res, { code: ErrorCodes.FORBIDDEN, message: 'Certificate generation is currently disabled', status: 403 });
+    }
+
+    if (!isCloudinaryConfigured) {
+      return ApiResponse.error(res, { code: ErrorCodes.INTERNAL_ERROR, message: 'Certificate upload is not configured — Cloudinary credentials missing', status: 500 });
+    }
+
+    if (!req.file?.buffer) {
+      return ApiResponse.badRequest(res, 'Please upload a certificate PDF, PNG, JPG, or WebP file');
+    }
+
+    const validation = stampSchema.safeParse(req.body);
+    if (!validation.success) {
+      return ApiResponse.badRequest(res, validation.error.errors[0].message);
+    }
+
+    const {
+      recipientName,
+      recipientEmail,
+      recipientId,
+      eventId,
+      eventName,
+      type,
+      position,
+      domain,
+      description,
+      qrXPercent,
+      qrYPercent,
+      qrSizePercent,
+      showLabel,
+      pageIndex,
+      sendEmail,
+    } = validation.data;
+
+    try {
+      let resolvedRecipientId = recipientId || null;
+      if (recipientId) {
+        const userExists = await prisma.user.findUnique({ where: { id: recipientId }, select: { id: true } });
+        if (!userExists) {
+          return ApiResponse.badRequest(res, 'Recipient user not found');
+        }
+      } else {
+        resolvedRecipientId = await findRecipientIdByEmail(recipientEmail);
+      }
+
+      if (eventId) {
+        const eventExists = await prisma.event.findUnique({ where: { id: eventId }, select: { id: true } });
+        if (!eventExists) {
+          return ApiResponse.badRequest(res, 'Event not found');
+        }
+      }
+
+      const safeRecipientName = sanitizeText(recipientName);
+      const safeEventName = sanitizeText(eventName);
+      const safePosition = position ? sanitizeText(position) : undefined;
+      const safeDomain = domain ? sanitizeText(domain) : undefined;
+      const safeDescription = description ? sanitizeText(description) : undefined;
+      const normalizedCertType = type.toUpperCase() as CertType;
+
+      const existingCertificate = await prisma.certificate.findFirst({
+        where: {
+          recipientEmail: { equals: recipientEmail, mode: 'insensitive' },
+          type: normalizedCertType,
+          ...buildCertificateEventScope(safeEventName, eventId),
+        },
+        select: { certId: true },
+      });
+      if (existingCertificate) {
+        return ApiResponse.badRequest(
+          res,
+          `A certificate for this recipient, event, and type already exists (ID: ${existingCertificate.certId})`,
+        );
+      }
+
+      const MAX_CERT_ID_CREATE_RETRIES = 3;
+      let certId = '';
+      let pdfUrl = '';
+      let verifyUrl = '';
+      let certificateCreated = false;
+
+      for (let attempt = 1; attempt <= MAX_CERT_ID_CREATE_RETRIES; attempt++) {
+        certId = generateCertId();
+
+        const stamped = await stampCertificateWithQr({
+          fileBuffer: req.file.buffer,
+          mimeType: req.file.mimetype,
+          certId,
+          qrXPercent,
+          qrYPercent,
+          qrSizePercent,
+          showLabel,
+          pageIndex,
+        });
+
+        verifyUrl = stamped.verifyUrl;
+        pdfUrl = await uploadCertificate(certId, stamped.pdfBuffer);
+
+        const legacyCertificateData: Prisma.CertificateUncheckedCreateInput = {
+          certId,
+          recipientName: safeRecipientName,
+          recipientEmail,
+          recipientId: resolvedRecipientId,
+          eventId: eventId || null,
+          eventName: safeEventName,
+          type: normalizedCertType,
+          position: safePosition || null,
+          domain: safeDomain || null,
+          template: 'custom',
+          pdfUrl,
+          issuedBy: authUser.id,
+        };
+
+        try {
+          await createCertificateWithSchemaFallback(
+            certId,
+            {
+              ...legacyCertificateData,
+              description: safeDescription || null,
+            },
+            legacyCertificateData,
+          );
+          certificateCreated = true;
+          break;
+        } catch (createError) {
+          if (isCertificateIdCollisionError(createError) && attempt < MAX_CERT_ID_CREATE_RETRIES) {
+            logger.warn('Certificate ID collision detected during stamp create; retrying', { certId, attempt });
+            continue;
+          }
+          throw createError;
+        }
+      }
+
+      if (!certificateCreated) {
+        return ApiResponse.error(res, {
+          code: ErrorCodes.INTERNAL_ERROR,
+          message: 'Failed to generate unique certificate ID. Please try again.',
+          status: 500,
+        });
+      }
+
+      const downloadUrl = safeBuildPublicDownloadUrl(certId) ?? pdfUrl;
+
+      if (sendEmail) {
+        emailService.sendCertificateIssued(recipientEmail, recipientName, safeEventName, certId, downloadUrl)
+          .then(async (sent) => {
+            if (sent) {
+              try {
+                await prisma.certificate.update({
+                  where: { certId },
+                  data: { emailSent: true, emailSentAt: new Date() },
+                });
+              } catch (dbErr) {
+                logger.error('Failed to update emailSent flag after stamped cert send', {
+                  certId,
+                  error: dbErr instanceof Error ? dbErr.message : String(dbErr),
+                });
+              }
+            }
+          })
+          .catch(err => logger.error('Stamped certificate email failed', { certId, error: err.message }));
+      }
+
+      logger.info('External certificate stamped with QR', {
+        certId,
+        recipientEmail,
+        eventName: safeEventName,
+        type,
+        issuedBy: authUser.id,
+      });
+      await auditLog(authUser.id, 'CERTIFICATE_STAMP', 'certificate', certId, {
+        recipientEmail,
+        eventName: safeEventName,
+        type,
+        qrXPercent,
+        qrYPercent,
+        qrSizePercent,
+        showLabel,
+        pageIndex,
+      });
+
+      return ApiResponse.success(res, {
+        certId,
+        pdfUrl,
+        downloadUrl,
+        verifyUrl,
+      }, 'Certificate stamped with QR code successfully');
+    } catch (error: unknown) {
+      if ((error as { code?: string })?.code === 'P2002') {
+        if (isCertificateIdCollisionError(error)) {
+          return ApiResponse.error(res, {
+            code: ErrorCodes.INTERNAL_ERROR,
+            message: 'Failed to generate unique certificate ID. Please try again.',
+            status: 500,
+          });
+        }
+        return ApiResponse.badRequest(res, 'A certificate for this recipient/event/type combination already exists');
+      }
+      const err = error as Error;
+      logger.error('Certificate stamping failed', { message: err?.message, stack: err?.stack });
+      return ApiResponse.error(res, {
+        code: ErrorCodes.INTERNAL_ERROR,
+        message: err?.message || 'Certificate stamping failed. Please try again.',
+        status: 500,
+      });
+    }
+  },
+);
+
 // ──────────────────────────────────────────────────────────────────
 // PRIVATE: Generate a single certificate
 // POST /api/certificates/generate
@@ -1182,7 +1470,7 @@ certificatesRouter.post('/bulk', authMiddleware, requireRole('ADMIN'), requireFe
     return ApiResponse.badRequest(res, 'Competition certificates require a non-empty description template for every recipient or the shared description field');
   }
 
-  const successes: Array<{ certId: string; pdfUrl: string; name: string; email: string; type: CertType }> = [];
+  const successes: Array<{ certId: string; pdfUrl: string; verifyUrl: string; name: string; email: string; type: CertType }> = [];
   const failures: Array<{ name: string; email: string; reason: string }> = [];
   let emailsSent = 0;
   let emailsFailed = 0;
@@ -1388,7 +1676,14 @@ certificatesRouter.post('/bulk', authMiddleware, requireRole('ADMIN'), requireFe
             }
           }
 
-          successes.push({ certId, pdfUrl, name: r.name, email: r.email, type: r.type });
+          successes.push({
+            certId,
+            pdfUrl,
+            verifyUrl: buildCertificateVerifyUrl(certId),
+            name: r.name,
+            email: r.email,
+            type: r.type,
+          });
         } catch (err) {
           const code = (err as { code?: string } | null)?.code;
           if (code === 'P2002') {
@@ -1454,39 +1749,161 @@ certificatesRouter.post('/bulk', authMiddleware, requireRole('ADMIN'), requireFe
 });
 
 // ──────────────────────────────────────────────────────────────────
-// PUBLIC: Verify a certificate (no auth required)
-// GET /api/certificates/verify/:certId
+// PUBLIC: Standalone QR code image for a certificate verification link
+// GET /api/certificates/verify/:certId/qr?format=png|svg
 // ──────────────────────────────────────────────────────────────────
-certificatesRouter.get('/verify/:certId', certificateVerifyLimiter, async (req: Request, res: Response) => {
-  const { certId } = req.params;
-  if (!certId || certId.length > 20) {
+certificatesRouter.get('/verify/:certId/qr', certificateVerifyLimiter, async (req: Request, res: Response) => {
+  const normalizedCertId = normalizeVerifyCertId(req.params.certId);
+  if (!isValidVerifyCertId(normalizedCertId)) {
     return res.status(400).json({ valid: false, reason: 'invalid_id' });
   }
 
+  const format = String(req.query.format || 'png').toLowerCase() === 'svg' ? 'svg' : 'png';
+
   try {
     const cert = await prisma.certificate.findUnique({
-      where: { certId: certId.toUpperCase() },
-      select: {
-        certId: true,
-        recipientName: true,
-        eventName: true,
-        type: true,
-        position: true,
-        domain: true,
-        template: true,
-        issuedAt: true,
-        // pdfUrl intentionally excluded - use downloadUrl instead for access control
-        isRevoked: true,
-        revokedReason: true,
-      },
+      where: { certId: normalizedCertId },
+      select: { certId: true, isRevoked: true },
     });
+
+    if (!cert) {
+      return res.status(404).json({ valid: false, reason: 'not_found' });
+    }
+    if (cert.isRevoked) {
+      return res.status(403).json({ valid: false, reason: 'revoked' });
+    }
+
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Content-Disposition', `inline; filename="cert-${cert.certId}-qr.${format}"`);
+
+    if (format === 'svg') {
+      const verifyUrl = buildCertificateVerifyUrl(cert.certId);
+      const svg = await QRCode.toString(verifyUrl, {
+        type: 'svg',
+        margin: 2,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#000000', light: '#FFFFFF' },
+      });
+      res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+      return res.status(200).send(svg);
+    }
+
+    const { buffer } = await generateCertificateQrBuffer(cert.certId, 512);
+    res.setHeader('Content-Type', 'image/png');
+    return res.status(200).send(buffer);
+  } catch (error) {
+    logger.error('Certificate QR generation failed', { certId: normalizedCertId, error });
+    return res.status(500).json({ valid: false, reason: 'server_error' });
+  }
+});
+
+// ──────────────────────────────────────────────────────────────────
+// PUBLIC: Verify a certificate (optional auth reveals revoked details to admins)
+// GET /api/certificates/verify/:certId
+// ──────────────────────────────────────────────────────────────────
+certificatesRouter.get('/verify/:certId', certificateVerifyLimiter, optionalAuthMiddleware, async (req: Request, res: Response) => {
+  const normalizedCertId = normalizeVerifyCertId(req.params.certId);
+  if (!isValidVerifyCertId(normalizedCertId)) {
+    return res.status(400).json({ valid: false, reason: 'invalid_id' });
+  }
+
+  const authUser = getAuthUser(req);
+  const isAdminViewer = Boolean(authUser && ['ADMIN', 'PRESIDENT'].includes(authUser.role));
+
+  try {
+    let cert: {
+      certId: string;
+      recipientName: string;
+      eventName: string;
+      type: CertType;
+      position: string | null;
+      domain: string | null;
+      description?: string | null;
+      template: string;
+      pdfUrl: string | null;
+      issuedAt: Date;
+      isRevoked: boolean;
+      revokedAt: Date | null;
+      revokedReason: string | null;
+      viewCount: number;
+      signatoryName?: string | null;
+      signatoryTitle?: string | null;
+      facultyName?: string | null;
+      facultyTitle?: string | null;
+    } | null;
+
+    try {
+      cert = await prisma.certificate.findUnique({
+        where: { certId: normalizedCertId },
+        select: {
+          certId: true,
+          recipientName: true,
+          eventName: true,
+          type: true,
+          position: true,
+          domain: true,
+          description: true,
+          template: true,
+          pdfUrl: true,
+          issuedAt: true,
+          // pdfUrl intentionally NOT returned — downloadUrl controls access
+          isRevoked: true,
+          revokedAt: true,
+          revokedReason: true,
+          viewCount: true,
+          signatoryName: true,
+          signatoryTitle: true,
+          facultyName: true,
+          facultyTitle: true,
+        },
+      });
+    } catch (error) {
+      if (!isSchemaDriftError(error)) {
+        throw error;
+      }
+
+      logger.warn('Certificate schema drift detected during verify lookup; retrying with legacy columns only', {
+        certId: normalizedCertId,
+      });
+      cert = await prisma.certificate.findUnique({
+        where: { certId: normalizedCertId },
+        select: {
+          certId: true,
+          recipientName: true,
+          eventName: true,
+          type: true,
+          position: true,
+          domain: true,
+          template: true,
+          pdfUrl: true,
+          issuedAt: true,
+          isRevoked: true,
+          revokedAt: true,
+          revokedReason: true,
+          viewCount: true,
+        },
+      });
+    }
 
     if (!cert) {
       return res.status(404).json({ valid: false, reason: 'not_found' });
     }
 
     if (cert.isRevoked) {
-      return res.status(200).json({ valid: false, reason: 'revoked', revokedReason: cert.revokedReason });
+      return res.status(200).json({
+        valid: false,
+        reason: 'revoked',
+        certId: cert.certId,
+        revokedReason: cert.revokedReason,
+        revokedAt: cert.revokedAt,
+        ...(isAdminViewer ? {
+          recipientName: cert.recipientName,
+          eventName: cert.eventName,
+          type: cert.type,
+          issuedAt: cert.issuedAt,
+          adminView: true,
+        } : {}),
+      });
     }
 
     // Increment view count asynchronously
@@ -1503,12 +1920,20 @@ certificatesRouter.get('/verify/:certId', certificateVerifyLimiter, async (req: 
       type: cert.type,
       position: cert.position,
       domain: cert.domain,
+      description: cert.description ?? null,
       template: cert.template,
       issuedAt: cert.issuedAt,
-      downloadUrl: buildPublicCertificateDownloadUrl(cert.certId),
+      signatoryName: cert.signatoryName ?? null,
+      signatoryTitle: cert.signatoryTitle ?? null,
+      facultyName: cert.facultyName ?? null,
+      facultyTitle: cert.facultyTitle ?? null,
+      viewCount: cert.viewCount + 1,
+      hasPdf: Boolean(cert.pdfUrl),
+      downloadUrl: cert.pdfUrl ? safeBuildPublicDownloadUrl(cert.certId) : null,
+      verifyUrl: buildCertificateVerifyUrl(cert.certId),
     });
   } catch (error) {
-    logger.error('Certificate verify failed', { certId, error });
+    logger.error('Certificate verify failed', { certId: normalizedCertId, error });
     return res.status(500).json({ valid: false, reason: 'server_error' });
   }
 });
