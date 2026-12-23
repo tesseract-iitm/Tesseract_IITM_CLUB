@@ -211,7 +211,7 @@ announcementsRouter.post('/', authMiddleware, requireRole('CORE_MEMBER'), async 
     const authUser = getAuthUser(req)!;
     const parsed = createAnnouncementSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ success: false, error: { message: parsed.error.errors[0]?.message || 'Invalid announcement payload' } });
+      return res.status(400).json({ success: false, error: { message: parsed.error.issues[0]?.message || 'Invalid announcement payload' } });
     }
     const data = parsed.data;
 
@@ -314,7 +314,7 @@ announcementsRouter.put('/:id', authMiddleware, requireRole('CORE_MEMBER'), asyn
     const authUser = getAuthUser(req)!;
     const parsed = updateAnnouncementSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ success: false, error: { message: parsed.error.errors[0]?.message || 'Invalid announcement payload' } });
+      return res.status(400).json({ success: false, error: { message: parsed.error.issues[0]?.message || 'Invalid announcement payload' } });
     }
     const data = parsed.data;
 

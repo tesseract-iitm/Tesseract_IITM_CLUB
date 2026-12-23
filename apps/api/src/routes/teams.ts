@@ -240,7 +240,7 @@ teamsRouter.post('/create', authMiddleware, async (req: Request, res: Response) 
     if (!parseResult.success) {
       return ApiResponse.error(res, {
         code: ErrorCodes.VALIDATION_ERROR,
-        message: parseResult.error.errors[0]?.message || 'Invalid request data',
+        message: parseResult.error.issues[0]?.message || 'Invalid request data',
         status: 400,
       });
     }
@@ -508,7 +508,7 @@ teamsRouter.post('/join', authMiddleware, joinRateLimiter, async (req: Request, 
     if (!parseResult.success) {
       return ApiResponse.error(res, {
         code: ErrorCodes.VALIDATION_ERROR,
-        message: parseResult.error.errors[0]?.message || 'Invalid request data',
+        message: parseResult.error.issues[0]?.message || 'Invalid request data',
         status: 400,
       });
     }
@@ -954,7 +954,7 @@ teamsRouter.post('/:teamId/transfer-leadership', authMiddleware, async (req: Req
     if (!parseResult.success) {
       return ApiResponse.error(res, {
         code: ErrorCodes.VALIDATION_ERROR,
-        message: parseResult.error.errors[0]?.message || 'Invalid request data',
+        message: parseResult.error.issues[0]?.message || 'Invalid request data',
         status: 400,
       });
     }

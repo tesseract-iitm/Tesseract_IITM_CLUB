@@ -137,7 +137,7 @@ redirectsRouter.post('/', authMiddleware, requireRole('ADMIN'), async (req: Requ
     const authUser = getAuthUser(req)!;
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid redirect payload');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid redirect payload');
     }
 
     const slug = normalizeSlug(parsed.data.slug);
@@ -183,7 +183,7 @@ redirectsRouter.patch('/:id', authMiddleware, requireRole('ADMIN'), async (req: 
     const authUser = getAuthUser(req)!;
     const parsed = updateSchema.safeParse(req.body);
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid redirect payload');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid redirect payload');
     }
 
     const data: Prisma.RedirectUpdateInput = {};

@@ -273,7 +273,7 @@ settingsRouter.put('/', authMiddleware, requireRole('PRESIDENT'), async (req: Re
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid settings payload' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid settings payload' },
       });
     }
 
@@ -379,7 +379,7 @@ settingsRouter.patch('/email-templates', authMiddleware, requireRole('ADMIN'), a
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid email template payload' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid email template payload' },
       });
     }
 
@@ -488,7 +488,7 @@ settingsRouter.patch('/security-env', authMiddleware, requireRole('ADMIN'), asyn
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid security env payload' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid security env payload' },
       });
     }
 

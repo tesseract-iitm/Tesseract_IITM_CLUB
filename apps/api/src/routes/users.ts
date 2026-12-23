@@ -99,7 +99,7 @@ usersRouter.put('/me', authMiddleware, async (req: Request, res: Response) => {
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid profile update payload' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid profile update payload' },
       });
     }
 
@@ -565,7 +565,7 @@ usersRouter.put('/:id', authMiddleware, requireRole('ADMIN'), async (req: Reques
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid user update payload' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid user update payload' },
       });
     }
 
@@ -675,7 +675,7 @@ usersRouter.put('/:id/role', authMiddleware, requireRole('CORE_MEMBER'), async (
     const authUser = getAuthUser(req)!;
     const parsed = roleUpdateSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ success: false, error: { message: parsed.error.errors[0]?.message || 'Invalid role' } });
+      return res.status(400).json({ success: false, error: { message: parsed.error.issues[0]?.message || 'Invalid role' } });
     }
     const { role } = parsed.data;
 

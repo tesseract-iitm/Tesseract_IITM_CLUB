@@ -957,7 +957,7 @@ certificatesRouter.post(
 
     const validation = stampSchema.safeParse(req.body);
     if (!validation.success) {
-      return ApiResponse.badRequest(res, validation.error.errors[0].message);
+      return ApiResponse.badRequest(res, validation.error.issues[0].message);
     }
 
     const {
@@ -1171,7 +1171,7 @@ certificatesRouter.post('/generate', authMiddleware, requireRole('ADMIN'), requi
 
   const validation = generateSchema.safeParse(req.body);
   if (!validation.success) {
-    return ApiResponse.badRequest(res, validation.error.errors[0].message);
+    return ApiResponse.badRequest(res, validation.error.issues[0].message);
   }
 
   const {
@@ -1403,7 +1403,7 @@ certificatesRouter.post('/bulk', authMiddleware, requireRole('ADMIN'), requireFe
 
   const validation = bulkSchema.safeParse(req.body);
   if (!validation.success) {
-    return ApiResponse.badRequest(res, validation.error.errors[0].message);
+    return ApiResponse.badRequest(res, validation.error.issues[0].message);
   }
 
   const {
@@ -2004,7 +2004,7 @@ certificatesRouter.patch('/:certId/revoke', authMiddleware, requireRole('ADMIN')
 
   const validation = revokeSchema.safeParse(req.body);
   if (!validation.success) {
-    return ApiResponse.badRequest(res, validation.error.errors[0].message);
+    return ApiResponse.badRequest(res, validation.error.issues[0].message);
   }
 
   try {

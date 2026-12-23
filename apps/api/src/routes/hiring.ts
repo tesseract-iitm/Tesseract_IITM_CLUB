@@ -71,16 +71,16 @@ const baseSharedSchema = {
   name: z.string().trim().min(2, 'Name must be at least 2 characters'),
   email: z.string().email('Invalid email address').transform((v) => v.trim().toLowerCase()),
   phone: z.string().trim().min(5, 'Phone is required'),
-  house: z.enum(houses, { errorMap: () => ({ message: 'Pick a house' }) }),
-  bsLevel: z.enum(bsLevels, { errorMap: () => ({ message: 'Pick your BS Program level' }) }),
+  house: z.enum(houses, { message: 'Pick a house' }),
+  bsLevel: z.enum(bsLevels, { message: 'Pick your BS Program level' }),
 };
 
 const memberSchema = z.object({
   applicationType: z.literal('MEMBER'),
   ...baseSharedSchema,
-  gender: z.enum(genders, { errorMap: () => ({ message: 'Pick a gender option' }) }),
-  region: z.enum(regions, { errorMap: () => ({ message: 'Pick your region' }) }),
-  coreInterest: z.enum(coreInterests, { errorMap: () => ({ message: 'Tell us your interest in joining the core team' }) }),
+  gender: z.enum(genders, { message: 'Pick a gender option' }),
+  region: z.enum(regions, { message: 'Pick your region' }),
+  coreInterest: z.enum(coreInterests, { message: 'Tell us your interest in joining the core team' }),
   crazyIdeas: z.string().trim().max(2000).optional().nullable(),
 });
 
@@ -88,17 +88,17 @@ const coreSchema = z.object({
   applicationType: z.literal('CORE'),
   ...baseSharedSchema,
   house: z.enum(coreHouses, {
-    errorMap: () => ({ message: 'Pick a house (NOT_ALLOTED is not allowed for Core applications)' }),
+    message: 'Pick a house (NOT_ALLOTED is not allowed for Core applications)',
   }),
-  weeklyHours: z.enum(weeklyHoursValues, { errorMap: () => ({ message: 'Pick your weekly time commitment' }) }),
+  weeklyHours: z.enum(weeklyHoursValues, { message: 'Pick your weekly time commitment' }),
   rolesApplied: z.array(z.enum(coreRoles)).min(1, 'Pick at least one role'),
   positionPreference: z.enum(wingPositions).optional().nullable(),
-  hasExperience: z.boolean({ errorMap: () => ({ message: 'Tell us if you have prior experience' }) }),
+  hasExperience: z.boolean({ message: 'Tell us if you have prior experience' }),
   experienceDesc: z.string().trim().max(4000).optional().nullable(),
   resumeUrl: z.string().trim().url('Resume / LinkedIn URL must be a valid URL'),
   crazyIdeas: z.string().trim().min(2, 'Share your ideas with us'),
   confirmAccurate: z.literal(true, {
-    errorMap: () => ({ message: 'Please confirm the information is accurate' }),
+    message: 'Please confirm the information is accurate',
   }),
 });
 
@@ -175,7 +175,7 @@ hiringRouter.post('/apply', optionalAuthMiddleware, async (req: Request, res: Re
 
     const validation = hiringApplicationSchema.safeParse(req.body);
     if (!validation.success) {
-      return ApiResponse.badRequest(res, validation.error.errors[0].message);
+      return ApiResponse.badRequest(res, validation.error.issues[0].message);
     }
 
     const input = validation.data;
@@ -388,7 +388,7 @@ hiringRouter.patch('/applications/:id/status', authMiddleware, requireRole('ADMI
     const { id } = req.params;
     const authUser = getAuthUser(req);
     const validation = updateStatusSchema.safeParse(req.body);
-    if (!validation.success) return ApiResponse.badRequest(res, validation.error.errors[0].message);
+    if (!validation.success) return ApiResponse.badRequest(res, validation.error.issues[0].message);
 
     const { status } = validation.data;
 

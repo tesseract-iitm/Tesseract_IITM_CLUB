@@ -562,7 +562,7 @@ invitationsRouter.get('/search-invitees', authMiddleware, requireRole('ADMIN'), 
   try {
     const parsed = searchInviteesQuerySchema.safeParse(req.query);
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid invitee search query');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid invitee search query');
     }
 
     const query = parsed.data.q.trim();
@@ -659,7 +659,7 @@ invitationsRouter.post('/', authMiddleware, requireRole('ADMIN'), async (req: Re
     const parsed = bulkCreateInvitationsSchema.safeParse(req.body);
 
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid invitation payload');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid invitation payload');
     }
 
     const sharedCustomMessage = normalizeOptionalMessage(parsed.data.customMessage) ?? null;
@@ -911,7 +911,7 @@ invitationsRouter.post('/claim', claimRateLimiter, authMiddleware, async (req: R
     const authUser = getAuthUser(req)!;
     const parsed = claimInvitationSchema.safeParse(req.body);
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid claim payload');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid claim payload');
     }
 
     const tokenPayload = verifyInvitationClaimToken(parsed.data.token);
@@ -992,7 +992,7 @@ invitationsRouter.patch('/:id', authMiddleware, requireRole('ADMIN'), async (req
     const authUser = getAuthUser(req)!;
     const parsed = updateInvitationSchema.safeParse(req.body);
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid invitation update payload');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid invitation update payload');
     }
 
     const updateData = {

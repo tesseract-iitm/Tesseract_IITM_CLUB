@@ -36,7 +36,9 @@
     "@prisma/client": "^5.8.0"
   },
   "overrides": {
-    "qs": "6.15.0"
+    "qs": "^6.17.2",
+    "unzipper": "^0.12.5",
+    "uuid": "^11.1.1"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

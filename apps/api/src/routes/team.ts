@@ -362,7 +362,7 @@ teamRouter.post('/', authMiddleware, requireRole('ADMIN'), async (req: Request, 
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid input' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid input' },
       });
     }
 
@@ -417,7 +417,7 @@ teamRouter.put('/:id', authMiddleware, requireRole('ADMIN'), async (req: Request
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid input' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid input' },
       });
     }
 
@@ -529,7 +529,7 @@ teamRouter.put('/:id/profile', authMiddleware, async (req: Request, res: Respons
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid input' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid input' },
       });
     }
 

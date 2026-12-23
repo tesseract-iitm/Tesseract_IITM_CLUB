@@ -339,7 +339,7 @@ competitionRouter.post('/', authMiddleware, requireRole('ADMIN'), async (req: Re
     if (!parsed.success) {
       return ApiResponse.error(res, {
         code: ErrorCodes.VALIDATION_ERROR,
-        message: parsed.error.errors[0]?.message || 'Invalid payload',
+        message: parsed.error.issues[0]?.message || 'Invalid payload',
         status: 400,
       });
     }
@@ -956,7 +956,7 @@ competitionRouter.post('/:roundId/save', authMiddleware, saveLimiter, async (req
     if (!parsed.success) {
       return ApiResponse.error(res, {
         code: ErrorCodes.VALIDATION_ERROR,
-        message: parsed.error.errors[0]?.message || 'Invalid payload',
+        message: parsed.error.issues[0]?.message || 'Invalid payload',
         status: 400,
       });
     }
@@ -1096,7 +1096,7 @@ competitionRouter.post('/:roundId/submit', authMiddleware, submitLimiter, async 
     if (!parsed.success) {
       return ApiResponse.error(res, {
         code: ErrorCodes.VALIDATION_ERROR,
-        message: parsed.error.errors[0]?.message || 'Invalid payload',
+        message: parsed.error.issues[0]?.message || 'Invalid payload',
         status: 400,
       });
     }
@@ -1410,7 +1410,7 @@ competitionRouter.patch('/:roundId/score/:submissionId', authMiddleware, require
     if (!parsed.success) {
       return ApiResponse.error(res, {
         code: ErrorCodes.VALIDATION_ERROR,
-        message: parsed.error.errors[0]?.message || 'Invalid payload',
+        message: parsed.error.issues[0]?.message || 'Invalid payload',
         status: 400,
       });
     }
@@ -1708,7 +1708,7 @@ competitionRouter.put('/:roundId', authMiddleware, requireRole('ADMIN'), async (
     if (!parsed.success) {
       return ApiResponse.error(res, {
         code: ErrorCodes.VALIDATION_ERROR,
-        message: parsed.error.errors[0]?.message || 'Invalid payload',
+        message: parsed.error.issues[0]?.message || 'Invalid payload',
         status: 400,
       });
     }

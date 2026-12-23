@@ -100,7 +100,7 @@ creditsRouter.post('/', authMiddleware, requireRole('ADMIN'), async (req: Reques
   try {
     const parsed = createCreditSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ success: false, error: { message: parsed.error.errors[0]?.message || 'Validation failed' } });
+      return res.status(400).json({ success: false, error: { message: parsed.error.issues[0]?.message || 'Validation failed' } });
     }
 
     const { title, description, category, teamMemberId, order } = parsed.data;
@@ -145,7 +145,7 @@ creditsRouter.put('/:id', authMiddleware, requireRole('ADMIN'), async (req: Requ
 
     const parsed = updateCreditSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ success: false, error: { message: parsed.error.errors[0]?.message || 'Validation failed' } });
+      return res.status(400).json({ success: false, error: { message: parsed.error.issues[0]?.message || 'Validation failed' } });
     }
 
     const existing = await prisma.credit.findUnique({ where: { id: req.params.id } });
@@ -219,7 +219,7 @@ creditsRouter.patch('/reorder', authMiddleware, requireRole('ADMIN'), async (req
   try {
     const parsed = reorderSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ success: false, error: { message: parsed.error.errors[0]?.message || 'Validation failed' } });
+      return res.status(400).json({ success: false, error: { message: parsed.error.issues[0]?.message || 'Validation failed' } });
     }
 
     const creditIds = Array.from(new Set(parsed.data.credits.map(({ id }) => id)));

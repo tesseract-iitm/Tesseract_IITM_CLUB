@@ -425,7 +425,7 @@ pollsRouter.get('/admin/public-view', authMiddleware, requireRole('ADMIN'), asyn
     });
 
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid filters');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid filters');
     }
 
     const { search, status = 'ALL', anonymity = 'ALL', limit = 50, offset = 0 } = parsed.data;
@@ -573,7 +573,7 @@ pollsRouter.post('/', authMiddleware, requireRole('ADMIN'), async (req: Request,
     const parsed = createPollSchema.safeParse(req.body);
 
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid poll payload');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid poll payload');
     }
 
     const normalizedOptions = normalizeOptionTexts(parsed.data.options);
@@ -638,7 +638,7 @@ pollsRouter.put('/:id', authMiddleware, requireRole('ADMIN'), async (req: Reques
     const parsed = updatePollSchema.safeParse(req.body);
 
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid poll payload');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid poll payload');
     }
 
     const existingPoll = await withRetry(() => findPollForUpdate(req.params.id));
@@ -747,7 +747,7 @@ pollsRouter.patch('/:id/status', authMiddleware, requireRole('ADMIN'), async (re
     const authUser = getAuthUser(req)!;
     const parsed = lifecycleSchema.safeParse(req.body);
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid status payload');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid status payload');
     }
 
     const existing = await withRetry(() =>
@@ -1061,7 +1061,7 @@ pollsRouter.post('/:idOrSlug/vote', authMiddleware, requireRole('USER'), pollVot
 
     const parsed = voteSchema.safeParse(req.body);
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid vote payload');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid vote payload');
     }
 
     const poll = await withRetry(() =>
@@ -1154,7 +1154,7 @@ pollsRouter.post('/:idOrSlug/feedback', authMiddleware, requireRole('USER'), asy
 
     const parsed = feedbackSchema.safeParse(req.body);
     if (!parsed.success) {
-      return ApiResponse.badRequest(res, parsed.error.errors[0]?.message || 'Invalid feedback payload');
+      return ApiResponse.badRequest(res, parsed.error.issues[0]?.message || 'Invalid feedback payload');
     }
 
     const poll = await withRetry(() =>

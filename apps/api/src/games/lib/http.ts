@@ -6,7 +6,7 @@ import { getAuthUser, type AuthUser } from '../../middleware/auth.js';
 export function validationError(res: Response, parsedError: ZodError): Response {
   return ApiResponse.error(res, {
     code: ErrorCodes.VALIDATION_ERROR,
-    message: parsedError.errors[0]?.message ?? 'Invalid request payload',
+    message: parsedError.issues[0]?.message ?? 'Invalid request payload',
     status: 400,
   });
 }

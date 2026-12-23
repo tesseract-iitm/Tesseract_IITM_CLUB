@@ -133,7 +133,7 @@ mailRouter.post('/send', authMiddleware, requireRole('ADMIN'), async (req: Reque
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid request' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid request' },
       });
     }
 

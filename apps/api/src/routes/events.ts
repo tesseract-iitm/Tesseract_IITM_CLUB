@@ -476,7 +476,7 @@ eventsRouter.post('/', authMiddleware, requireRole('CORE_MEMBER'), async (req: R
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid event payload' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid event payload' },
       });
     }
     const data = parsed.data;
@@ -598,7 +598,7 @@ eventsRouter.put('/:id', authMiddleware, requireRole('CORE_MEMBER'), async (req:
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid event payload' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid event payload' },
       });
     }
     const data = parsed.data;

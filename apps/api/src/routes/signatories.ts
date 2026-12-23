@@ -103,7 +103,7 @@ signatoriesRouter.get('/active', authMiddleware, requireRole('ADMIN'), async (_r
 signatoriesRouter.post('/', authMiddleware, requireRole('ADMIN'), async (req: Request, res: Response) => {
   const validation = createSchema.safeParse(req.body);
   if (!validation.success) {
-    return ApiResponse.badRequest(res, validation.error.errors[0].message);
+    return ApiResponse.badRequest(res, validation.error.issues[0].message);
   }
 
   const { name, title, signatureImageBase64, signatureImageUrl } = validation.data;
@@ -153,7 +153,7 @@ signatoriesRouter.patch('/:id', authMiddleware, requireRole('ADMIN'), async (req
 
   const validation = updateSchema.safeParse(req.body);
   if (!validation.success) {
-    return ApiResponse.badRequest(res, validation.error.errors[0].message);
+    return ApiResponse.badRequest(res, validation.error.issues[0].message);
   }
 
   const { name, title, isActive, signatureImageBase64, signatureImageUrl } = validation.data;

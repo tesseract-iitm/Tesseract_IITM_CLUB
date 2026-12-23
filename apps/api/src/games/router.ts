@@ -74,7 +74,7 @@ gamesRouter.get('/leaderboard', async (req: Request, res: Response) => {
     if (!parsed.success) {
       return ApiResponse.error(res, {
         code: ErrorCodes.VALIDATION_ERROR,
-        message: parsed.error.errors[0]?.message || 'Invalid leaderboard query',
+        message: parsed.error.issues[0]?.message || 'Invalid leaderboard query',
         status: 400,
       });
     }

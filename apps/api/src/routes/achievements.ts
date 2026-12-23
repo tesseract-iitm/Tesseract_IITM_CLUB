@@ -223,7 +223,7 @@ achievementsRouter.post('/', authMiddleware, requireRole('CORE_MEMBER'), async (
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid achievement payload' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid achievement payload' },
       });
     }
     const { title, description, content, shortDescription, eventName, achievedBy, imageUrl, imageGallery, date, tags, featured } = parsed.data;
@@ -277,7 +277,7 @@ achievementsRouter.put('/:id', authMiddleware, requireRole('CORE_MEMBER'), async
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid achievement payload' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid achievement payload' },
       });
     }
     const { title, description, content, shortDescription, eventName, achievedBy, imageUrl, imageGallery, date, tags, featured } = parsed.data;

@@ -1336,7 +1336,7 @@ networkRouter.patch('/admin/:id', authMiddleware, requireRole('ADMIN'), async (r
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: { message: parsed.error.errors[0]?.message || 'Invalid profile update payload' },
+        error: { message: parsed.error.issues[0]?.message || 'Invalid profile update payload' },
       });
     }
 

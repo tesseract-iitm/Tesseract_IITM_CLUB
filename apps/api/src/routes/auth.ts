@@ -229,7 +229,7 @@ authRouter.post('/dev-login', async (req: Request, res: Response) => {
 
   const validation = devLoginSchema.safeParse(req.body);
   if (!validation.success) {
-    return res.status(400).json({ error: validation.error.errors[0].message });
+    return res.status(400).json({ error: validation.error.issues[0].message });
   }
 
   const { email, name } = validation.data;
