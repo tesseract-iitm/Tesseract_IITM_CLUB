@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { api, type TeamMember, type Credit } from '@/lib/api';
 import { Brackets, MetaChip, type Accent } from '@/components/tesseract';
-import { TESSERACT_TEAM_MEMBERS } from '@/data/teamData';
+import { COUNCIL_MEMBERS, TESSERACT_TEAM_MEMBERS } from '@/data/teamData';
 
 interface TeamMemberProfile extends TeamMember {
   userId?: string;
@@ -161,13 +161,18 @@ export default function TeamMemberProfilePage() {
 
   const initial = member.name?.charAt(0)?.toUpperCase() || '?';
 
+  // Profile details are shown for council members only.
+  const isCouncil =
+    member.team?.trim().toLowerCase() === 'council' ||
+    COUNCIL_MEMBERS.some((m) => m.slug === member.slug);
+
   const allSections: Array<{ tag: string; title: string; accent: Accent; content?: string }> = [
     { tag: '01 · vision', title: 'VISION', accent: 'blue', content: member.vision },
     { tag: '02 · story', title: 'STORY', accent: 'purple', content: member.story || member.bio },
     { tag: '03 · expertise', title: 'EXPERTISE', accent: 'green', content: member.expertise },
     { tag: '04 · achievements', title: 'ACHIEVEMENTS', accent: 'yellow', content: member.achievements },
   ];
-  const sections = allSections.filter((s) => s.content?.trim());
+  const sections = isCouncil ? allSections.filter((s) => s.content?.trim()) : [];
 
   return (
     <Layout>
@@ -180,7 +185,7 @@ export default function TeamMemberProfilePage() {
         profileUrl={profileLink}
         personName={member.name}
         description={member.bio || `${member.name} contributes as ${member.role} at Tesseract.`}
-        image={member.imageUrl || undefined}
+        image={member.imageUrl ? new URL(member.imageUrl, window.location.origin).href : undefined}
         jobTitle={member.role}
         affiliation="Tesseract"
         sameAs={socialLinks.map((s) => s.href)}
@@ -248,7 +253,7 @@ export default function TeamMemberProfilePage() {
               <img
                 src={member.imageUrl}
                 alt={member.name}
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }}
               />
             ) : (
               <div className="lb-hatch-glyph" style={{ fontSize: 140 }}>{initial}</div>

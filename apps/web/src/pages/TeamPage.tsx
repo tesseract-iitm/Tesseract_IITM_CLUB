@@ -45,7 +45,6 @@ const GAME_WING_NAMES = [
   'Valorant',
   'CODM',
   'Minecraft',
-  'Among Us',
 ];
 
 export default function TeamPage() {
@@ -188,9 +187,7 @@ export default function TeamPage() {
   // Department Leads helper for Organogram pills
   const getDeptLeads = (deptName: string) => {
     const mems = teamMembers.filter((m) => m.department === deptName);
-    const explicitLeads = mems.filter((m) => m.tier === 'HEAD' || m.tier === 'CO_HEAD');
-    if (explicitLeads.length > 0) return explicitLeads;
-    return mems.slice(0, 1);
+    return mems.filter((m) => m.tier === 'HEAD' || m.tier === 'CO_HEAD');
   };
 
   // Smooth scroll handler from Organogram nodes to department sections
@@ -302,7 +299,7 @@ export default function TeamPage() {
                     key={c.id || i}
                     src={c.imageUrl}
                     alt={c.name}
-                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-[var(--c-yellow)] object-cover -ml-2.5 first:ml-0 shadow-md transition-all duration-300 group-hover:scale-108 group-hover:shadow-[0_0_10px_rgba(255,217,59,0.5)]"
+                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-[var(--c-yellow)] object-cover object-top -ml-2.5 first:ml-0 shadow-md transition-all duration-300 group-hover:scale-108 group-hover:shadow-[0_0_10px_rgba(255,217,59,0.5)]"
                   />
                 ))}
               </div>
@@ -310,7 +307,7 @@ export default function TeamPage() {
                 The Council
               </span>
               <span className="text-[10px] lb-mono uppercase tracking-wider text-[var(--c-yellow)] font-semibold mt-0.5">
-                Executive Governing Body · 4 Officers
+                Executive Governing Body · {councilList.length} Officers
               </span>
             </motion.button>
 
@@ -380,7 +377,7 @@ export default function TeamPage() {
                               src={l.imageUrl}
                               alt={l.name}
                               title={l.name}
-                              className="w-7 h-7 rounded-full border border-[var(--surface-0)] object-cover -ml-2 first:ml-0 shadow-sm transition-transform group-hover:scale-105"
+                              className="w-7 h-7 rounded-full border border-[var(--surface-0)] object-cover object-top -ml-2 first:ml-0 shadow-sm transition-transform group-hover:scale-105"
                             />
                           ))}
                         </div>
@@ -427,7 +424,7 @@ export default function TeamPage() {
                               src={l.imageUrl}
                               alt={l.name}
                               title={l.name}
-                              className="w-7 h-7 rounded-full border border-[var(--surface-0)] object-cover -ml-2 first:ml-0 shadow-sm transition-transform group-hover:scale-105"
+                              className="w-7 h-7 rounded-full border border-[var(--surface-0)] object-cover object-top -ml-2 first:ml-0 shadow-sm transition-transform group-hover:scale-105"
                             />
                           ))}
                         </div>
@@ -651,7 +648,7 @@ export default function TeamPage() {
                     <h2 className="lb-section-title">THE COUNCIL</h2>
                   </div>
                   <div className="lb-kicker-right text-[var(--c-yellow)] font-bold">
-                    GOVERNING BODY · 4 OFFICERS
+                    GOVERNING BODY · {councilList.length} OFFICERS
                   </div>
                 </div>
 
@@ -790,7 +787,7 @@ function MemberCard({ member, index }: { member: ExtendedTeamMember; index: numb
               <img
                 src={member.imageUrl}
                 alt={member.name}
-                className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
+                className="w-full h-full object-cover object-top group-hover:scale-108 transition-transform duration-500 ease-out"
               />
             ) : (
               <div
@@ -886,7 +883,7 @@ function MemberCard({ member, index }: { member: ExtendedTeamMember; index: numb
             <img
               src={member.imageUrl}
               alt={member.name}
-              className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
+              className="w-full h-full object-cover object-top group-hover:scale-108 transition-transform duration-500 ease-out"
             />
           ) : (
             <div
