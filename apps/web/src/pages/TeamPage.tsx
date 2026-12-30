@@ -1,9 +1,9 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { SEO } from '@/components/SEO';
 import { BreadcrumbSchema } from '@/components/ui/schema';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
 import {
   Loader2,
   Search,
@@ -11,9 +11,13 @@ import {
   Crown,
   Sparkles,
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Brackets, Pill, type Accent } from '@/components/tesseract';
+import { SquadSelect, type SquadPosition } from '@/components/team/SquadSelect';
+import { useTilt } from '@/components/team/useTilt';
 import {
   TESSERACT_TEAM_MEMBERS,
   CORE_WING_MEMBERS,
@@ -53,6 +57,11 @@ export default function TeamPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [teamMembers, setTeamMembers] = useState<ExtendedTeamMember[]>(TESSERACT_TEAM_MEMBERS);
   const [loading, setLoading] = useState(true);
+  const [rosterOpen, setRosterOpen] = useState(false);
+  const [position, setPosition] = useState<SquadPosition>({ squad: 0, member: 0 });
+  const [autoPlay, setAutoPlay] = useState(true);
+  const selectRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
 
   // Load team roster, enriching with any database updates if available
   useEffect(() => {
@@ -190,33 +199,41 @@ export default function TeamPage() {
     return mems.filter((m) => m.tier === 'HEAD' || m.tier === 'CO_HEAD');
   };
 
-  // Smooth scroll handler from Organogram nodes to department sections
-  const handleScrollToDept = (deptName: string) => {
-    setActiveWing('ALL');
-    setActiveDepartment('All');
-    setSearchQuery('');
-    setTimeout(() => {
-      const targetId = `dept-${deptName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-      const element = document.getElementById(targetId);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 60);
-  };
+  // Squads for the character select: council first, then each department with its leads in front
+  const squads = useMemo(
+    () =>
+      ['Council', ...CORE_WING_NAMES, ...GAME_WING_NAMES]
+        .map((name) => ({
+          name,
+          members: teamMembers
+            .filter((m) => m.department === name)
+            .sort((a, b) => (a.order ?? 99) - (b.order ?? 99)),
+        }))
+        .filter((squad) => squad.members.length > 0),
+    [teamMembers],
+  );
 
-  const handleScrollToCouncil = () => {
-    setActiveWing('ALL');
+  // Organogram nodes load their squad into the character select
+  const handleSelectSquad = useCallback(
+    (name: string) => {
+      const squad = squads.findIndex((s) => s.name === name);
+      if (squad === -1) return;
+      setAutoPlay(false);
+      setPosition({ squad, member: 0 });
+      selectRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    },
+    [squads, reduceMotion],
+  );
+
+  // Searching or filtering reveals the full roster, which is collapsed by default
+  const selectWing = (wing: WingCategory) => {
+    setActiveWing(wing);
     setActiveDepartment('All');
-    setSearchQuery('');
-    setTimeout(() => {
-      const element = document.getElementById('the-council');
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 60);
+    setRosterOpen(true);
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <Layout>
       <SEO
         title="Team Roster & Council — Tesseract Esports Society"
@@ -230,8 +247,37 @@ export default function TeamPage() {
         ]}
       />
 
+      {/* 01. CHARACTER SELECT */}
+      <section
+        ref={selectRef}
+        id="squad-select"
+        className="lb-modules scroll-mt-20"
+        style={{ paddingTop: 36, paddingBottom: 40 }}
+      >
+        <div className="px-5 lg:px-10">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div className="lb-kicker">// 01 · select_your_squad</div>
+              <h1 className="lb-section-title">
+                MEET THE <span className="lb-h-accent">CREW</span>
+              </h1>
+            </div>
+            <div className="lb-kicker-right">
+              {teamMembers.length} PLAYERS · {squads.length} SQUADS
+            </div>
+          </div>
+          <SquadSelect
+            squads={squads}
+            position={position}
+            autoPlay={autoPlay}
+            onPositionChange={setPosition}
+            onAutoPlayChange={setAutoPlay}
+          />
+        </div>
+      </section>
+
       {/* ======================================================== */}
-      {/* 01. SOCIETY ORGANOGRAM & HIERARCHY TREE */}
+      {/* 02. SOCIETY ORGANOGRAM & HIERARCHY TREE */}
       {/* Inspired by Sundarbans House hierarchy visual architecture */}
       {/* ======================================================== */}
       <motion.section
@@ -241,7 +287,7 @@ export default function TeamPage() {
         className="lb-modules"
         style={{ paddingTop: 28, paddingBottom: 32 }}
       >
-        <div className="border border-[var(--line)] bg-[var(--surface-1)]/75 backdrop-blur-md p-6 sm:p-8 relative overflow-hidden">
+        <div className="mx-5 lg:mx-10 border border-[var(--line)] bg-[var(--surface-1)]/75 backdrop-blur-md p-6 sm:p-8 relative overflow-hidden">
           {/* Subtle Cyber Grid & Ambient Radial Glow */}
           <div
             className="absolute inset-0 pointer-events-none opacity-25"
@@ -260,13 +306,13 @@ export default function TeamPage() {
           >
             <div className="inline-flex items-center gap-1.5 lb-mono text-xs uppercase text-[var(--c-yellow)] font-bold tracking-widest mb-2">
               <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-              <span>01 // SOCIETY ORGANOGRAM</span>
+              <span>02 // SOCIETY ORGANOGRAM</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white">
               How The Society Fits Together
             </h2>
             <p className="text-xs sm:text-sm text-[var(--fg-mute)] mt-1.5 leading-relaxed">
-              Tap any council officer or department below to jump directly to their roster and dossiers.
+              Tap the council or any department to load that squad in the player select.
             </p>
           </motion.div>
 
@@ -275,7 +321,7 @@ export default function TeamPage() {
             {/* Top Root Node: The Council */}
             <motion.button
               type="button"
-              onClick={handleScrollToCouncil}
+              onClick={() => handleSelectSquad('Council')}
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.98 }}
               animate={{
@@ -354,7 +400,7 @@ export default function TeamPage() {
                       <motion.button
                         key={deptName}
                         type="button"
-                        onClick={() => handleScrollToDept(deptName)}
+                        onClick={() => handleSelectSquad(deptName)}
                         initial={{ opacity: 0, x: -12 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
@@ -401,7 +447,7 @@ export default function TeamPage() {
                       <motion.button
                         key={deptName}
                         type="button"
-                        onClick={() => handleScrollToDept(deptName)}
+                        onClick={() => handleSelectSquad(deptName)}
                         initial={{ opacity: 0, x: 12 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
@@ -447,7 +493,7 @@ export default function TeamPage() {
         className="lb-modules"
         style={{ paddingTop: 0, paddingBottom: 24 }}
       >
-        <div className="p-4 border border-[var(--line)] bg-[var(--surface-1)]/80 backdrop-blur-md space-y-4">
+        <div className="mx-5 lg:mx-10 p-4 border border-[var(--line)] bg-[var(--surface-1)]/80 backdrop-blur-md space-y-4">
           {/* Top Row: Wing Selector Tabs + Search Bar */}
           <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
             {/* Wing Category Tabs */}
@@ -456,10 +502,7 @@ export default function TeamPage() {
                 type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={() => {
-                  setActiveWing('ALL');
-                  setActiveDepartment('All');
-                }}
+                onClick={() => selectWing('ALL')}
                 className={`px-3 py-1.5 lb-mono text-xs font-semibold uppercase transition-colors shrink-0 ${
                   activeWing === 'ALL'
                     ? 'bg-[var(--c-yellow)] text-black'
@@ -472,10 +515,7 @@ export default function TeamPage() {
                 type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={() => {
-                  setActiveWing('COUNCIL');
-                  setActiveDepartment('All');
-                }}
+                onClick={() => selectWing('COUNCIL')}
                 className={`px-3 py-1.5 lb-mono text-xs font-semibold uppercase transition-colors shrink-0 ${
                   activeWing === 'COUNCIL'
                     ? 'bg-[var(--c-yellow)] text-black'
@@ -488,10 +528,7 @@ export default function TeamPage() {
                 type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={() => {
-                  setActiveWing('CORE_WING');
-                  setActiveDepartment('All');
-                }}
+                onClick={() => selectWing('CORE_WING')}
                 className={`px-3 py-1.5 lb-mono text-xs font-semibold uppercase transition-colors shrink-0 ${
                   activeWing === 'CORE_WING'
                     ? 'bg-[var(--c-yellow)] text-black'
@@ -504,10 +541,7 @@ export default function TeamPage() {
                 type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={() => {
-                  setActiveWing('GAME_WING');
-                  setActiveDepartment('All');
-                }}
+                onClick={() => selectWing('GAME_WING')}
                 className={`px-3 py-1.5 lb-mono text-xs font-semibold uppercase transition-colors shrink-0 ${
                   activeWing === 'GAME_WING'
                     ? 'bg-[var(--c-yellow)] text-black'
@@ -524,7 +558,10 @@ export default function TeamPage() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setRosterOpen(true);
+                }}
                 placeholder="Search member, role, or game..."
                 className="w-full pl-10 pr-9 py-2 bg-[var(--surface-0)] border border-[var(--line)] text-sm text-[var(--fg)] placeholder:text-[var(--fg-mute)] focus:outline-none focus:border-[var(--c-yellow)] focus:shadow-[0_0_12px_rgba(255,217,59,0.2)] transition-all lb-mono"
               />
@@ -565,7 +602,10 @@ export default function TeamPage() {
                       <Pill
                         active={activeDepartment === dept}
                         accent={accent}
-                        onClick={() => setActiveDepartment(dept)}
+                        onClick={() => {
+                          setActiveDepartment(dept);
+                          setRosterOpen(true);
+                        }}
                       >
                         <span className="uppercase">{dept}</span>
                         <span
@@ -584,11 +624,21 @@ export default function TeamPage() {
               </div>
             </div>
           )}
+
+          <button
+            type="button"
+            aria-expanded={rosterOpen}
+            onClick={() => setRosterOpen((open) => !open)}
+            className="lb-btn-ghost w-full justify-center lb-mono uppercase"
+          >
+            {rosterOpen ? 'Hide full roster' : `Show all ${teamMembers.length} members`}
+            {rosterOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
         </div>
       </motion.section>
 
       {/* Main Content Area */}
-      {loading ? (
+      {!rosterOpen ? null : loading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-3">
           <Loader2 className="h-8 w-8 animate-spin" style={{ color: 'var(--c-yellow)' }} />
           <span className="lb-mono text-xs uppercase text-[var(--fg-dim)] tracking-wider">
@@ -653,7 +703,7 @@ export default function TeamPage() {
                 </div>
 
                 {/* Council Grid: 4 Prominent Spotlight Cards in the SAME ROW on desktop */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 px-5 lg:px-10">
                   {councilList.map((councilMember, idx) => (
                     <MemberCard key={councilMember.id} member={councilMember} index={idx} />
                   ))}
@@ -698,7 +748,7 @@ export default function TeamPage() {
                   </div>
 
                   {/* All members of the particular team in the same unified row */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 px-5 lg:px-10">
                     {members.map((member, idx) => (
                       <MemberCard key={member.id} member={member} index={idx} />
                     ))}
@@ -710,6 +760,7 @@ export default function TeamPage() {
         </div>
       )}
     </Layout>
+    </MotionConfig>
   );
 }
 
@@ -722,6 +773,7 @@ function MemberCard({ member, index }: { member: ExtendedTeamMember; index: numb
   const isCouncil = member.wing === 'Council';
   const isHead = member.tier === 'HEAD';
   const isCoHead = member.tier === 'CO_HEAD';
+  const tilt = useTilt(isCouncil ? 7 : 11);
 
   // Determine accent color
   let accent: Accent;
@@ -764,6 +816,8 @@ function MemberCard({ member, index }: { member: ExtendedTeamMember; index: numb
   if (isCouncil) {
     return (
       <motion.div
+        {...tilt.handlers}
+        style={tilt.style}
         initial={{ opacity: 0, y: 16, scale: 0.96 }}
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, amount: 0.1 }}
@@ -773,10 +827,10 @@ function MemberCard({ member, index }: { member: ExtendedTeamMember; index: numb
           scale: 1.01,
           boxShadow: '0 12px 28px -4px rgba(255, 217, 59, 0.28)',
         }}
-        className={`relative group border border-[var(--c-${accent})] shadow-[0_0_16px_rgba(201,160,46,0.15)] bg-[var(--surface-1)] hover:bg-[var(--surface-1)]/95 p-5 flex flex-col justify-between transition-all duration-300 overflow-hidden`}
+        className={`relative group border border-[var(--c-${accent})] shadow-[0_0_16px_rgba(201,160,46,0.15)] bg-[var(--surface-1)] hover:bg-[var(--surface-1)]/95 p-5 flex flex-col justify-between transition-colors duration-300 overflow-hidden`}
       >
-        {/* Holographic light reflection sweep on hover */}
-        <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none z-10" />
+        {/* Glare that follows the pointer */}
+        <motion.div className="absolute inset-0 pointer-events-none z-10" style={tilt.glareStyle} />
 
         <div>
           {/* Full-Size Aspect-Square Avatar (1:1 Orientation) */}
@@ -838,7 +892,7 @@ function MemberCard({ member, index }: { member: ExtendedTeamMember; index: numb
           </span>
           <Link
             to={`/team/${slugOrId}`}
-            className={`inline-flex items-center gap-1 lb-mono text-xs font-semibold text-[var(--c-${accent})] hover:underline`}
+            className={`inline-flex items-center gap-1 lb-mono text-xs font-semibold text-[var(--c-${accent})] hover:underline after:absolute after:inset-0 after:z-20`}
           >
             <span>DOSSIER</span>
             <ArrowRight className="h-3 w-3 transform group-hover:translate-x-1.5 transition-transform duration-200" />
@@ -851,6 +905,8 @@ function MemberCard({ member, index }: { member: ExtendedTeamMember; index: numb
   // DEPARTMENT CARDS: Compact 1:1 orientation layout so two rows fit in one viewport
   return (
     <motion.div
+      {...tilt.handlers}
+      style={tilt.style}
       initial={{ opacity: 0, y: 14, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.05 }}
@@ -867,10 +923,10 @@ function MemberCard({ member, index }: { member: ExtendedTeamMember; index: numb
         isHead || isCoHead
           ? `border-[var(--c-${accent})] shadow-[0_0_12px_rgba(201,160,46,0.12)]`
           : 'border-[var(--line)] hover:border-white/30'
-      } bg-[var(--surface-1)] hover:bg-[var(--surface-1)]/95 p-2.5 flex flex-col justify-between transition-all duration-300 w-full max-w-[200px] overflow-hidden`}
+      } bg-[var(--surface-1)] hover:bg-[var(--surface-1)]/95 p-2.5 flex flex-col justify-between transition-colors duration-300 w-full max-w-[200px] overflow-hidden`}
     >
-      {/* Holographic light reflection sweep on hover */}
-      <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-600 ease-out bg-gradient-to-r from-transparent via-white/8 to-transparent pointer-events-none z-10" />
+      {/* Glare that follows the pointer */}
+      <motion.div className="absolute inset-0 pointer-events-none z-10" style={tilt.glareStyle} />
 
       <div>
         {/* 1:1 Orientation Avatar */}
@@ -924,18 +980,10 @@ function MemberCard({ member, index }: { member: ExtendedTeamMember; index: numb
         </div>
       </div>
 
-      {/* Card Action Link */}
-      <div className="mt-2 pt-1.5 border-t border-dashed border-[var(--line)] flex items-center justify-between">
+      <div className="mt-2 pt-1.5 border-t border-dashed border-[var(--line)]">
         <span className="text-[8.5px] lb-mono text-[var(--fg-mute)]">
           #{member.department.toLowerCase().replace(/\s+/g, '_')}
         </span>
-        <Link
-          to={`/team/${slugOrId}`}
-          className={`inline-flex items-center gap-1 lb-mono text-[10px] font-semibold text-[var(--c-${accent})] hover:underline`}
-        >
-          <span>DOSSIER</span>
-          <ArrowRight className="h-2 w-2 transform group-hover:translate-x-1 transition-transform duration-200" />
-        </Link>
       </div>
     </motion.div>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { SEO } from '@/components/SEO';
 import { BreadcrumbSchema, ProfilePageSchema } from '@/components/ui/schema';
@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { api, type TeamMember, type Credit } from '@/lib/api';
 import { Brackets, MetaChip, type Accent } from '@/components/tesseract';
-import { COUNCIL_MEMBERS, TESSERACT_TEAM_MEMBERS } from '@/data/teamData';
+import { hasProfilePage, TESSERACT_TEAM_MEMBERS } from '@/data/teamData';
 
 interface TeamMemberProfile extends TeamMember {
   userId?: string;
@@ -154,6 +154,8 @@ export default function TeamMemberProfilePage() {
     );
   }
 
+  if (!hasProfilePage(member)) return <Navigate to="/team" replace />;
+
   const profilePath = `/team/${member.slug || member.id}`;
   const profileLink = typeof window === 'undefined'
     ? `https://tesseract.iitm.ac.in${profilePath}`
@@ -161,18 +163,13 @@ export default function TeamMemberProfilePage() {
 
   const initial = member.name?.charAt(0)?.toUpperCase() || '?';
 
-  // Profile details are shown for council members only.
-  const isCouncil =
-    member.team?.trim().toLowerCase() === 'council' ||
-    COUNCIL_MEMBERS.some((m) => m.slug === member.slug);
-
   const allSections: Array<{ tag: string; title: string; accent: Accent; content?: string }> = [
     { tag: '01 · vision', title: 'VISION', accent: 'blue', content: member.vision },
     { tag: '02 · story', title: 'STORY', accent: 'purple', content: member.story || member.bio },
     { tag: '03 · expertise', title: 'EXPERTISE', accent: 'green', content: member.expertise },
     { tag: '04 · achievements', title: 'ACHIEVEMENTS', accent: 'yellow', content: member.achievements },
   ];
-  const sections = isCouncil ? allSections.filter((s) => s.content?.trim()) : [];
+  const sections = allSections.filter((s) => s.content?.trim());
 
   return (
     <Layout>

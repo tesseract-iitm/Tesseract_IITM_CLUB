@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/context/AuthContext';
+import { hasProfilePage } from '@/data/teamData';
 import { api, type TeamMember } from '@/lib/api';
 import {
   ArrowLeft,
@@ -167,7 +168,7 @@ export default function EditTeamProfile() {
           <p className="text-sm text-gray-500 dark:text-zinc-400 mt-1">Update your personal page content visible to visitors</p>
         </div>
         <div className="flex items-center gap-2">
-          {member.slug && (
+          {member.slug && hasProfilePage(member) && (
             <Link to={`/team/${member.slug}`} target="_blank">
               <Button variant="outline" size="sm" className="gap-2">
                 <Eye className="h-4 w-4" />

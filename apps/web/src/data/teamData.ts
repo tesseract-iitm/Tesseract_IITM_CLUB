@@ -790,5 +790,10 @@ export const TESSERACT_TEAM_MEMBERS: ExtendedTeamMember[] = [
 ];
 
 export const COUNCIL_MEMBERS = TESSERACT_TEAM_MEMBERS.filter((m) => m.wing === 'Council');
+
+/** Only council members have a profile page; everyone else appears as a card on the team page. */
+export const hasProfilePage = (member: { slug?: string; team?: string }) =>
+  member.team?.trim().toLowerCase() === 'council' || COUNCIL_MEMBERS.some((m) => m.slug === member.slug);
+
 export const CORE_WING_MEMBERS = TESSERACT_TEAM_MEMBERS.filter((m) => m.wing === 'Core Wing');
 export const GAME_WING_MEMBERS = TESSERACT_TEAM_MEMBERS.filter((m) => m.wing === 'Game Wing');

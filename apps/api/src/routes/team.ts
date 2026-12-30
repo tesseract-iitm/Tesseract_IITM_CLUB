@@ -12,6 +12,12 @@ import { generateSlug, generateUniqueSlug } from '../utils/slug.js';
 
 export const teamRouter = Router();
 
+// Only council members have a public profile page; everyone else is listed on /team.
+const notifyProfileChanged = (member: { slug: string | null; team: string }) => {
+  const hasProfile = member.slug && member.team.trim().toLowerCase() === 'council';
+  submitUrl(hasProfile ? `/team/${member.slug}` : '/team');
+};
+
 const optionalSocialUrl = z
   .union([z.string(), z.literal('')])
   .optional();
@@ -400,7 +406,7 @@ teamRouter.post('/', authMiddleware, requireRole('ADMIN'), async (req: Request, 
     await auditLog(authUser.id, 'CREATE', 'team_member', teamMember.id, { name, role, team });
 
     // Notify search engines about the new team member page
-    if (teamMember.slug) submitUrl(`/team/${teamMember.slug}`);
+    notifyProfileChanged(teamMember);
 
     res.status(201).json({ success: true, data: teamMember, message: 'Team member added successfully' });
   } catch (error) {
@@ -483,7 +489,7 @@ teamRouter.put('/:id', authMiddleware, requireRole('ADMIN'), async (req: Request
     await auditLog(authUser.id, 'UPDATE', 'team_member', teamMember.id);
 
     // Notify search engines about the updated team member page
-    if (teamMember.slug) submitUrl(`/team/${teamMember.slug}`);
+    notifyProfileChanged(teamMember);
 
     res.json({ success: true, data: teamMember, message: 'Team member updated successfully' });
   } catch (error) {
@@ -563,7 +569,7 @@ teamRouter.put('/:id/profile', authMiddleware, async (req: Request, res: Respons
     await auditLog(authUser.id, 'UPDATE', 'team_member_profile', teamMember.id);
 
     // Notify search engines about the updated team member page
-    if (teamMember.slug) submitUrl(`/team/${teamMember.slug}`);
+    notifyProfileChanged(teamMember);
 
     res.json({ success: true, data: teamMember, message: 'Profile updated successfully' });
   } catch (error) {

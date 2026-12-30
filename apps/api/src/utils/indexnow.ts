@@ -132,7 +132,8 @@ export async function submitAllUrls(): Promise<{ submitted: number; status: numb
     prisma.event.findMany({ select: { slug: true } }),
     prisma.achievement.findMany({ select: { slug: true } }),
     prisma.announcement.findMany({ select: { slug: true } }),
-    prisma.teamMember.findMany({ where: { slug: { not: null } }, select: { slug: true } }),
+    // Only council members have a profile page
+    prisma.teamMember.findMany({ where: { team: { equals: 'Council', mode: 'insensitive' }, slug: { not: null } }, select: { slug: true } }),
     prisma.networkProfile.findMany({
       where: { status: 'VERIFIED', isPublic: true, slug: { not: null } },
       select: { slug: true },
