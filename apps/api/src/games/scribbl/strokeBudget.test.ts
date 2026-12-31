@@ -18,8 +18,8 @@ test('refuses a batch larger than the remaining budget and keeps the balance', (
 
 test('refills over time', () => {
   const empty = { tokens: 0, updatedAt: 0 };
-  assert.equal(consumeStrokeBudget(empty, 45, 400).allowed, false);
-  assert.equal(consumeStrokeBudget(empty, 30, 400).allowed, true);
+  assert.equal(consumeStrokeBudget(empty, STROKE_BUCKET_MAX / 2, 400).allowed, false);
+  assert.equal(consumeStrokeBudget(empty, STROKE_BUCKET_MAX / 3, 400).allowed, true);
 });
 
 test('never refills beyond the bucket size', () => {

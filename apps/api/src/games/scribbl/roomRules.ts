@@ -30,3 +30,14 @@ export const MIN_PLAYERS = 2;
 export function hasEnoughPlayers(members: RuleMember[]): boolean {
   return members.filter((member) => member.active).length >= MIN_PLAYERS;
 }
+
+// The turn passes in join order, skipping players who are not connected. The
+// order is kept even when the current drawer is the one who left.
+export function pickNextDrawer<T extends RuleMember>(members: T[], currentDrawerId: string | null): T | null {
+  const start = members.findIndex((member) => member.userId === currentDrawerId);
+  for (let step = 1; step <= members.length; step += 1) {
+    const candidate = members[(start + step) % members.length];
+    if (candidate.active) return candidate;
+  }
+  return null;
+}

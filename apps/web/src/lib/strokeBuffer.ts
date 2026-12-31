@@ -4,6 +4,7 @@ export interface StrokePoint {
 }
 
 export interface StrokeSegment {
+  strokeId: number;
   from: StrokePoint;
   to: StrokePoint;
   color: string;
@@ -11,14 +12,14 @@ export interface StrokeSegment {
   erase?: boolean;
 }
 
-// The server allows 90 segments per second per room. Flushing every 33 ms with
-// at most 2 segments per flush is about 60 segments per second, even for
-// high-rate pointers.
+// The server allows 480 segments per second per room. Flushing every 33 ms with
+// at most 12 segments per flush stays under 370 per second, which keeps curves
+// smooth for the other players even with high-rate pointers.
 export const STROKE_FLUSH_INTERVAL_MS = 33;
-export const MAX_SEGMENTS_PER_FLUSH = 2;
+export const MAX_SEGMENTS_PER_FLUSH = 12;
 
 const sameStyle = (a: StrokeSegment, b: StrokeSegment) =>
-  a.color === b.color && a.size === b.size && Boolean(a.erase) === Boolean(b.erase);
+  a.strokeId === b.strokeId && a.color === b.color && a.size === b.size && Boolean(a.erase) === Boolean(b.erase);
 
 function mergeRun(run: StrokeSegment[]): StrokeSegment {
   return { ...run[0], from: run[0].from, to: run[run.length - 1].to };

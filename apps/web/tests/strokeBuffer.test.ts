@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compactSegments, createStrokeBuffer, type StrokeSegment } from '../src/lib/strokeBuffer.ts';
+import { compactSegments, createStrokeBuffer, MAX_SEGMENTS_PER_FLUSH, type StrokeSegment } from '../src/lib/strokeBuffer.ts';
 
-const style = { color: 'red', size: 6 };
+const style = { strokeId: 1, color: 'red', size: 6 };
 
 function path(count: number, overrides: Partial<StrokeSegment> = {}): StrokeSegment[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -34,6 +34,11 @@ test('does not merge segments of different styles', () => {
   const mixed = [...path(3), ...path(3, { color: 'blue' }).map((s) => ({ ...s, from: { x: s.from.x + 3, y: s.from.y + 3 }, to: { x: s.to.x + 3, y: s.to.y + 3 } }))];
   const compacted = compactSegments(mixed, 2);
   assert.deepEqual(compacted.map((s) => s.color), ['red', 'blue']);
+});
+
+test('does not merge separate strokes of the same style', () => {
+  const lifted = [...path(4), ...path(4, { strokeId: 2 })];
+  assert.deepEqual(compactSegments(lifted, 2).map((s) => s.strokeId), [1, 2]);
 });
 
 test('sends buffered segments on the timer as one batch', () => {
@@ -101,5 +106,5 @@ test('every drawn point is represented in the delivered path at 240 Hz', () => {
   assert.ok(isContinuous(delivered));
   assert.deepEqual(delivered[0].from, drawn[0].from);
   assert.deepEqual(delivered[delivered.length - 1].to, drawn[drawn.length - 1].to);
-  assert.ok(sent.every((batch) => batch.length <= 2));
+  assert.ok(sent.every((batch) => batch.length <= MAX_SEGMENTS_PER_FLUSH));
 });

@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export const CustomCursor: React.FC = () => {
-  const [pos, setPos] = useState<{ x: number; y: number }>({ x: -100, y: -100 });
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const labelRef = useRef<HTMLDivElement | null>(null);
+  const posRef = useRef({ x: -100, y: -100 });
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  // Drawing surfaces show the native crosshair instead.
+  const [isOverNative, setIsOverNative] = useState(false);
   const [isTouchDevice] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -13,8 +17,20 @@ export const CustomCursor: React.FC = () => {
     // Graceful fallback for touchscreens and unsupported devices
     if (typeof window === 'undefined' || isTouchDevice) return;
 
+    // The position is written straight to the DOM once per frame. Keeping it in
+    // state would re-render the cursor on every mouse event.
+    let frame = 0;
+    const applyPosition = () => {
+      frame = 0;
+      const { x, y } = posRef.current;
+      if (rootRef.current) rootRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      if (labelRef.current?.dataset.live) labelRef.current.textContent = `${Math.round(x)},${Math.round(y)}`;
+    };
+    applyPosition();
+
     const handleMouseMove = (e: MouseEvent) => {
-      setPos({ x: e.clientX, y: e.clientY });
+      posRef.current = { x: e.clientX, y: e.clientY };
+      if (!frame) frame = requestAnimationFrame(applyPosition);
       if (!isVisible) {
         setIsVisible(true);
         document.documentElement.classList.add('hide-native-cursor');
@@ -37,6 +53,7 @@ export const CustomCursor: React.FC = () => {
         setIsHovering(false);
         return;
       }
+      setIsOverNative(Boolean(target.closest('[data-native-cursor]')));
       const interactive = target.closest(
         'button, a, input, select, textarea, [role="button"], .card-hover, .btn, [data-interactive="true"], .event-row, .lb-btn-primary, .lb-btn-ghost, .lb-pill, [tabindex="0"]'
       );
@@ -49,6 +66,7 @@ export const CustomCursor: React.FC = () => {
     document.addEventListener('mouseenter', handleMouseEnter);
 
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mousemove', checkHoverTarget);
       document.removeEventListener('mouseleave', handleMouseLeave);
@@ -66,16 +84,16 @@ export const CustomCursor: React.FC = () => {
 
   return (
     <div
+      ref={rootRef}
       data-testid="tesseract-custom-cursor"
       style={{
         position: 'fixed',
-        left: `${pos.x}px`,
-        top: `${pos.y}px`,
+        left: 0,
+        top: 0,
         pointerEvents: 'none',
         zIndex: 99999,
-        transform: 'translate(-50%, -50%)',
-        transition: 'transform 0.04s linear, opacity 0.15s ease',
-        opacity: isVisible ? 1 : 0,
+        willChange: 'transform',
+        opacity: isOverNative ? 0 : 1,
       }}
       aria-hidden="true"
     >
@@ -162,6 +180,9 @@ export const CustomCursor: React.FC = () => {
 
       {/* Tiny live coordinate / target lock telemetry tag */}
       <div
+        key={isHovering ? 'lock' : 'live'}
+        ref={labelRef}
+        data-live={isHovering ? undefined : 'true'}
         style={{
           position: 'absolute',
           top: '26px',
@@ -177,7 +198,7 @@ export const CustomCursor: React.FC = () => {
           pointerEvents: 'none',
         }}
       >
-        {isHovering ? 'TARGET_LOCK' : `${Math.round(pos.x)},${Math.round(pos.y)}`}
+        {isHovering ? 'TARGET_LOCK' : null}
       </div>
 
       <style>{`
@@ -186,6 +207,10 @@ export const CustomCursor: React.FC = () => {
         html.hide-native-cursor *::before,
         html.hide-native-cursor *::after {
           cursor: none !important;
+        }
+
+        html.hide-native-cursor [data-native-cursor] {
+          cursor: crosshair !important;
         }
 
         @keyframes reticle-rotate {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hasEnoughPlayers, pickHost, shouldEndRound } from './roomRules.js';
+import { hasEnoughPlayers, pickHost, pickNextDrawer, shouldEndRound } from './roomRules.js';
 
 const member = (userId: string, active = true) => ({ userId, active });
 
@@ -47,4 +47,18 @@ test('two connected players are enough to play', () => {
 
 test('one connected player is not enough', () => {
   assert.equal(hasEnoughPlayers([member('a'), member('b', false)]), false);
+});
+
+test('the turn passes in join order and wraps around', () => {
+  const members = [member('a'), member('b'), member('c')];
+  assert.equal(pickNextDrawer(members, null)?.userId, 'a');
+  assert.equal(pickNextDrawer(members, 'a')?.userId, 'b');
+  assert.equal(pickNextDrawer(members, 'c')?.userId, 'a');
+});
+
+test('the turn skips disconnected players and survives the drawer leaving', () => {
+  const members = [member('a'), member('b', false), member('c')];
+  assert.equal(pickNextDrawer(members, 'a')?.userId, 'c');
+  assert.equal(pickNextDrawer(members, 'b')?.userId, 'c');
+  assert.equal(pickNextDrawer([member('a', false)], 'a'), null);
 });

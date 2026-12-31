@@ -6,6 +6,7 @@ import { generateRoomCode } from '../lib/gameSchemas.js';
 import { drawerBonusByUser } from './scoring.js';
 import { recordGameSessionsBatch } from '../lib/sessionRecorder.js';
 import { STROKE_BUCKET_MAX } from './strokeBudget.js';
+import { pickWordOptions } from './wordChoice.js';
 
 export const SCRIBBL_GAME_ID = 'scribbl';
 
@@ -33,6 +34,11 @@ export interface ScribblRoomState extends BaseRoomState {
   drawerIndex: number;
   currentDrawerId: string | null;
   promptWord: string | null;
+  // Set only while the drawer is choosing a word.
+  wordOptions: string[] | null;
+  choiceEndsAt: number | null;
+  choiceTimer: ReturnType<typeof setTimeout> | null;
+  usedWords: Set<string>;
   roundStartedAt: number | null;
   roundTimer: ReturnType<typeof setTimeout> | null;
   nextRoundTimer: ReturnType<typeof setTimeout> | null;
@@ -48,18 +54,19 @@ export interface ScribblRoomState extends BaseRoomState {
   finalizingPromise?: Promise<void>;
 }
 
+export function clearRoomTimers(room: ScribblRoomState): void {
+  for (const key of ['choiceTimer', 'roundTimer', 'nextRoundTimer'] as const) {
+    const timer = room[key];
+    if (timer) clearTimeout(timer);
+    room[key] = null;
+  }
+}
+
 export const scribblRooms = new RoomStore<ScribblRoomState>({
   gameId: SCRIBBL_GAME_ID,
   maxPlayersPerRoom: 16,
   onEvict: async (room) => {
-    if (room.roundTimer) {
-      clearTimeout(room.roundTimer);
-      room.roundTimer = null;
-    }
-    if (room.nextRoundTimer) {
-      clearTimeout(room.nextRoundTimer);
-      room.nextRoundTimer = null;
-    }
+    clearRoomTimers(room);
     if (room.status === 'LOBBY' || room.status === 'ACTIVE') {
       try {
         await withRetry(() => prisma.scribblRoom.update({
@@ -138,6 +145,10 @@ export async function createScribblRoom(input: {
     drawerIndex: 0,
     currentDrawerId: null,
     promptWord: null,
+    wordOptions: null,
+    choiceEndsAt: null,
+    choiceTimer: null,
+    usedWords: new Set<string>(),
     roundStartedAt: null,
     roundTimer: null,
     nextRoundTimer: null,
@@ -243,6 +254,10 @@ export async function getScribblRoom(code: string): Promise<ScribblRoomState | n
     drawerIndex: 0,
     currentDrawerId: null,
     promptWord: null,
+    wordOptions: null,
+    choiceEndsAt: null,
+    choiceTimer: null,
+    usedWords: new Set<string>(),
     roundStartedAt: null,
     roundTimer: null,
     nextRoundTimer: null,
@@ -283,14 +298,14 @@ export async function joinScribblRoom(input: {
   return room;
 }
 
-export async function randomScribblPrompt(): Promise<string> {
+export async function scribblWordOptions(room: ScribblRoomState): Promise<string[]> {
   const prompts = await withRetry(() => prisma.scribblPrompt.findMany({
     where: { active: true },
     select: { word: true },
-    take: 200,
   }));
-  if (prompts.length === 0) throw new Error('NO_PROMPTS');
-  return prompts[Math.floor(Math.random() * prompts.length)].word;
+  const options = pickWordOptions(prompts.map((prompt) => prompt.word), room.usedWords);
+  if (options.length === 0) throw new Error('NO_PROMPTS');
+  return options;
 }
 
 export function completeScribblGame(room: ScribblRoomState): Promise<void> {
@@ -302,14 +317,7 @@ export function completeScribblGame(room: ScribblRoomState): Promise<void> {
 
 async function doCompleteScribblGame(room: ScribblRoomState): Promise<void> {
   room.status = 'FINISHED';
-  if (room.roundTimer) {
-    clearTimeout(room.roundTimer);
-    room.roundTimer = null;
-  }
-  if (room.nextRoundTimer) {
-    clearTimeout(room.nextRoundTimer);
-    room.nextRoundTimer = null;
-  }
+  clearRoomTimers(room);
   await withRetry(() => prisma.scribblRoom.update({
     where: { id: room.roomId },
     data: { status: 'FINISHED', endedAt: new Date() },

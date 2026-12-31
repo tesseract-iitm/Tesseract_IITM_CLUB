@@ -1,4 +1,4 @@
-export const STROKE_BUCKET_MAX = 90; // burst tolerance, in strokes
+export const STROKE_BUCKET_MAX = 480; // burst tolerance, in strokes
 export const STROKE_REFILL_PER_MS = STROKE_BUCKET_MAX / 1000; // refills fully in one second
 
 export interface StrokeBudget {
