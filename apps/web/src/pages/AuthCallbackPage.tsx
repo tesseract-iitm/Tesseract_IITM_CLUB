@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
-import { Brackets, TesseractHero, PageShell, GateBar } from '@/components/tesseract';
+import { Brackets, TesseractHero, PageShell } from '@/components/tesseract';
 
 export default function AuthCallbackPage() {
   const [searchParams] = useSearchParams();
@@ -93,38 +93,37 @@ export default function AuthCallbackPage() {
 
   return (
     <PageShell>
-      <GateBar />
       <div style={{ minHeight: 'calc(100vh - 100px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center max-w-3xl w-full">
           <div className="flex justify-center">
             <TesseractHero size={220} speed={error ? 0.4 : 1} glow />
           </div>
-          <Brackets tag="auth.callback" accent={error ? 'red' : 'green'}>
+          <Brackets accent={error ? 'red' : 'green'}>
             {error ? (
               <div className="text-center py-2">
                 <div className="font-display uppercase text-3xl mb-2" style={{ color: 'var(--c-red)', letterSpacing: '0.04em' }}>
-                  ✗ AUTH FAIL
+                  Sign-in failed
                 </div>
                 <p className="lb-mono text-xs mb-3" style={{ color: 'var(--fg-dim)', letterSpacing: '0.05em' }}>
                   {error}
                 </p>
-                <p className="lb-mono text-[10px]" style={{ color: 'var(--fg-mute)', letterSpacing: '0.15em' }}>
-                  // redirecting to /signin…
+                <p className="lb-mono text-xs" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
+                  Taking you back to the sign-in page...
                 </p>
               </div>
             ) : (
               <div className="text-center py-2">
                 <div className="flex items-center justify-center gap-3 mb-3">
                   <span className="lb-pulse" />
-                  <span className="lb-mono ts-blink" style={{ color: 'var(--c-green)', fontSize: 12, letterSpacing: '0.15em' }}>
+                  <span className="lb-mono" style={{ color: 'var(--c-green)', fontSize: 12, letterSpacing: '0.02em' }}>
                     {status.toUpperCase()}
                   </span>
                 </div>
                 <div className="font-display uppercase text-2xl" style={{ letterSpacing: '0.04em' }}>
                   AUTHENTICATING<span className="lb-h-accent">…</span>
                 </div>
-                <p className="lb-mono text-[10px] mt-3" style={{ color: 'var(--fg-mute)', letterSpacing: '0.15em' }}>
-                  // verifying institute domain
+                <p className="lb-mono text-xs mt-3" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
+                  Checking your institute email
                 </p>
               </div>
             )}

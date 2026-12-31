@@ -196,7 +196,7 @@ function FAQSection({ faqs }: { faqs: FAQ[] }) {
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <div className="px-4 py-3 bg-amber-50/50 text-gray-700 dark:text-zinc-300 border-t border-amber-100">
+                <div className="px-4 py-3 bg-amber-50 text-gray-700 dark:text-zinc-300 border-t border-amber-100">
                   {faq.answer}
                 </div>
               </motion.div>
@@ -571,7 +571,7 @@ export default function EventDetailPage() {
         href={event.registrationUrl}
         target="_self"
         rel="noopener noreferrer"
-        className="w-full inline-flex items-center justify-center px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium rounded-lg hover:from-amber-600 hover:to-orange-600 transition-colors"
+        className="w-full inline-flex items-center justify-center px-4 py-3 bg-amber-400 text-black font-medium rounded-lg hover:bg-amber-500 transition-colors"
       >
         <ExternalLink className="h-4 w-4 mr-2" />
         Register on Saavan
@@ -653,7 +653,7 @@ export default function EventDetailPage() {
     />
   ) : null;
   const invitationBanner = pendingInvitation ? (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900">
+    <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-semibold">You're invited as {pendingInvitation.role}.</p>
@@ -751,7 +751,7 @@ export default function EventDetailPage() {
               initial={{ opacity: 0, y: 20, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.98 }}
-              className="w-full max-w-2xl bg-white dark:bg-surface-1 rounded-xl shadow-2xl border border-amber-200 max-h-[90vh] overflow-y-auto"
+              className="w-full max-w-2xl bg-white dark:bg-surface-1 rounded-xl border border-edge-default max-h-[90vh] overflow-y-auto"
             >
               <div className="p-5 sm:p-6 border-b border-amber-100 flex items-start justify-between gap-4">
                 <div>
@@ -870,7 +870,7 @@ export default function EventDetailPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none" />
           </div>
         ) : (
-          <div className="h-[30vh] bg-gradient-to-br from-[#1c1307] via-[#2b1d09] to-[#07070b]" />
+          <div className="h-[30vh] bg-surface-1" />
         )}
 
         {/* Back Button */}
@@ -879,7 +879,7 @@ export default function EventDetailPage() {
             variant="outline"
             size="sm"
             onClick={() => navigate('/events')}
-            className="bg-white dark:bg-surface-1/90 backdrop-blur-sm hover:bg-white dark:bg-surface-1"
+            className="bg-white dark:bg-surface-1 backdrop-blur-sm hover:bg-white dark:bg-surface-1"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             All Events
@@ -892,7 +892,7 @@ export default function EventDetailPage() {
             variant="outline"
             size="sm"
             onClick={handleShare}
-            className="bg-white dark:bg-surface-1/90 backdrop-blur-sm hover:bg-white dark:bg-surface-1"
+            className="bg-white dark:bg-surface-1 backdrop-blur-sm hover:bg-white dark:bg-surface-1"
           >
             <Share2 className="h-4 w-4 mr-2" />
             Share
@@ -907,12 +907,12 @@ export default function EventDetailPage() {
                 {statusInfo.label}
               </Badge>
               {event.eventType && (
-                <Badge variant="outline" className="bg-white dark:bg-surface-1/90 text-xs sm:text-sm">
+                <Badge variant="outline" className="bg-white dark:bg-surface-1 text-xs sm:text-sm">
                   {event.eventType}
                 </Badge>
               )}
               {event.featured && (
-                <Badge className="bg-amber-500 text-white text-xs sm:text-sm">
+                <Badge className="bg-amber-500 text-black text-xs sm:text-sm">
                   <Star className="h-3 w-3 mr-1" />
                   Featured
                 </Badge>
@@ -926,7 +926,7 @@ export default function EventDetailPage() {
       </section>
 
       {/* Main Content */}
-      <section className="event-detail-main py-6 sm:py-8 md:py-12 bg-amber-50">
+      <section className="event-detail-main py-6 sm:py-8 md:py-12">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
             {/* Mobile: Registration Card First */}
@@ -1083,12 +1083,12 @@ export default function EventDetailPage() {
             {/* Left Column - Main Content */}
             <div className="lg:col-span-2 min-w-0 space-y-6 lg:space-y-8">
               {/* Quick Info Bar */}
-              <Card className="border-amber-200">
+              <Card>
                 <CardContent className="p-3 sm:p-4">
                   <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                       <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-amber-100 rounded-lg flex flex-col items-center justify-center">
-                        <span className="text-[10px] sm:text-xs text-amber-600 font-medium">{getMonthShort(event.startDate)}</span>
+                        <span className="text-xs sm:text-xs text-amber-600 font-medium">{getMonthShort(event.startDate)}</span>
                         <span className="text-sm sm:text-lg font-bold text-amber-900">{getDayOfMonth(event.startDate)}</span>
                       </div>
                       <div>
@@ -1155,7 +1155,7 @@ export default function EventDetailPage() {
 
               {/* Event Highlights */}
               {event.highlights && (
-                <Card className="border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50">
+                <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Star className="h-5 w-5 text-amber-600" />

@@ -19,10 +19,10 @@ import { formatDate, formatDateTime } from '@/lib/dateUtils';
 import { processImageUrl } from '@/lib/imageUtils';
 
 const priorityConfig = {
-  LOW: { label: 'Low Priority', color: 'bg-gray-100 dark:bg-surface-2 text-gray-700 dark:text-zinc-300 border-gray-300 dark:border-zinc-700', icon: Info, bgClass: 'from-gray-500 to-slate-600' },
-  MEDIUM: { label: 'Medium Priority', color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-300', icon: Bell, bgClass: 'from-blue-500 to-indigo-600' },
-  HIGH: { label: 'High Priority', color: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 border-orange-300', icon: AlertTriangle, bgClass: 'from-orange-500 to-amber-600' },
-  URGENT: { label: 'Urgent', color: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-300', icon: AlertCircle, bgClass: 'from-red-500 to-rose-600' },
+  LOW: { label: 'Low Priority', color: 'bg-gray-100 dark:bg-surface-2 text-gray-700 dark:text-zinc-300 border-gray-300 dark:border-zinc-700', icon: Info },
+  MEDIUM: { label: 'Medium Priority', color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-300', icon: Bell },
+  HIGH: { label: 'High Priority', color: 'bg-orange-100 dark:bg-orange-100 text-orange-700 dark:text-orange-400 border-orange-300', icon: AlertTriangle },
+  URGENT: { label: 'Urgent', color: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-300', icon: AlertCircle },
 };
 
 // Image Gallery Component with Lightbox
@@ -93,7 +93,7 @@ export default function AnnouncementDetailPage() {
   if (loading) {
     return (
       <Layout>
-        <section className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 py-12 sm:py-20">
+        <section className="min-h-screen bg-[var(--bg)] py-12 sm:py-20">
           <div className="container mx-auto px-4">
             <div className="flex flex-col items-center justify-center py-20">
               <Loader2 className="h-12 w-12 text-amber-600 animate-spin mb-4" />
@@ -110,7 +110,7 @@ export default function AnnouncementDetailPage() {
     return (
       <Layout>
         <SEO title="Announcement Not Found" description="The requested announcement could not be found." noIndex={true} />
-        <section className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 py-12 sm:py-20">
+        <section className="min-h-screen bg-[var(--bg)] py-12 sm:py-20">
           <div className="container mx-auto px-4">
             <div className="max-w-xl mx-auto text-center py-20">
               <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/40 rounded-xl p-8">
@@ -164,9 +164,9 @@ export default function AnnouncementDetailPage() {
         ]}
       />
       
-      <article className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100">
+      <article className="min-h-screen bg-[var(--bg)]">
         {/* Hero Section */}
-        <div className={`relative ${coverImage ? 'h-[40vh] sm:h-[50vh]' : 'h-[30vh]'} bg-gradient-to-br ${config.bgClass}`}>
+        <div className={`relative ${coverImage ? 'h-[40vh] sm:h-[50vh]' : 'h-[30vh]'} bg-surface-1 border-b border-edge-default`}>
           {coverImage && (
             <>
               <img
@@ -184,7 +184,7 @@ export default function AnnouncementDetailPage() {
               variant="secondary"
               size="sm"
               onClick={() => navigate('/announcements')}
-              className="bg-white dark:bg-surface-1/90 hover:bg-white dark:bg-surface-1 shadow-lg"
+              className="bg-white dark:bg-surface-1 hover:bg-white dark:bg-surface-1 shadow-lg"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back
@@ -197,7 +197,7 @@ export default function AnnouncementDetailPage() {
               variant="secondary"
               size="sm"
               onClick={handleShare}
-              className="bg-white dark:bg-surface-1/90 hover:bg-white dark:bg-surface-1 shadow-lg"
+              className="bg-white dark:bg-surface-1 hover:bg-white dark:bg-surface-1 shadow-lg"
             >
               <Share2 className="mr-2 h-4 w-4" />
               Share
@@ -214,7 +214,7 @@ export default function AnnouncementDetailPage() {
               >
                 {/* Badges */}
                 <div className="flex flex-wrap gap-2 mb-3">
-                  <Badge className={`${config.color} border`}>
+                  <Badge variant="outline" className={config.color}>
                     <PriorityIcon className="h-3 w-3 mr-1" />
                     {config.label}
                   </Badge>
@@ -225,7 +225,7 @@ export default function AnnouncementDetailPage() {
                     </Badge>
                   )}
                   {announcement.featured && (
-                    <Badge className="bg-purple-100 text-purple-800 border-purple-300">
+                    <Badge variant="outline" className="border-edge-strong bg-surface-2 text-fg text-xs">
                       <Star className="h-3 w-3 mr-1" />
                       Featured
                     </Badge>
@@ -273,9 +273,9 @@ export default function AnnouncementDetailPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
                   >
-                    <Card className="border-amber-200 bg-amber-50/50">
+                    <Card className="border-amber-200 bg-amber-50">
                       <CardContent className="pt-6">
-                        <p className="text-lg text-gray-700 dark:text-zinc-300 italic">
+                        <p className="text-lg text-gray-700 dark:text-zinc-300">
                           {announcement.shortDescription}
                         </p>
                       </CardContent>
@@ -475,7 +475,7 @@ export default function AnnouncementDetailPage() {
             exit={{ opacity: 0, y: 50 }}
             className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full shadow-lg z-50"
           >
-            Link copied to clipboard!
+            Link copied
           </motion.div>
         )}
       </AnimatePresence>

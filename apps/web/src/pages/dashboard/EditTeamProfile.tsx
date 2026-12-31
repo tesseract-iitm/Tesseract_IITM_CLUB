@@ -183,7 +183,7 @@ export default function EditTeamProfile() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center gap-3 p-3 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50"
+        className="flex items-center gap-3 p-3 rounded-xl border border-amber-200 bg-[var(--bg)]"
       >
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 flex-shrink-0">
           {isAdmin ? <Shield className="h-5 w-5 text-amber-600" /> : <User className="h-5 w-5 text-amber-600" />}
@@ -215,7 +215,7 @@ export default function EditTeamProfile() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-slate-600 to-slate-800">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-600">
                 <BookOpen className="h-4 w-4 text-white" />
               </span>
               Bio
@@ -237,7 +237,7 @@ export default function EditTeamProfile() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-600">
                 <Target className="h-4 w-4 text-white" />
               </span>
               Vision
@@ -258,7 +258,7 @@ export default function EditTeamProfile() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-slate-600 to-slate-800">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-600">
                 <BookOpen className="h-4 w-4 text-white" />
               </span>
               Story
@@ -279,7 +279,7 @@ export default function EditTeamProfile() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500">
                 <Lightbulb className="h-4 w-4 text-white" />
               </span>
               Expertise
@@ -300,7 +300,7 @@ export default function EditTeamProfile() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500">
                 <Award className="h-4 w-4 text-white" />
               </span>
               Achievements
@@ -321,7 +321,7 @@ export default function EditTeamProfile() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-pink-500">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500">
                 <Globe className="h-4 w-4 text-white" />
               </span>
               Social Links
@@ -401,7 +401,7 @@ export default function EditTeamProfile() {
           <Button
             type="submit"
             disabled={saving}
-            className="bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:from-amber-600 hover:to-orange-600 px-8"
+            className="bg-amber-600 text-black px-8"
           >
             {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
             Save Changes

@@ -51,9 +51,9 @@ export interface QuizLeaderboardEntry {
 export const TESSERACT_QUIZZES: QuizItem[] = [
   {
     id: 'quiz-tactical-meta',
-    title: 'Tactical Meta & Esports History Quiz (Vol. 01)',
-    description: '10 high-octane questions on tactical shooter mechanics, legendary tournament clutch plays, and esports trivia. Timed, single-attempt, competitive leaderboard enabled.',
-    category: 'Competitive Trivia',
+    title: 'Esports and Tactical Shooters Quiz',
+    description: '10 questions on tactical shooters, famous tournament moments and esports trivia. One timed attempt.',
+    category: 'Esports',
     durationMinutes: 10,
     totalMarks: 40,
     negativeMarking: 1,
@@ -155,9 +155,9 @@ export const TESSERACT_QUIZZES: QuizItem[] = [
   },
   {
     id: 'quiz-gaming-lore',
-    title: 'Gaming Lore, Mechanics & Engine Architecture',
-    description: 'Explore the internal logic of modern gaming engines, hitscan vs projectile ballistics, tick rates, and gaming culture.',
-    category: 'Game Tech & Lore',
+    title: 'Game Engines and Mechanics Quiz',
+    description: 'Questions on game engines, hitscan and projectile weapons, tick rates and gaming culture.',
+    category: 'Game development',
     durationMinutes: 8,
     totalMarks: 32,
     negativeMarking: 1,
@@ -245,64 +245,6 @@ export const TESSERACT_QUIZZES: QuizItem[] = [
         explanation: 'Startup frames represent the initial startup animation time before the offensive hitbox becomes active.'
       }
     ]
-  }
-];
-
-export const INITIAL_QUIZ_LEADERBOARD: QuizLeaderboardEntry[] = [
-  {
-    id: 'lb-1',
-    quizId: 'quiz-tactical-meta',
-    quizTitle: 'Tactical Meta & Esports History Quiz (Vol. 01)',
-    userEmail: '22f1001234@study.iitm.ac.in',
-    userName: 'Karthik Raman',
-    userAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80',
-    score: 40,
-    timeTakenSeconds: 245,
-    isVerified: true
-  },
-  {
-    id: 'lb-2',
-    quizId: 'quiz-tactical-meta',
-    quizTitle: 'Tactical Meta & Esports History Quiz (Vol. 01)',
-    userEmail: '23f2005678@study.iitm.ac.in',
-    userName: 'Ananya Sharma',
-    userAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80',
-    score: 36,
-    timeTakenSeconds: 310,
-    isVerified: true
-  },
-  {
-    id: 'lb-3',
-    quizId: 'quiz-tactical-meta',
-    quizTitle: 'Tactical Meta & Esports History Quiz (Vol. 01)',
-    userEmail: '21f3009012@study.iitm.ac.in',
-    userName: 'Rohan Deshmukh',
-    userAvatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80',
-    score: 35,
-    timeTakenSeconds: 340,
-    isVerified: true
-  },
-  {
-    id: 'lb-4',
-    quizId: 'quiz-tactical-meta',
-    quizTitle: 'Tactical Meta & Esports History Quiz (Vol. 01)',
-    userEmail: '24f1003456@study.iitm.ac.in',
-    userName: 'Vikram Sengupta',
-    userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80',
-    score: 31,
-    timeTakenSeconds: 410,
-    isVerified: true
-  },
-  {
-    id: 'lb-5',
-    quizId: 'quiz-tactical-meta',
-    quizTitle: 'Tactical Meta & Esports History Quiz (Vol. 01)',
-    userEmail: '22f3007890@study.iitm.ac.in',
-    userName: 'Priya Sundaram',
-    userAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80',
-    score: 28,
-    timeTakenSeconds: 460,
-    isVerified: true
   }
 ];
 

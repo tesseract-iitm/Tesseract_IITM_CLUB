@@ -215,7 +215,7 @@ export function CertificateQrScannerDialog({
               </div>
             )}
             {!starting && !cameraActive && (
-              <div className="flex flex-col items-center gap-2 p-6 text-center text-zinc-400">
+              <div className="flex flex-col items-center gap-2 p-6 text-center text-fg-mute">
                 <Camera className="h-8 w-8 opacity-60" />
                 <p className="text-xs">Camera preview unavailable</p>
                 <Button size="sm" variant="outline" onClick={() => void startCamera()}>

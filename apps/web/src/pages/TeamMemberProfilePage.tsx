@@ -9,7 +9,7 @@ import {
   Loader2, ArrowLeft, Linkedin, Twitter, Github, Instagram, Globe, Edit3, Share2, Check,
 } from 'lucide-react';
 import { api, type TeamMember, type Credit } from '@/lib/api';
-import { Brackets, MetaChip, type Accent } from '@/components/tesseract';
+import { Brackets } from '@/components/tesseract';
 import { hasProfilePage, TESSERACT_TEAM_MEMBERS } from '@/data/teamData';
 
 interface TeamMemberProfile extends TeamMember {
@@ -136,10 +136,10 @@ export default function TeamMemberProfilePage() {
       <Layout>
         <SEO title="Member Not Found" url={slug ? `/team/${slug}` : '/team'} noIndex={true} />
         <section className="lb-section flex justify-center">
-          <Brackets tag="404" accent="red" className="max-w-md w-full">
+          <Brackets accent="red" className="max-w-md w-full">
             <div className="text-center py-4">
               <div className="font-display uppercase text-2xl mb-2" style={{ color: 'var(--c-red)', letterSpacing: '0.04em' }}>
-                MEMBER NOT FOUND.
+                MEMBER NOT FOUND
               </div>
               <p className="lb-mono text-xs mb-4" style={{ color: 'var(--fg-dim)', textTransform: 'none', letterSpacing: 0 }}>
                 Profile does not exist or has been removed.
@@ -163,11 +163,11 @@ export default function TeamMemberProfilePage() {
 
   const initial = member.name?.charAt(0)?.toUpperCase() || '?';
 
-  const allSections: Array<{ tag: string; title: string; accent: Accent; content?: string }> = [
-    { tag: '01 · vision', title: 'VISION', accent: 'blue', content: member.vision },
-    { tag: '02 · story', title: 'STORY', accent: 'purple', content: member.story || member.bio },
-    { tag: '03 · expertise', title: 'EXPERTISE', accent: 'green', content: member.expertise },
-    { tag: '04 · achievements', title: 'ACHIEVEMENTS', accent: 'yellow', content: member.achievements },
+  const allSections: Array<{ title: string; content?: string }> = [
+    { title: 'VISION', content: member.vision },
+    { title: 'STORY', content: member.story || member.bio },
+    { title: 'EXPERTISE', content: member.expertise },
+    { title: 'ACHIEVEMENTS', content: member.achievements },
   ];
   const sections = allSections.filter((s) => s.content?.trim());
 
@@ -197,22 +197,15 @@ export default function TeamMemberProfilePage() {
       {/* Hero */}
       <section className="lb-hero profile-hero">
         <div className="lb-hero-left">
-          <Link to="/team" className="lb-mono text-xs mb-4 inline-flex items-center gap-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.1em' }}>
-            <ArrowLeft className="h-3 w-3" /> // back_to_crew
+          <Link to="/team" className="lb-mono text-xs mb-4 inline-flex items-center gap-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
+            <ArrowLeft className="h-3 w-3" /> Back to team
           </Link>
-          <div className="lb-kicker">// member.profile</div>
           <h1 className="lb-headline">
-            <span className="lb-h-line">{member.name.toUpperCase()}</span>
+            <span className="lb-h-line">{member.name}</span>
           </h1>
           <p className="lb-sub">
-            {member.role} · {member.team} · Tesseract crew.
+            {member.role}, {member.team}
           </p>
-
-          <div className="flex flex-wrap gap-3 mt-2">
-            <MetaChip label="ROLE" value={member.role} accent="yellow" />
-            <MetaChip label="TEAM" value={member.team} accent="blue" />
-            {memberCredits.length > 0 && <MetaChip label="CREDITS" value={memberCredits.length} accent="purple" />}
-          </div>
 
           <div className="flex flex-wrap gap-2 mt-6">
             {socialLinks.map((s) => (
@@ -230,11 +223,11 @@ export default function TeamMemberProfilePage() {
             ))}
             <button onClick={() => void handleShare()} className="lb-pill t-green inline-flex items-center gap-2">
               {copied ? <Check className="h-3 w-3" /> : <Share2 className="h-3 w-3" />}
-              {copied ? 'copied' : 'share'}
+              {copied ? 'Copied' : 'Share'}
             </button>
             {canEdit && (
               <Link to={`/dashboard/team/${member.id}/edit`} className="lb-pill t-orange inline-flex items-center gap-2">
-                <Edit3 className="h-3 w-3" /> edit
+                <Edit3 className="h-3 w-3" /> Edit
               </Link>
             )}
           </div>
@@ -253,7 +246,7 @@ export default function TeamMemberProfilePage() {
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }}
               />
             ) : (
-              <div className="lb-hatch-glyph" style={{ fontSize: 140 }}>{initial}</div>
+              <div className="lb-hatch-glyph" style={{ fontSize: 96 }}>{initial}</div>
             )}
           </div>
         </div>
@@ -264,15 +257,13 @@ export default function TeamMemberProfilePage() {
         <section className="lb-modules profile-modules">
           <div className="lb-sect-head">
             <div>
-              <div className="lb-kicker">// dossier</div>
-              <h2 className="lb-section-title">PROFILE DETAILS</h2>
+              <h2 className="lb-section-title">ABOUT</h2>
             </div>
-            <div className="lb-kicker-right">{sections.length} of {sections.length}</div>
           </div>
           <div className="lb-module-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
             {sections.map((s) => (
-              <div key={s.tag} className={`lb-module-wrap lb-c-${s.accent}`}>
-                <Brackets tag={s.tag} accent={s.accent}>
+              <div key={s.title} className="lb-module-wrap lb-c-yellow">
+                <Brackets>
                   <div className="lb-module" style={{ minHeight: 'auto' }}>
                     <h3 className="lb-module-title">{s.title}</h3>
                     <div className="lb-module-desc" style={{ color: 'var(--fg-dim)' }}>
@@ -289,7 +280,7 @@ export default function TeamMemberProfilePage() {
       {/* Credits */}
       {memberCredits.length > 0 && (
         <section className="lb-board-section profile-board">
-          <Brackets tag="credits.contribution" accent="orange">
+          <Brackets tag="Credits" accent="orange">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lb-mono text-xs">
               {memberCredits.map((c) => (
                 <div

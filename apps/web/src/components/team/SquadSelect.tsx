@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useInView, useReducedMotion, type PanInfo } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { hasProfilePage, type ExtendedTeamMember } from '@/data/teamData';
-import { ScrambleText } from './ScrambleText';
 import { useTilt } from './useTilt';
 
 export interface Squad {
@@ -28,7 +27,7 @@ const AUTOPLAY_MS = 3600;
 const SWIPE_PX = 50;
 
 const wingColor = (member: ExtendedTeamMember) =>
-  member.wing === 'Council' ? 'var(--c-purple)' : member.wing === 'Game Wing' ? 'var(--c-green)' : 'var(--c-yellow)';
+  member.wing === 'Game Wing' ? 'var(--c-green)' : 'var(--c-yellow)';
 
 const badgeFor = (member: ExtendedTeamMember) =>
   member.tier === 'COUNCIL' ? 'COUNCIL' : member.tier === 'HEAD' ? 'HEAD' : member.tier === 'CO_HEAD' ? 'CO-HEAD' : null;
@@ -124,7 +123,7 @@ export function SquadSelect({ squads, position, autoPlay, onPositionChange, onAu
               type="button"
               aria-pressed={active}
               onClick={() => pick({ squad: i, member: 0 })}
-              className={`relative shrink-0 px-4 py-3 lb-mono text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+              className={`relative shrink-0 px-4 py-3 lb-mono text-[11px] font-semibold uppercase tracking-normal transition-colors ${
                 active ? 'text-black' : 'text-[var(--fg-dim)] hover:text-white'
               }`}
             >
@@ -143,22 +142,6 @@ export function SquadSelect({ squads, position, autoPlay, onPositionChange, onAu
       </div>
 
       <div className="relative grid grid-cols-1 md:grid-cols-[minmax(0,380px)_minmax(0,1fr)] gap-6 md:gap-10 p-5 md:p-8">
-        {/* Oversized squad name drifting behind the stage */}
-        <AnimatePresence>
-          <motion.div
-            key={squad.name}
-            aria-hidden="true"
-            initial={{ opacity: 0, x: 120 }}
-            animate={{ opacity: 0.07, x: 0 }}
-            exit={{ opacity: 0, x: -120 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="pointer-events-none absolute right-4 top-2 hidden select-none whitespace-nowrap font-display text-[110px] uppercase leading-none md:block"
-            style={{ color }}
-          >
-            {squad.name}
-          </motion.div>
-        </AnimatePresence>
-
         {/* Portrait */}
         <motion.div
           drag="x"
@@ -169,7 +152,7 @@ export function SquadSelect({ squads, position, autoPlay, onPositionChange, onAu
         >
           <motion.div
             {...tilt.handlers}
-            style={{ ...tilt.style, borderColor: color, boxShadow: `0 0 34px -8px ${color}` }}
+            style={{ ...tilt.style, borderColor: color }}
             className="relative aspect-square overflow-hidden border-2 bg-[var(--surface-0)]"
           >
             <AnimatePresence initial={false}>
@@ -187,39 +170,12 @@ export function SquadSelect({ squads, position, autoPlay, onPositionChange, onAu
                   draggable={false}
                   className="h-full w-full object-cover object-top"
                 />
-                {!reduceMotion && (
-                  <>
-                    {/* Colour-split ghosts that snap back into place */}
-                    {(['-14px', '14px'] as const).map((offset, i) => (
-                      <motion.img
-                        key={offset}
-                        src={member.imageUrl}
-                        alt=""
-                        aria-hidden="true"
-                        draggable={false}
-                        initial={{ opacity: 0.7, x: offset }}
-                        animate={{ opacity: 0, x: 0 }}
-                        transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
-                        className="absolute inset-0 h-full w-full object-cover object-top mix-blend-screen"
-                        style={{ filter: `sepia(1) saturate(6) hue-rotate(${i ? 140 : -50}deg)` }}
-                      />
-                    ))}
-                    {/* Scan bar riding the edge of the reveal */}
-                    <motion.div
-                      className="absolute left-0 h-[3px] w-full"
-                      initial={{ top: '0%', opacity: 1 }}
-                      animate={{ top: '100%', opacity: [1, 1, 0] }}
-                      transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
-                      style={{ background: color, boxShadow: `0 0 18px 4px ${color}` }}
-                    />
-                  </>
-                )}
               </motion.div>
             </AnimatePresence>
             <motion.div className="pointer-events-none absolute inset-0 z-10" style={tilt.glareStyle} />
             {badge && (
               <span
-                className="absolute right-2 top-2 z-10 border bg-black/85 px-2 py-0.5 lb-mono text-[10px] font-bold"
+                className="absolute right-2 top-2 z-10 border bg-black/85 px-2 py-0.5 lb-mono text-xs font-bold"
                 style={{ color, borderColor: color }}
               >
                 {badge}
@@ -231,13 +187,13 @@ export function SquadSelect({ squads, position, autoPlay, onPositionChange, onAu
         {/* Details and roster */}
         <div className="relative flex min-w-0 flex-col justify-between gap-6">
           <div aria-live={playing ? 'off' : 'polite'}>
-            <div className="lb-mono text-[11px] font-bold uppercase tracking-widest" style={{ color }}>
-              {squad.name} · player {position.member + 1} of {squad.members.length}
+            <div className="lb-mono text-[11px] font-bold uppercase tracking-normal" style={{ color }}>
+              {squad.name}, {position.member + 1} of {squad.members.length}
             </div>
             {/* Fixed height, so long names do not push the page around during the slideshow */}
             <div className="mt-3 min-h-[128px] md:min-h-[150px]">
               <h3 className="break-words font-display text-[clamp(24px,3.6vw,44px)] uppercase leading-[1.15] text-white">
-                <ScrambleText key={member.id} text={member.name} />
+                {member.name}
               </h3>
               <motion.p
                 key={member.id}
@@ -279,7 +235,7 @@ export function SquadSelect({ squads, position, autoPlay, onPositionChange, onAu
                       <motion.span
                         layoutId="squad-player-cursor"
                         className="absolute inset-0 border-2"
-                        style={{ borderColor: color, boxShadow: `inset 0 0 14px ${color}` }}
+                        style={{ borderColor: color }}
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       />
                     )}

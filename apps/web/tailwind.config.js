@@ -55,23 +55,23 @@ export default {
           blue:   '#3bb0ff',
           purple: '#a855f7',
         },
-        // Soft yellow — see DESIGN_SYSTEM.md §5
+        // Soft yellow
         'yellow-soft':    'var(--c-yellow-soft)',
         'yellow-soft-bg': 'var(--c-yellow-soft-bg)',
 
-        // Surface elevation — see DESIGN_SYSTEM.md §3
+        // Surface elevation
         'surface-0':     'var(--surface-0)',
         'surface-1':     'var(--surface-1)',
         'surface-2':     'var(--surface-2)',
         'surface-3':     'var(--surface-3)',
         'surface-hover': 'var(--surface-hover)',
 
-        // Border tier — see DESIGN_SYSTEM.md §4
+        // Border tier
         'edge-subtle':  'var(--border-subtle)',
         'edge-default': 'var(--border-default)',
         'edge-strong':  'var(--border-strong)',
 
-        // Text tier — see DESIGN_SYSTEM.md §2
+        // Text tier
         fg:         'var(--fg)',
         'fg-dim':   'var(--fg-dim)',
         'fg-mute':  'var(--fg-mute)',
@@ -84,29 +84,28 @@ export default {
         success:      'var(--success)',
         'success-bg': 'var(--success-bg)',
 
-        // Override amber → soft Tesseract yellow ramp (legacy code uses bg-amber-* etc.)
-        // 50–300 = transparent overlays; 400 = brand pop; 500–800 = soft yellow tones for fills/text.
+        // Amber is mapped to the brand yellow. 50-300 are transparent overlays for the dark theme.
         amber: {
           50:  'rgba(255, 217, 59, 0.06)',
           100: 'rgba(255, 217, 59, 0.10)',
           200: 'rgba(255, 217, 59, 0.18)',
           300: 'rgba(255, 217, 59, 0.30)',
           400: '#ffd93b',
-          500: '#d9b526',  /* soft yellow — was #ffd93b; safer for backgrounds + text */
-          600: '#c9a02e',  /* soft yellow — matches --c-yellow-soft */
-          700: '#a8821f',  /* darker soft yellow */
-          800: '#7a5e15',  /* dark ochre — for text on light bg */
-          900: '#fff',     /* used as text color where high contrast wanted */
+          500: '#ffd93b',
+          600: '#ffd93b',
+          700: '#e6c235',
+          800: '#ffe680',
+          900: '#fff',
           950: '#fff',
         },
-        // Override orange → softer Tesseract orange ramp
+        // Orange ramp for the dark theme
         orange: {
           50:  'rgba(255, 138, 59, 0.06)',
           100: 'rgba(255, 138, 59, 0.10)',
           200: 'rgba(255, 138, 59, 0.18)',
           300: 'rgba(255, 138, 59, 0.30)',
           400: '#ff8a3b',
-          500: '#d97320',  /* soft orange — gradient targets */
+          500: '#d97320',
           600: '#b85e15',
           700: '#8f4810',
           800: '#6b340a',

@@ -55,14 +55,14 @@ export default function EventCard({
       transition={{ duration: 0.6, delay: index * 0.1 }}
     >
       <Link to={`/events/${event.slug}`}>
-        <Card className="h-full overflow-hidden group hover:shadow-xl transition-all duration-300 cursor-pointer">
-          <div className="relative overflow-hidden bg-gradient-to-br from-amber-200 to-orange-200" style={{ aspectRatio: '16/9' }}>
+        <Card className="h-full overflow-hidden group transition-all duration-300 cursor-pointer">
+          <div className="relative overflow-hidden bg-surface-2" style={{ aspectRatio: '16/9' }}>
             {event.imageUrl ? (
               <img
                 src={processImageUrl(event.imageUrl, 'card')}
                 alt={event.title}
                 loading="lazy"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover transition-transform duration-500"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
@@ -74,14 +74,14 @@ export default function EventCard({
                 {event.status}
               </Badge>
               {event.eventType && (
-                <Badge variant="outline" className="bg-white dark:bg-surface-1/90">
+                <Badge variant="outline" className="bg-white dark:bg-surface-1">
                   {event.eventType}
                 </Badge>
               )}
             </div>
             {event.featured && (
               <div className="absolute top-4 right-4">
-                <Badge className="bg-amber-500 text-white">
+                <Badge className="bg-amber-500 text-black">
                   <Star className="h-3 w-3 mr-1" />
                   Featured
                 </Badge>

@@ -9,7 +9,6 @@ import {
   Check,
   RotateCcw,
   LogOut,
-  Zap,
   Play,
   Users,
   Crown,
@@ -27,6 +26,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { PlayError, PlayLoading, PlayShell } from './PlayShell';
 import { Brackets } from '@/components/tesseract';
+import { formatRole } from '@/lib/utils';
 
 export default function TypeWarsPlay() {
   const { token, user } = useAuth();
@@ -331,14 +331,14 @@ export default function TypeWarsPlay() {
 
   if (!token) {
     return (
-      <PlayShell title="TYPE WARS">
-        <PlayError message="Please sign in with your student account to enter Type Wars arena." />
+      <PlayShell title="Type Wars">
+        <PlayError message="Please sign in to play Type Wars." />
       </PlayShell>
     );
   }
 
   return (
-    <PlayShell title="TYPE WARS" accent="yellow">
+    <PlayShell title="Type Wars" accent="yellow">
       <div className="w-full max-w-5xl mx-auto space-y-6">
         {/* VIEW 1: LOBBY SELECTOR / JOIN FORM (when not in a room) */}
         {!room && (
@@ -347,16 +347,12 @@ export default function TypeWarsPlay() {
             <div className="border border-[var(--c-yellow-soft)] bg-[rgba(201,160,46,0.06)] p-6 md:p-8 relative overflow-hidden">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
                 <div className="space-y-2 max-w-xl">
-                  <div className="inline-flex items-center gap-2 lb-mono text-xs uppercase px-2 py-0.5 border border-[var(--c-yellow)] text-[var(--c-yellow)]">
-                    <Zap className="h-3.5 w-3.5" />
-                    <span>REAL-TIME MULTIPLAYER ARENA</span>
-                  </div>
                   <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[var(--fg)]">
-                    COMPETE HEAD-TO-HEAD IN PURE TYPING SPEED
+                    Race other players on typing speed
                   </h2>
                   <p className="text-xs md:text-sm text-[var(--fg-dim)] leading-relaxed">
-                    Race against student peers in real time, benchmark your words-per-minute, or practice
-                    solo to climb the society leaderboard.
+                    Create a room and share the code, or start alone to practise. Results count towards the
+                    leaderboard.
                   </p>
                 </div>
 
@@ -367,7 +363,7 @@ export default function TypeWarsPlay() {
                     className="lb-btn-primary w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3"
                   >
                     <Play className="h-4 w-4" />
-                    <span>{loading ? 'CREATING ARENA...' : 'CREATE NEW RACE'}</span>
+                    <span>{loading ? 'CREATING...' : 'CREATE RACE'}</span>
                   </button>
                 </div>
               </div>
@@ -376,14 +372,14 @@ export default function TypeWarsPlay() {
             {/* Room Options & Direct Join */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Card 1: Create Custom Match */}
-              <Brackets tag="setup_match" accent="yellow">
+              <Brackets tag="Create a race" accent="yellow">
                 <div className="lb-module space-y-4">
                   <div className="flex items-center gap-2 lb-mono text-xs text-[var(--c-yellow)] uppercase">
                     <Flame className="h-4 w-4" />
-                    <span>RACE DIFFICULTY</span>
+                    <span>Difficulty</span>
                   </div>
                   <p className="text-xs text-[var(--fg-mute)]">
-                    Choose passage complexity before deploying your race lobby.
+                    Harder passages use longer words and more punctuation.
                   </p>
 
                   <div className="grid grid-cols-3 gap-2 pt-2">
@@ -409,21 +405,21 @@ export default function TypeWarsPlay() {
                       disabled={loading}
                       className="w-full lb-btn-primary justify-center text-xs py-2.5"
                     >
-                      {loading ? 'DEPLOYING...' : `LAUNCH ${difficulty} ROOM`}
+                      {loading ? 'CREATING...' : 'CREATE ROOM'}
                     </button>
                   </div>
                 </div>
               </Brackets>
 
               {/* Card 2: Join Existing Room Code */}
-              <Brackets tag="join_code" accent="green">
+              <Brackets tag="Join a room" accent="green">
                 <div className="lb-module space-y-4">
                   <div className="flex items-center gap-2 lb-mono text-xs text-[var(--c-green)] uppercase">
                     <Users className="h-4 w-4" />
-                    <span>ENTER ROOM CODE</span>
+                    <span>Room code</span>
                   </div>
                   <p className="text-xs text-[var(--fg-mute)]">
-                    Have an invite code from a classmate? Enter it below to join their lobby immediately.
+                    Enter the code your friend shared with you.
                   </p>
 
                   <form
@@ -448,10 +444,6 @@ export default function TypeWarsPlay() {
                     </div>
                   </form>
 
-                  <div className="pt-3 border-t border-dashed border-[var(--line)] flex items-center justify-between text-[11px] lb-mono text-[var(--fg-mute)]">
-                    <span>ROOM FORMAT: 4-8 ALPHANUMERIC</span>
-                    <span className="text-[var(--c-green)]">INSTANT CONNECT</span>
-                  </div>
                 </div>
               </Brackets>
             </div>
@@ -465,7 +457,7 @@ export default function TypeWarsPlay() {
             <div className="p-4 border border-[var(--line)] bg-[var(--surface-1)] flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3 flex-wrap">
                 <div className="lb-mono text-xs px-2.5 py-1 bg-[var(--surface-0)] border border-[var(--c-yellow)] text-[var(--c-yellow)] font-bold">
-                  ROOM #{room.code}
+                  Room {room.code}
                 </div>
                 <div
                   className={`lb-mono text-xs px-2 py-0.5 border uppercase ${
@@ -476,10 +468,10 @@ export default function TypeWarsPlay() {
                         : 'border-[var(--c-yellow-soft)] text-[var(--c-yellow-soft)]'
                   }`}
                 >
-                  ● {room.status}
+                  {formatRole(room.status)}
                 </div>
                 <div className="lb-mono text-xs text-[var(--fg-dim)] hidden sm:inline">
-                  {room.participants.length} RACER{room.participants.length === 1 ? '' : 'S'}
+                  {room.participants.length} {room.participants.length === 1 ? 'player' : 'players'}
                 </div>
               </div>
 
@@ -526,11 +518,11 @@ export default function TypeWarsPlay() {
                     <div className="flex items-center gap-2">
                       <Users className="h-4 w-4 text-[var(--c-yellow)]" />
                       <span className="lb-mono text-xs uppercase font-bold text-[var(--fg)]">
-                        RACERS IN GRID ({room.participants.length}/6)
+                        Players ({room.participants.length}/6)
                       </span>
                     </div>
                     <span className="lb-mono text-xs text-[var(--fg-mute)]">
-                      {isHost ? '👑 YOU ARE THE HOST' : 'WAITING FOR HOST TO START'}
+                      {isHost ? 'You are the host' : 'Waiting for the host to start'}
                     </span>
                   </div>
 
@@ -559,11 +551,11 @@ export default function TypeWarsPlay() {
                                   {participant.name}
                                 </span>
                                 {isMe && (
-                                  <span className="text-[10px] text-[var(--c-yellow)] lb-mono">(YOU)</span>
+                                  <span className="text-xs text-[var(--c-yellow)] lb-mono">(you)</span>
                                 )}
                               </div>
                               {isRoomHost && (
-                                <span className="inline-flex items-center gap-1 text-[10px] text-[var(--c-yellow)] lb-mono">
+                                <span className="inline-flex items-center gap-1 text-xs text-[var(--c-yellow)] lb-mono">
                                   <Crown className="h-2.5 w-2.5" /> HOST
                                 </span>
                               )}
@@ -573,11 +565,11 @@ export default function TypeWarsPlay() {
                           {/* Ready State */}
                           <div className="shrink-0">
                             {participant.ready ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--c-green)] text-[var(--c-green)] text-[10px] lb-mono bg-[rgba(94,255,122,0.08)]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--c-green)] text-[var(--c-green)] text-xs lb-mono bg-[rgba(94,255,122,0.08)]">
                                 <Check className="h-3 w-3" /> READY
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 border border-[var(--line)] text-[var(--fg-mute)] text-[10px] lb-mono">
+                              <span className="px-2 py-0.5 border border-[var(--line)] text-[var(--fg-mute)] text-xs lb-mono">
                                 WAITING
                               </span>
                             )}
@@ -592,11 +584,11 @@ export default function TypeWarsPlay() {
                     <div className="text-xs text-[var(--fg-mute)] lb-mono text-center sm:text-left">
                       {room.participants.length === 1 ? (
                         <span className="text-[var(--c-yellow-soft)]">
-                          💡 Solo practice mode active: start now to test your typing benchmark!
+                          You are alone in this room. Start now to practise.
                         </span>
                       ) : (
                         <span>
-                          Multiplayer race: all participants should toggle ready before the flag drops.
+                          Everyone should mark themselves ready before the race starts.
                         </span>
                       )}
                     </div>
@@ -613,7 +605,7 @@ export default function TypeWarsPlay() {
                               : ''
                           }`}
                         >
-                          {currentParticipant?.ready ? '✓ READY (TOGGLE)' : 'READY UP'}
+                          {currentParticipant?.ready ? 'READY' : 'MARK READY'}
                         </button>
                       )}
 
@@ -637,14 +629,14 @@ export default function TypeWarsPlay() {
             {/* STAGE B: COUNTDOWN OVERLAY */}
             {countdown !== null && (
               <div className="py-16 text-center space-y-4 border border-[var(--c-yellow)] bg-[rgba(0,0,0,0.85)] backdrop-blur-md">
-                <div className="lb-mono text-xs text-[var(--c-yellow)] uppercase tracking-widest">
-                  // ENGAGE KEYBOARDS · COUNTDOWN
+                <div className="lb-mono text-xs text-[var(--c-yellow)] uppercase tracking-normal">
+                  Get ready
                 </div>
                 <div className="font-display text-8xl md:text-9xl font-bold text-[var(--c-yellow)] animate-pulse">
                   {countdown}
                 </div>
                 <div className="text-xs lb-mono text-[var(--fg-dim)]">
-                  Race begins automatically when the timer reaches zero!
+                  The race starts when the timer reaches zero.
                 </div>
               </div>
             )}
@@ -656,9 +648,9 @@ export default function TypeWarsPlay() {
                 <div className="border border-[var(--line)] bg-[var(--surface-1)] p-4 space-y-3">
                   <div className="flex items-center justify-between text-xs lb-mono text-[var(--fg-mute)] pb-1">
                     <span className="flex items-center gap-1.5 text-[var(--c-yellow)]">
-                      <Activity className="h-3.5 w-3.5" /> LIVE RACETRACK
+                      <Activity className="h-3.5 w-3.5" /> Race
                     </span>
-                    <span>FINISH LINE 🏁</span>
+                    <span>Finish</span>
                   </div>
 
                   <div className="space-y-2.5">
@@ -685,18 +677,18 @@ export default function TypeWarsPlay() {
 
                           <div className="flex items-center justify-between relative z-10 text-xs">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="lb-mono text-[10px] text-[var(--fg-mute)] w-4">
-                                {isFinished && p.rank ? `#${p.rank}` : '🏎️'}
+                              <span className="lb-mono text-xs text-[var(--fg-mute)] w-4">
+                                {isFinished && p.rank ? `#${p.rank}` : ''}
                               </span>
                               <span className={`font-bold truncate max-w-[120px] ${isMe ? 'text-[var(--c-yellow)]' : 'text-white'}`}>
-                                {p.name} {isMe && '(YOU)'}
+                                {p.name} {isMe && '(you)'}
                               </span>
                             </div>
 
                             <div className="flex items-center gap-3 lb-mono text-[11px]">
                               {isFinished ? (
                                 <span className="text-[var(--c-green)] font-bold">
-                                  FINISHED · {p.wpm || stats.wpm} WPM
+                                  Finished, {p.wpm || stats.wpm} WPM
                                 </span>
                               ) : (
                                 <>
@@ -727,28 +719,28 @@ export default function TypeWarsPlay() {
                 {/* 2. Cockpit Telemetry HUD */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="p-3 border border-[var(--line)] bg-[var(--surface-1)] text-center">
-                    <div className="text-[10px] lb-mono text-[var(--fg-mute)] uppercase">SPEED</div>
+                    <div className="text-xs lb-mono text-[var(--fg-mute)] uppercase">SPEED</div>
                     <div className="text-2xl font-bold font-mono text-[var(--c-yellow)]">
                       {stats.wpm} <span className="text-xs font-normal text-[var(--fg-dim)]">WPM</span>
                     </div>
                   </div>
 
                   <div className="p-3 border border-[var(--line)] bg-[var(--surface-1)] text-center">
-                    <div className="text-[10px] lb-mono text-[var(--fg-mute)] uppercase">ACCURACY</div>
+                    <div className="text-xs lb-mono text-[var(--fg-mute)] uppercase">ACCURACY</div>
                     <div className="text-2xl font-bold font-mono text-[var(--c-green)]">
                       {stats.accuracy}%
                     </div>
                   </div>
 
                   <div className="p-3 border border-[var(--line)] bg-[var(--surface-1)] text-center">
-                    <div className="text-[10px] lb-mono text-[var(--fg-mute)] uppercase">PROGRESS</div>
+                    <div className="text-xs lb-mono text-[var(--fg-mute)] uppercase">PROGRESS</div>
                     <div className="text-2xl font-bold font-mono text-white">
                       {stats.progressPercent}%
                     </div>
                   </div>
 
                   <div className="p-3 border border-[var(--line)] bg-[var(--surface-1)] text-center">
-                    <div className="text-[10px] lb-mono text-[var(--fg-mute)] uppercase">ELAPSED</div>
+                    <div className="text-xs lb-mono text-[var(--fg-mute)] uppercase">ELAPSED</div>
                     <div className="text-2xl font-bold font-mono text-[var(--fg-dim)]">
                       {elapsedSeconds}s
                     </div>
@@ -801,7 +793,7 @@ export default function TypeWarsPlay() {
                     onChange={handleInputChange}
                     onPaste={(e) => {
                       e.preventDefault();
-                      toast.error('Copy-pasting is disabled in race mode!');
+                      toast.error('Pasting is turned off during a race.');
                     }}
                     autoComplete="off"
                     autoCorrect="off"
@@ -811,9 +803,9 @@ export default function TypeWarsPlay() {
                   />
 
                   <div className="mt-4 pt-3 border-t border-[var(--line)]/40 flex items-center justify-between text-xs lb-mono text-[var(--fg-mute)]">
-                    <span>CLICK ANYWHERE ON PASSAGE TO FOCUS INPUT</span>
+                    <span>Click the passage if your typing is not registering</span>
                     <span>
-                      {typed.length} / {passage.length} CHARS
+                      {typed.length} / {passage.length} characters
                     </span>
                   </div>
                 </div>
@@ -828,9 +820,9 @@ export default function TypeWarsPlay() {
                   <div className="text-center space-y-2">
                     <div className="inline-flex items-center gap-2 lb-mono text-xs uppercase px-2.5 py-1 border border-[var(--c-yellow)] text-[var(--c-yellow)]">
                       <Trophy className="h-4 w-4" />
-                      <span>RACE CONCLUDED · PODIUM RESULTS</span>
+                      <span>Race finished</span>
                     </div>
-                    <h2 className="text-3xl font-bold font-display uppercase tracking-wider text-white">
+                    <h2 className="text-3xl font-bold font-display uppercase tracking-normal text-white">
                       FINAL STANDINGS
                     </h2>
                   </div>
@@ -865,7 +857,7 @@ export default function TypeWarsPlay() {
                                     : rank === 2
                                       ? 'bg-gray-300 text-black'
                                       : rank === 3
-                                        ? 'bg-amber-600 text-white'
+                                        ? 'bg-amber-600 text-black'
                                         : 'bg-[var(--surface-2)] text-[var(--fg-dim)]'
                                 }`}
                               >
@@ -876,7 +868,7 @@ export default function TypeWarsPlay() {
                                 <div className="text-sm font-bold text-white truncate flex items-center gap-2">
                                   <span>{p.name}</span>
                                   {isMe && (
-                                    <span className="text-[10px] text-[var(--c-yellow)] lb-mono">(YOU)</span>
+                                    <span className="text-xs text-[var(--c-yellow)] lb-mono">(you)</span>
                                   )}
                                 </div>
                                 <div className="text-xs text-[var(--fg-mute)] lb-mono">
@@ -889,7 +881,7 @@ export default function TypeWarsPlay() {
                               <div className="text-xl font-bold font-mono text-[var(--c-yellow)]">
                                 {p.wpm ?? 0} <span className="text-xs font-normal">WPM</span>
                               </div>
-                              <div className="text-[10px] lb-mono text-[var(--fg-mute)]">
+                              <div className="text-xs lb-mono text-[var(--fg-mute)]">
                                 SCORE: {p.score ?? 0} PTS
                               </div>
                             </div>
@@ -908,7 +900,7 @@ export default function TypeWarsPlay() {
                         className="lb-btn-primary w-full sm:w-auto px-6 py-3 flex items-center justify-center gap-2"
                       >
                         <RotateCcw className="h-4 w-4" />
-                        <span>REMATCH (NEW PASSAGE)</span>
+                        <span>REMATCH</span>
                       </button>
                     )}
 
@@ -918,7 +910,7 @@ export default function TypeWarsPlay() {
                       className="lb-btn-ghost w-full sm:w-auto px-6 py-3 flex items-center justify-center gap-2"
                     >
                       <ArrowRight className="h-4 w-4" />
-                      <span>EXIT TO LOBBY</span>
+                      <span>LEAVE ROOM</span>
                     </button>
 
                     <Link

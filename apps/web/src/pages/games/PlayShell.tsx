@@ -17,7 +17,7 @@ export function PlayShell({ title, accent = 'yellow', children }: PlayShellProps
       <Header />
       <main style={{ padding: '40px 24px 80px', position: 'relative', zIndex: 2, maxWidth: 1180, margin: '0 auto' }}>
         <Link to="/games" className="lb-mono" style={{ color: 'rgba(255,255,255,0.55)', textDecoration: 'none', fontSize: 11 }}>
-          ← BACK TO GAMES
+          Back to games
         </Link>
         <h1 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: 'clamp(28px,5vw,48px)', margin: '18px 0 24px' }}>
           {title}
@@ -36,5 +36,5 @@ export function PlayError({ message }: { message: string }) {
 }
 
 export function PlayLoading() {
-  return <p className="lb-mono ts-blink" style={{ color: 'var(--c-green)', fontSize: 12 }}>{'>'} loading...</p>;
+  return <p className="lb-mono" style={{ color: 'var(--c-green)', fontSize: 12 }}>Loading...</p>;
 }

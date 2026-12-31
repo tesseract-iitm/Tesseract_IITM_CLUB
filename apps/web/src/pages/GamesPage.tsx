@@ -11,8 +11,8 @@ import { api, type CatalogGame } from '@/lib/api';
 export const DEFAULT_CATALOG_GAMES: CatalogGame[] = [
   {
     id: 'smash-kart',
-    title: 'SMASH KART',
-    description: 'Top-down karting chaos. Banana peels still legal.',
+    title: 'Smash Kart',
+    description: 'Top-down kart racing with items and catch-up boosts.',
     category: 'multiplayer',
     accent: 'red',
     players: '2-12',
@@ -29,8 +29,8 @@ export const DEFAULT_CATALOG_GAMES: CatalogGame[] = [
   },
   {
     id: 'scribbl',
-    title: 'SCRIBBL',
-    description: "Draw it. Guess it. Argue about whether 'thingy' counts.",
+    title: 'Scribbl',
+    description: 'Take turns drawing a word while everyone else guesses.',
     category: 'party',
     accent: 'yellow',
     players: '4-16',
@@ -47,8 +47,8 @@ export const DEFAULT_CATALOG_GAMES: CatalogGame[] = [
   },
   {
     id: 'type-wars',
-    title: 'TYPE WARS',
-    description: 'Speed-typing duels. WPM is a personality trait.',
+    title: 'Type Wars',
+    description: 'Race other players to finish a passage first.',
     category: 'multiplayer',
     accent: 'yellow',
     players: '2-6',
@@ -85,22 +85,13 @@ function GameCard({ game }: { game: CatalogGame }) {
           height: 120,
           position: 'relative',
           overflow: 'hidden',
-          background: `linear-gradient(135deg, rgba(var(--c-${game.accent}-rgb,255,217,59),0.08), transparent)`,
+          background: 'var(--bg-2)',
           borderBottom: '1px solid rgba(255,255,255,0.06)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage:
-              'repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 1px, transparent 0, transparent 50%)',
-            backgroundSize: '10px 10px',
-          }}
-        />
         <span
           style={{
             fontFamily: '"Audiowide", sans-serif',
@@ -114,21 +105,18 @@ function GameCard({ game }: { game: CatalogGame }) {
 
         {game.hot && (
           <motion.div
-            animate={{ scale: [1, 1.05, 1] }}
-            transition={{ repeat: Infinity, duration: 1.8 }}
             style={{
               position: 'absolute',
               top: 10,
               right: 10,
               padding: '3px 8px',
               background: 'var(--c-red)',
-              fontFamily: '"JetBrains Mono", monospace',
-              fontSize: '9px',
-              letterSpacing: '0.12em',
+              fontSize: 12,
+              letterSpacing: '0.02em',
               color: '#fff',
             }}
           >
-            ▲ HOT
+            Popular
           </motion.div>
         )}
         {game.live > 0 && (
@@ -143,9 +131,8 @@ function GameCard({ game }: { game: CatalogGame }) {
               padding: '3px 8px',
               background: 'rgba(94,255,122,0.15)',
               border: '1px solid rgba(94,255,122,0.3)',
-              fontFamily: '"JetBrains Mono", monospace',
-              fontSize: '9px',
-              letterSpacing: '0.12em',
+              fontSize: 12,
+              letterSpacing: '0.02em',
               color: 'var(--c-green)',
             }}
           >
@@ -156,10 +143,9 @@ function GameCard({ game }: { game: CatalogGame }) {
                 borderRadius: '50%',
                 background: 'var(--c-green)',
                 display: 'inline-block',
-                boxShadow: '0 0 6px var(--c-green)',
               }}
             />
-            {game.live} LIVE
+            {game.live} playing
           </div>
         )}
       </div>
@@ -167,11 +153,11 @@ function GameCard({ game }: { game: CatalogGame }) {
       <div style={{ padding: 20 }}>
         <div
           className="lb-mono"
-          style={{ fontSize: '10px', color: `var(--c-${game.accent})`, letterSpacing: '0.12em', marginBottom: 8 }}
+          style={{ fontSize: 12, color: `var(--c-${game.accent})`, letterSpacing: '0.02em', marginBottom: 8 }}
         >
-          #{game.category}
+          {game.category.charAt(0).toUpperCase() + game.category.slice(1)}
         </div>
-        <h3 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '14px', letterSpacing: '0.06em', marginBottom: 8 }}>
+        <h3 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '14px', letterSpacing: '0.02em', marginBottom: 8 }}>
           {game.title}
         </h3>
         <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.6, marginBottom: 12 }}>
@@ -179,7 +165,7 @@ function GameCard({ game }: { game: CatalogGame }) {
         </p>
         <div
           className="lb-mono"
-          style={{ fontSize: '10px', color: 'rgba(255,255,255,0.35)', marginBottom: 16, display: 'flex', gap: 16 }}
+          style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)', marginBottom: 16, display: 'flex', gap: 16 }}
         >
           <span>
             <strong style={{ color: 'rgba(255,255,255,0.6)' }}>{game.players}</strong> players
@@ -192,7 +178,7 @@ function GameCard({ game }: { game: CatalogGame }) {
           <div
             className="lb-mono"
             style={{
-              fontSize: '10px',
+              fontSize: 12,
               color: 'var(--c-yellow)',
               border: '1px solid rgba(255,217,59,0.3)',
               padding: '4px 8px',
@@ -200,7 +186,7 @@ function GameCard({ game }: { game: CatalogGame }) {
               display: 'inline-block',
             }}
           >
-            BACKEND PENDING
+            Coming soon
           </div>
         )}
         <div style={{ display: 'flex', gap: 8 }}>
@@ -210,7 +196,7 @@ function GameCard({ game }: { game: CatalogGame }) {
             style={{ flex: 1, textAlign: 'center', textDecoration: 'none', fontSize: '11px', padding: '9px 12px' }}
             aria-disabled={!game.backendReady}
           >
-            PLAY ▶
+            PLAY
           </Link>
           <Link
             to={`/games/${game.id}`}
@@ -237,11 +223,11 @@ export default function GamesPage() {
   const games = data?.games && data.games.length > 0 ? data.games : DEFAULT_CATALOG_GAMES;
 
   const categories = useMemo(() => ([
-    { id: 'all', label: 'all_games', accent: 'yellow' as const, count: games.length },
-    { id: 'multiplayer', label: 'multiplayer', accent: 'red' as const, count: games.filter((g) => g.category === 'multiplayer').length },
-    { id: 'party', label: 'party', accent: 'yellow' as const, count: games.filter((g) => g.category === 'party').length },
-    { id: 'solo', label: 'solo', accent: 'green' as const, count: games.filter((g) => g.category === 'solo').length },
-    { id: 'esports', label: 'esports', accent: 'blue' as const, count: games.filter((g) => g.category === 'esports').length },
+    { id: 'all', label: 'All games', accent: 'yellow' as const, count: games.length },
+    { id: 'multiplayer', label: 'Multiplayer', accent: 'red' as const, count: games.filter((g) => g.category === 'multiplayer').length },
+    { id: 'party', label: 'Party', accent: 'yellow' as const, count: games.filter((g) => g.category === 'party').length },
+    { id: 'solo', label: 'Solo', accent: 'green' as const, count: games.filter((g) => g.category === 'solo').length },
+    { id: 'esports', label: 'Esports', accent: 'blue' as const, count: games.filter((g) => g.category === 'esports').length },
   ]), [games]);
 
   const filtered = activeCategory === 'all'
@@ -253,14 +239,11 @@ export default function GamesPage() {
       <Header />
 
       <section style={{ padding: 'clamp(36px, 5vw, 64px) clamp(18px, 4vw, 56px) clamp(28px, 4vw, 40px)', position: 'relative', zIndex: 2 }}>
-        <p className="lb-kicker" style={{ marginBottom: 12 }}>
-          // catalog.v1
-        </p>
         <h1 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: 'clamp(32px, 6vw, 52px)', letterSpacing: '0.02em', marginBottom: 12 }}>
-          PICK YOUR <span className="lb-h-accent">POISON.</span>
+          GAMES
         </h1>
         <p className="lb-sub" style={{ marginBottom: 32, maxWidth: 480 }}>
-          {isLoading && !games.length ? 'Loading games...' : `${games.length} games registered. New ones drop monthly.`}
+          {isLoading && !games.length ? 'Loading games...' : 'Play in the browser, alone or in a room with friends.'}
         </p>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -272,7 +255,7 @@ export default function GamesPage() {
               style={{ fontSize: '11px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 8 }}
             >
               <span>{cat.label}</span>
-              <span className="lb-mono" style={{ fontSize: '10px', opacity: 0.7 }}>
+              <span className="lb-mono" style={{ fontSize: 12, opacity: 0.7 }}>
                 {cat.count}
               </span>
             </button>
@@ -282,9 +265,9 @@ export default function GamesPage() {
 
       <section style={{ padding: '0 clamp(18px, 4vw, 56px) 80px' }}>
         {error && games.length === 0 && (
-          <Brackets tag="error" accent="red" style={{ padding: 28, marginBottom: 24 }}>
+          <Brackets accent="red" style={{ padding: 28, marginBottom: 24 }}>
             <p className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-red)' }}>
-              failed to load games: {error instanceof Error ? error.message : 'unknown error'}
+              Could not load games: {error instanceof Error ? error.message : 'unknown error'}
             </p>
           </Brackets>
         )}
@@ -329,9 +312,9 @@ export default function GamesPage() {
         )}
 
         {!isLoading && filtered.length === 0 && (
-          <Brackets tag="empty" accent="blue" style={{ padding: 40, textAlign: 'center', marginTop: 32 }}>
+          <Brackets accent="blue" style={{ padding: 40, textAlign: 'center', marginTop: 32 }}>
             <p className="lb-mono" style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px' }}>
-              no games in this category yet
+              No games in this category yet.
             </p>
           </Brackets>
         )}

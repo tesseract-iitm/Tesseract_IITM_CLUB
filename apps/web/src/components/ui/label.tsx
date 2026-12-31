@@ -11,7 +11,7 @@ const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
       <label
         ref={ref}
         className={cn(
-          // Tesseract field label — uppercase mono kicker. See DESIGN_SYSTEM.md §6.
+          // Tesseract field label — uppercase mono kicker.
           'inline-block text-[11px] tracking-[0.14em] uppercase font-mono text-fg-dim',
           'leading-none',
           'peer-disabled:cursor-not-allowed peer-disabled:opacity-60',

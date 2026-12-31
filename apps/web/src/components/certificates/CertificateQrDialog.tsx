@@ -89,7 +89,7 @@ export function CertificateQrDialog({
         <div className="flex flex-col items-center gap-4 py-2">
           <div
             ref={canvasWrapRef}
-            className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
+            className="rounded-lg border border-edge-default bg-surface-1 p-4 shadow-sm"
           >
             <QRCodeCanvas
               value={verifyUrl}
@@ -114,7 +114,7 @@ export function CertificateQrDialog({
           </div>
 
           <div className="w-full space-y-1 text-center">
-            <p className="font-mono text-sm font-semibold tracking-wider text-amber-600 dark:text-amber-400">
+            <p className="font-mono text-sm font-semibold tracking-normal text-amber-600 dark:text-amber-400">
               {certId}
             </p>
             <p className="break-all font-mono text-[11px] text-muted-foreground">

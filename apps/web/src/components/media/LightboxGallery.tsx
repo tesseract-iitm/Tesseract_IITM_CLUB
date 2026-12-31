@@ -63,8 +63,8 @@ export function LightboxGallery({
 
   if (!hasImages) {
     return (
-      <div className="rounded-2xl border border-amber-200 bg-amber-50/40 py-12 text-center text-gray-500">
-        <ImageIcon className="mx-auto mb-3 h-10 w-10 text-amber-300" />
+      <div className="rounded-lg border border-amber-200 bg-amber-50 py-12 text-center text-gray-500">
+        <ImageIcon className="mx-auto mb-3 h-10 w-10 text-fg" />
         <p className="text-sm font-medium">{emptyMessage}</p>
       </div>
     );
@@ -86,12 +86,12 @@ export function LightboxGallery({
             key={`${thumb}-${index}`}
             type="button"
             onClick={() => setSelectedImage(index)}
-            className="group relative aspect-square overflow-hidden rounded-xl border border-amber-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+            className="group relative aspect-square overflow-hidden rounded-xl border border-amber-100 bg-surface-1 shadow-sm transition hover:-translate-y-0.5 "
           >
             <img
               src={thumb}
               alt={`${imageAltPrefix} ${index + 1}`}
-              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+              className="h-full w-full object-cover transition duration-300"
               onError={(event) => {
                 event.currentTarget.src = '/fallback-image.svg';
               }}
@@ -159,7 +159,7 @@ export function LightboxGallery({
                 transition={{ duration: 0.2 }}
                 src={processedImages[selectedImage]}
                 alt={`${imageAltPrefix} ${selectedImage + 1}`}
-                className="max-h-[82vh] w-auto max-w-[min(95vw,1200px)] rounded-xl object-contain shadow-2xl"
+                className="max-h-[82vh] w-auto max-w-[min(95vw,1200px)] rounded-xl object-contain"
                 onClick={(event) => event.stopPropagation()}
               />
 

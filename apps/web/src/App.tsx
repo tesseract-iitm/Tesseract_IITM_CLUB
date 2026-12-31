@@ -6,17 +6,12 @@ import { api } from '@/lib/api';
 import { AuthProvider } from '@/context/AuthContext';
 import { SettingsProvider } from '@/context/SettingsContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { CustomCursor } from '@/components/ui/CustomCursor';
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center" style={{ background: '#000' }}>
     <div className="lb-bracket t-yellow" style={{ padding: '24px 40px', textAlign: 'center' }}>
-      <div className="lb-bracket-corner lb-c-tl" />
-      <div className="lb-bracket-corner lb-c-tr" />
-      <div className="lb-bracket-corner lb-c-bl" />
-      <div className="lb-bracket-corner lb-c-br" />
-      <p className="lb-mono ts-blink" style={{ color: 'var(--c-green)', fontSize: '12px', letterSpacing: '0.15em', margin: 0 }}>
-        &gt; loading…
+      <p className="lb-mono" style={{ color: 'var(--c-green)', fontSize: '12px', letterSpacing: '0.02em', margin: 0 }}>
+        Loading...
       </p>
     </div>
   </div>
@@ -102,7 +97,7 @@ function ScrollToTop() {
   return null;
 }
 
-// ── Public pages ──────────────────────────────────────────────────────────────
+// Public pages
 const HomePage               = lazy(() => import('@/pages/HomePage'));
 const EventsPage             = lazy(() => import('@/pages/EventsPage'));
 const EventDetailPage        = lazy(() => import('@/pages/EventDetailPage'));
@@ -124,15 +119,15 @@ const JoinMemberPage         = lazy(() => import('@/pages/JoinMemberPage'));
 const JoinCorePage           = lazy(() => import('@/pages/JoinCorePage'));
 const PollDetailPage         = lazy(() => import('@/pages/PollDetailPage'));
 
-// ── Games (new) ───────────────────────────────────────────────────────────────
+// Games (new)
 const GamesPage      = lazy(() => import('@/pages/GamesPage'));
 const GameDetailPage = lazy(() => import('@/pages/GameDetailPage'));
 const GamePlayRouter = lazy(() => import('@/pages/games/GamePlayRouter'));
 
-// ── Leaderboard (public) ──────────────────────────────────────────────────────
+// Leaderboard (public)
 const LeaderboardPage = lazy(() => import('@/pages/LeaderboardPage'));
 
-// ── Dashboard ─────────────────────────────────────────────────────────────────
+// Dashboard
 const DashboardLayout        = lazy(() => import('@/components/dashboard/DashboardLayout'));
 const DashboardOverview      = lazy(() => import('@/pages/dashboard/DashboardOverview'));
 const DashboardEvents        = lazy(() => import('@/pages/dashboard/DashboardEvents'));
@@ -147,7 +142,7 @@ const EditTeamProfile        = lazy(() => import('@/pages/dashboard/EditTeamProf
 const AttendancePage         = lazy(() => import('@/pages/dashboard/AttendancePage'));
 const EventAdminHub          = lazy(() => import('@/components/attendance/EventAdminHub'));
 
-// ── Admin ─────────────────────────────────────────────────────────────────────
+// Admin
 const AdminUsersRealtime     = lazy(() => import('@/pages/admin/AdminUsersRealtime'));
 const AdminTeam              = lazy(() => import('@/pages/admin/AdminTeam'));
 const AdminAchievements      = lazy(() => import('@/pages/admin/AdminAchievements'));
@@ -184,13 +179,12 @@ function App() {
           <ErrorBoundary>
             <Router>
               <ScrollToTop />
-              <CustomCursor />
               <Toaster
                 position="top-right"
-                toastOptions={{ style: { background: 'var(--bg-2)', border: '1px solid var(--line-2)', color: '#fff', fontFamily: '"JetBrains Mono", monospace', borderRadius: 0 } }}
+                toastOptions={{ style: { background: 'var(--bg-2)', border: '1px solid var(--line-2)', color: '#fff', borderRadius: 0 } }}
               />
               <Routes>
-                {/* ── Public ───────────────────────────────────────────── */}
+                {/* Public */}
                 <Route path="/"              element={wrap(<HomePage />)} />
                 <Route path="/events"        element={wrap(<EventsPage />)} />
                 <Route path="/events/:id"    element={wrap(<EventDetailPage />)} />
@@ -222,7 +216,7 @@ function App() {
                 <Route path="/join-us"       element={<Navigate to="/join" replace />} />
                 <Route path="/polls/:slug"   element={wrap(<PollDetailPage />)} />
 
-                {/* ── Protected user ────────────────────────────────────── */}
+                {/* Protected user */}
                 <Route element={<ProtectedRoute minRole="USER" />}>
                   <Route path="/games/:id/play" element={wrap(<GamePlayRouter />)} />
                   <Route path="/dashboard" element={wrap(<DashboardLayout />)}>
@@ -243,7 +237,7 @@ function App() {
                   </Route>
                 </Route>
 
-                {/* ── Protected admin ───────────────────────────────────── */}
+                {/* Protected admin */}
                 <Route element={<ProtectedRoute minRole="ADMIN" />}>
                   <Route path="/admin" element={wrap(<DashboardLayout />)}>
                     <Route path="users"              element={wrap(<AdminUsersRealtime />)} />
@@ -265,7 +259,7 @@ function App() {
                   </Route>
                 </Route>
 
-                {/* ── 404 + admin-managed redirects ────────────────────── */}
+                {/* 404 + admin-managed redirects */}
                 <Route path="*" element={wrap(<RedirectGate />)} />
               </Routes>
             </Router>
@@ -279,17 +273,10 @@ function App() {
 function NotFound() {
   return (
     <div className="lb-root" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
-      <div className="lb-scanlines" />
-      <div className="lb-grid-bg" />
       <div className="lb-bracket t-yellow" style={{ position: 'relative', zIndex: 1, padding: '48px', textAlign: 'center', maxWidth: 480 }}>
-        <div className="lb-bracket-tag">error_404</div>
-        <div className="lb-bracket-corner lb-c-tl" />
-        <div className="lb-bracket-corner lb-c-tr" />
-        <div className="lb-bracket-corner lb-c-bl" />
-        <div className="lb-bracket-corner lb-c-br" />
         <h1 className="lb-headline" style={{ fontSize: '80px', marginBottom: '16px' }}>404</h1>
-        <p className="lb-sub" style={{ margin: '0 auto 32px' }}>Page not found. This route doesn't exist in the Tesseract universe.</p>
-        <Link to="/" className="lb-btn-primary">← GO HOME</Link>
+        <p className="lb-sub" style={{ margin: '0 auto 32px' }}>This page does not exist.</p>
+        <Link to="/" className="lb-btn-primary">BACK TO HOME</Link>
       </div>
     </div>
   );

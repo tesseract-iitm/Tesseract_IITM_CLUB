@@ -23,7 +23,8 @@ export function TesseractHero({ size = 420, speed = 1, glow = true, palette }: T
     canvas.width = size * dpr;
     canvas.height = size * dpr;
     canvas.style.width = size + 'px';
-    canvas.style.height = size + 'px';
+    canvas.style.maxWidth = '100%';
+    canvas.style.height = 'auto';
     ctx.scale(dpr, dpr);
 
     // Respect prefers-reduced-motion
@@ -53,9 +54,10 @@ export function TesseractHero({ size = 420, speed = 1, glow = true, palette }: T
     let raf: number;
     let isVisible = true;
     let isPaused = false;
+    let hasDrawn = false;
     const t0 = performance.now();
     let lastFrame = t0;
-    const FRAME_MS = 1000 / 30; // cap at 30fps — 4D wireframe doesn't need 60
+    const FRAME_MS = 1000 / 30; // cap at 30fps — the wireframe doesn't need 60
 
     const rot4 = (v: number[], a: number, b: number, theta: number): number[] => {
       const c = Math.cos(theta), s = Math.sin(theta);
@@ -67,10 +69,13 @@ export function TesseractHero({ size = 420, speed = 1, glow = true, palette }: T
 
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
-      if (!isVisible || isPaused || reduceMotion) return;
+      if (!isVisible || isPaused) return;
+      // With reduced motion, draw a single still frame.
+      if (reduceMotion && hasDrawn) return;
       if (now - lastFrame < FRAME_MS) return;
       lastFrame = now;
-      const t = ((now - t0) / 1000) * speed;
+      hasDrawn = true;
+      const t = reduceMotion ? 2 : ((now - t0) / 1000) * speed;
       ctx.clearRect(0, 0, size, size);
 
       const cx = size / 2, cy = size / 2;

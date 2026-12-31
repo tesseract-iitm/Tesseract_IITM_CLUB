@@ -487,7 +487,7 @@ export default function AdminTeam() {
               </div>
 
               {/* User Linking Section */}
-              <div className="space-y-2 p-4 rounded-lg border border-amber-200 bg-amber-50/50">
+              <div className="space-y-2 p-4 rounded-lg border border-amber-200 bg-amber-50">
                 <p className="text-sm font-medium flex items-center gap-2">
                   <Link2 className="h-4 w-4" />
                   Link to User Account
@@ -605,7 +605,7 @@ export default function AdminTeam() {
               </div>
 
               {/* Profile Content Section */}
-              <div className="space-y-4 p-4 rounded-lg border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-surface-1/50">
+              <div className="space-y-4 p-4 rounded-lg border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-surface-1">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium">Profile Content (Optional)</p>
                   <Badge variant="secondary">Rich Text/Markdown</Badge>
@@ -720,7 +720,7 @@ export default function AdminTeam() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
-                  className="p-4 rounded-lg border border-amber-200 bg-amber-50/50"
+                  className="p-4 rounded-lg border border-amber-200 bg-amber-50"
                 >
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-3">

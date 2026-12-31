@@ -427,14 +427,14 @@ export default function SmashKartPlay() {
 
   if (!token) {
     return (
-      <PlayShell title="SMASH KART" accent="red">
+      <PlayShell title="Smash Kart" accent="red">
         <PlayError message="Sign in to race." />
       </PlayShell>
     );
   }
 
   return (
-    <PlayShell title="SMASH KART" accent="red">
+    <PlayShell title="Smash Kart" accent="red">
       <div style={{ display: 'grid', gap: 18 }}>
         {!room && (
           <div style={{ display: 'grid', gap: 20 }}>
@@ -445,7 +445,7 @@ export default function SmashKartPlay() {
                 disabled={loading}
                 onClick={() => void handleCreateRoom({ maxPlayers: 5, fillBots: true, isPublic: false, laps: 3 })}
               >
-                ▶ SOLO VS BOTS
+                SOLO VS BOTS
               </button>
               <form
                 onSubmit={(e) => {
@@ -466,7 +466,7 @@ export default function SmashKartPlay() {
                     color: '#fff',
                     padding: '10px 12px',
                     width: 140,
-                    letterSpacing: '0.1em',
+                    letterSpacing: '0.02em',
                   }}
                 />
                 <button className="lb-btn-ghost" type="submit" disabled={loading || !joinInput.trim()}>
@@ -486,7 +486,7 @@ export default function SmashKartPlay() {
               }}
             >
               <div className="lb-mono" style={{ fontSize: 11, color: 'var(--c-red)' }}>
-                // HOST MULTIPLAYER LOBBY (2–12 PLAYERS)
+                Create a lobby (2 to 12 players)
               </div>
               <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
                 <label className="lb-mono" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -531,7 +531,7 @@ export default function SmashKartPlay() {
                     checked={fillBots}
                     onChange={(e) => setFillBots(e.target.checked)}
                   />
-                  FILL WITH AI BOTS
+                  FILL WITH BOTS
                 </label>
 
                 <label className="lb-mono" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
@@ -557,7 +557,7 @@ export default function SmashKartPlay() {
             <div style={{ display: 'grid', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span className="lb-mono" style={{ fontSize: 11, color: 'var(--c-yellow)' }}>
-                  // OPEN PUBLIC LOBBIES
+                  Open lobbies
                 </span>
                 <button
                   className="lb-btn-ghost"
@@ -604,7 +604,7 @@ export default function SmashKartPlay() {
                 </div>
               ) : (
                 <div className="lb-mono" style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>
-                  No public lobbies open right now — create one above to invite others.
+                  No public lobbies open right now. Create one above and invite others.
                 </div>
               )}
             </div>
@@ -613,7 +613,7 @@ export default function SmashKartPlay() {
             {Boolean(historyQuery.data?.history.length) && (
               <div style={{ display: 'grid', gap: 10 }}>
                 <div className="lb-mono" style={{ fontSize: 11, color: 'var(--c-green)' }}>
-                  // YOUR RECENT RACES
+                  Your recent races
                 </div>
                 <div style={{ display: 'grid', gap: 6 }}>
                   {historyQuery.data!.history.slice(0, 6).map((entry: SmashKartHistoryEntry) => (
@@ -633,7 +633,7 @@ export default function SmashKartPlay() {
                       </span>
                       <span className="lb-mono">{entry.score} PTS</span>
                       <span className="lb-mono" style={{ color: 'rgba(255,255,255,0.7)' }}>
-                        {entry.finishTimeMs !== null ? formatRaceTime(entry.finishTimeMs) : '—'}
+                        {entry.finishTimeMs !== null ? formatRaceTime(entry.finishTimeMs) : '-'}
                       </span>
                       <span className="lb-mono" style={{ color: 'rgba(255,255,255,0.5)' }}>
                         {entry.humanCount}P · {entry.laps}L
@@ -650,7 +650,7 @@ export default function SmashKartPlay() {
                         }}
                         onClick={() => setParams({ room: entry.code })}
                       >
-                        VIEW {entry.code} →
+                        VIEW {entry.code}
                       </button>
                     </div>
                   ))}
@@ -679,7 +679,7 @@ export default function SmashKartPlay() {
                   ROOM <strong>{room.code}</strong>
                 </span>
                 <span style={{ color: 'rgba(255,255,255,0.6)' }}>
-                  {room.status} · {room.laps} LAPS · {room.fillBots ? 'BOTS ON' : 'PVP ONLY'}
+                  {room.status}, {room.laps} LAPS, {room.fillBots ? 'BOTS ON' : 'NO BOTS'}
                 </span>
                 {room.status === 'LOBBY' && (
                   <button
@@ -697,7 +697,7 @@ export default function SmashKartPlay() {
                   style={{ fontSize: 11, padding: '4px 10px' }}
                   onClick={() => setMuted((m) => !m)}
                 >
-                  {muted ? '🔇 MUTED' : '🔊 SFX ON'}
+                  {muted ? 'SOUND OFF' : 'SOUND ON'}
                 </button>
                 <button
                   className="lb-btn-ghost"
@@ -741,13 +741,13 @@ export default function SmashKartPlay() {
                           />
                           <span className="lb-mono" style={{ fontSize: 12 }}>
                             {p.name}
-                            {p.userId === room.hostUserId ? ' ★' : ''}
+                            {p.userId === room.hostUserId ? ' (host)' : ''}
                           </span>
                         </div>
                         <span
                           className="lb-mono"
                           style={{
-                            fontSize: 10,
+                            fontSize: 12,
                             color: !p.active
                               ? 'var(--c-red)'
                               : p.ready
@@ -779,7 +779,7 @@ export default function SmashKartPlay() {
                         checked={room.fillBots}
                         onChange={(e) => socketRef.current?.emit('room:config', { fillBots: e.target.checked })}
                       />
-                      FILL WITH AI BOTS
+                      FILL WITH BOTS
                     </label>
                     <label className="lb-mono" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                       <input
@@ -811,7 +811,7 @@ export default function SmashKartPlay() {
                       onClick={handleStartRace}
                       disabled={!room.fillBots && activeHumansCount < 2}
                     >
-                      ▶ START RACE
+                      START RACE
                     </button>
                     {!room.fillBots && activeHumansCount < 2 && (
                       <span className="lb-mono" style={{ fontSize: 11, color: 'var(--c-yellow)' }}>
@@ -869,15 +869,15 @@ export default function SmashKartPlay() {
                             : 'rgba(255,255,255,0.3)',
                       }}
                     >
-                      {hud.item === 'boost' ? 'BOOST [SPACE]' : hud.item === 'peel' ? 'PEEL [SPACE]' : '—'}
+                      {hud.item === 'boost' ? 'BOOST [SPACE]' : hud.item === 'peel' ? 'PEEL [SPACE]' : '-'}
                     </strong>
                   </span>
                   {hud.lastPlaceBoost && (
-                    <span style={{ color: 'var(--c-blue)' }}>⚡ CATCH-UP BOOST</span>
+                    <span style={{ color: 'var(--c-blue)' }}>CATCH-UP BOOST</span>
                   )}
                   {sirenBanner && (
                     <span className="ts-blink" style={{ color: 'var(--c-red)', fontWeight: 700 }}>
-                      🚨 FINAL LAP!
+                      FINAL LAP
                     </span>
                   )}
                 </div>
@@ -906,10 +906,10 @@ export default function SmashKartPlay() {
                         transform: 'translateX(-50%)',
                         color: 'var(--c-yellow)',
                         fontSize: 12,
-                        letterSpacing: '0.15em',
+                        letterSpacing: '0.02em',
                       }}
                     >
-                      ENGINES READY · {room.laps} LAPS
+                      GET READY, {room.laps} LAPS
                     </div>
                   )}
                   {hud.localFinishedRank !== null && room.status === 'RACING' && (
@@ -927,7 +927,7 @@ export default function SmashKartPlay() {
                         color: 'var(--c-green)',
                       }}
                     >
-                      FINISHED P{hud.localFinishedRank}! Waiting for remaining racers...
+                      You finished P{hud.localFinishedRank}. Waiting for the others...
                     </div>
                   )}
                 </div>
@@ -942,10 +942,10 @@ export default function SmashKartPlay() {
                     color: 'rgba(255,255,255,0.5)',
                   }}
                 >
-                  <div><span style={{ color: 'var(--c-yellow)' }}>↑ W</span> · accelerate</div>
-                  <div><span style={{ color: 'var(--c-yellow)' }}>↓ S</span> · reverse</div>
-                  <div><span style={{ color: 'var(--c-yellow)' }}>← → A D</span> · steer</div>
-                  <div><span style={{ color: 'var(--c-yellow)' }}>SPACE</span> · use item</div>
+                  <div><span style={{ color: 'var(--c-yellow)' }}>↑ W</span> accelerate</div>
+                  <div><span style={{ color: 'var(--c-yellow)' }}>↓ S</span> reverse</div>
+                  <div><span style={{ color: 'var(--c-yellow)' }}>← → A D</span> steer</div>
+                  <div><span style={{ color: 'var(--c-yellow)' }}>SPACE</span> use item</div>
                 </div>
               </div>
             )}
@@ -955,7 +955,7 @@ export default function SmashKartPlay() {
               <div style={{ display: 'grid', gap: 16 }}>
                 <div>
                   <div className="lb-mono" style={{ color: 'var(--c-red)', fontSize: 11, marginBottom: 6 }}>
-                    // race_complete · {room.code}
+                    Room {room.code}
                   </div>
                   <h2 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: 28, margin: 0 }}>
                     FINAL STANDINGS
@@ -979,7 +979,7 @@ export default function SmashKartPlay() {
                         }}
                       >
                         <span className="lb-mono" style={{ fontSize: 14, color: 'var(--c-yellow)' }}>
-                          {entry.rank === 1 ? '🥇 P1' : entry.rank === 2 ? '🥈 P2' : entry.rank === 3 ? '🥉 P3' : `P${entry.rank}`}
+                          {entry.rank === 1 ? 'P1' : entry.rank === 2 ? 'P2' : entry.rank === 3 ? 'P3' : `P${entry.rank}`}
                         </span>
                         <span className="lb-mono" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
                           <span
@@ -1000,7 +1000,7 @@ export default function SmashKartPlay() {
                           {entry.finishTimeMs !== null ? formatRaceTime(entry.finishTimeMs) : 'DNF'}
                         </span>
                         <span className="lb-mono" style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>
-                          {entry.bestLapMs !== null ? `BEST ${formatRaceTime(entry.bestLapMs)}` : '—'}
+                          {entry.bestLapMs !== null ? `BEST ${formatRaceTime(entry.bestLapMs)}` : '-'}
                         </span>
                         <span className="lb-mono" style={{ fontSize: 12, color: 'var(--c-green)', textAlign: 'right' }}>
                           {entry.score} PTS
@@ -1013,7 +1013,7 @@ export default function SmashKartPlay() {
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   {isHost && (
                     <button className="lb-btn-primary" onClick={handleRematch}>
-                      ▶ REMATCH
+                      REMATCH
                     </button>
                   )}
                   <button

@@ -1,6 +1,5 @@
 export { Brackets } from './Brackets';
 export { TesseractHero } from './TesseractHero';
-export { GateBar } from './GateBar';
 export { PageShell } from './PageShell';
 export { MetaChip, type Accent } from './MetaChip';
 export { KickerHeading } from './KickerHeading';

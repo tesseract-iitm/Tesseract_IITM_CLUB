@@ -146,7 +146,7 @@ export function TeamJoinModal({ open, onOpenChange, event, onSuccess }: TeamJoin
               value={inviteCode}
               onChange={(e) => handleCodeChange(e.target.value)}
               placeholder="ABCD1234"
-              className="text-center text-lg font-mono tracking-widest uppercase"
+              className="text-center text-lg font-mono tracking-normal uppercase"
               maxLength={8}
               required
               disabled={joinMutation.isPending}

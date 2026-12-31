@@ -10,7 +10,7 @@ interface SEOProps {
 }
 
 const BASE_URL = 'https://tesseract.iitm.ac.in';
-const DEFAULT_TITLE = 'Tesseract — IITM BS Community';
+const DEFAULT_TITLE = 'Tesseract | IIT Madras BS Esports Society';
 const DEFAULT_DESCRIPTION = 'Tesseract is the official Esports Society of the IIT Madras BS Program. Competitive esports, casual gaming, mind games, puzzles, and the community that brings it all together.';
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`;
 

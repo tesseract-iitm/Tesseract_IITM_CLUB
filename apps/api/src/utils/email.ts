@@ -1,5 +1,4 @@
 // Email service for notifications using Brevo (formerly Sendinblue)
-// Professional email notifications for Tesseract - The Coding Club
 
 import type { Event, EventInvitation as PrismaEventInvitation, NetworkProfile, User } from '@prisma/client';
 import { marked } from 'marked';
@@ -656,22 +655,19 @@ function buildInvitationWithdrawalEmailTemplate(
   };
 }
 
-// ============================================
-// Premium Email Template
-// Stunning, Professional Design
-// ============================================
+// Shared layout for all outgoing emails
 
 const generateEmailTemplate = (content: {
   preheader?: string;
   accentColor?: string;
-  badge?: { text: string; icon?: string };
+  badge?: { text: string };
   title: string;
   subtitle?: string;
   heroImage?: string;
   body: string;
   cta?: { text: string; url: string };
   secondaryCta?: { text: string; url: string };
-  infoCards?: Array<{ icon: string; label: string; value: string }>;
+  infoCards?: Array<{ label: string; value: string }>;
   footer?: string;
 }) => {
   const accent = content.accentColor || '#fbbf24';
@@ -681,10 +677,7 @@ const generateEmailTemplate = (content: {
       <td style="padding: 16px 20px; border-bottom: 1px solid #1f2937;">
         <table cellpadding="0" cellspacing="0" role="presentation" style="width: 100%;">
           <tr>
-            <td style="width: 48px; vertical-align: middle;">
-              <div style="width: 44px; height: 44px; background: linear-gradient(135deg, ${accent}20, ${accent}10); border: 1px solid ${accent}30; border-radius: 12px; text-align: center; line-height: 44px; font-size: 20px;">${card.icon}</div>
-            </td>
-            <td style="vertical-align: middle; padding-left: 16px;">
+            <td style="vertical-align: middle;">
               <div style="font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; font-weight: 500; margin-bottom: 4px;">${card.label}</div>
               <div style="font-size: 16px; color: #f9fafb; font-weight: 600;">${card.value}</div>
             </td>
@@ -727,7 +720,7 @@ const generateEmailTemplate = (content: {
                 </tr>
               </table>
               <div style="margin-top: 12px; font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 4px; font-weight: 600;">
-                IIT Madras BS Degree · Coding Community
+                Esports Society, IIT Madras BS
               </div>
             </td>
           </tr>
@@ -761,7 +754,7 @@ const generateEmailTemplate = (content: {
                       <tr>
                         <td style="padding: 8px 16px; background: linear-gradient(135deg, ${accent}25, ${accent}15); border: 1px solid ${accent}40; border-radius: 100px;">
                           <span style="font-size: 12px; font-weight: 600; color: ${accent}; text-transform: uppercase; letter-spacing: 1px;">
-                            ${content.badge.icon ? content.badge.icon + '  ' : ''}${content.badge.text}
+                            ${content.badge.text}
                           </span>
                         </td>
                       </tr>
@@ -807,7 +800,7 @@ const generateEmailTemplate = (content: {
                     ${content.secondaryCta ? `
                     <p style="margin: 20px 0 0;">
                       <a href="${content.secondaryCta.url}" style="color: #9ca3af; font-size: 14px; text-decoration: none; font-weight: 500;">
-                        ${content.secondaryCta.text} →
+                        ${content.secondaryCta.text}
                       </a>
                     </p>
                     ` : ''}
@@ -847,16 +840,15 @@ const generateEmailTemplate = (content: {
               
               <!-- Support Contact -->
               <div style="margin: 0 auto 20px; padding: 16px 24px; background: #0f0f10; border: 1px solid #1f2937; border-radius: 10px; max-width: 400px;">
-                <p style="margin: 0 0 6px; font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Need Assistance?</p>
+                <p style="margin: 0 0 6px; font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Need help?</p>
                 <p style="margin: 0; font-size: 13px; color: #9ca3af; line-height: 1.5;">
-                  For any queries or issues, reach out to our tech team at<br>
+                  Write to us at<br>
                   <a href="mailto:${EMAIL_REPLY_TO}" style="color: #fbbf24; text-decoration: none; font-weight: 600;">${EMAIL_REPLY_TO}</a>
                 </p>
               </div>
               
               <p style="margin: 0; font-size: 11px; color: #4b5563; line-height: 1.7;">
-                © 2026 Tesseract · IIT Madras BS Degree<br>
-                <span style="color: #374151;">Building tomorrow's tech leaders, one commit at a time.</span>
+                © 2026 Tesseract, IIT Madras BS Degree
               </p>
             </td>
           </tr>
@@ -882,61 +874,25 @@ export const EmailTemplates = {
       ? markdownToEmailHtml(customBody.replace(/\{\{name\}\}/g, name).replace(/\{\{clubName\}\}/g, clubName))
       : `
         <p style="margin: 0 0 20px; font-size: 16px; color: #e5e7eb; line-height: 1.8;">
-          You've just joined an exclusive community of <strong style="color: #fbbf24;">ambitious developers</strong> who refuse to settle for ordinary. At ${clubName}, we don't just write code—we craft solutions that matter.
+          Your ${clubName} account is ready. You can now register for events, play the games on the website and take part in polls.
         </p>
         
-        <div style="margin: 24px 0; padding: 24px; background: linear-gradient(135deg, #18181b, #0f0f10); border: 1px solid #27272a; border-radius: 12px;">
-          <p style="margin: 0 0 16px; font-size: 12px; color: #fbbf24; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">Your Elite Membership Includes</p>
-          <table cellpadding="0" cellspacing="0" width="100%">
-            <tr>
-              <td style="padding: 10px 0; border-bottom: 1px solid #27272a;">
-                <span style="color: #fbbf24; font-size: 16px;">⚡</span>
-                <span style="color: #f9fafb; font-weight: 600; margin-left: 12px;">Daily Challenges</span>
-                <span style="color: #71717a; font-size: 13px; margin-left: 8px;">— Competitive coding that sharpens your edge</span>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding: 10px 0; border-bottom: 1px solid #27272a;">
-                <span style="color: #fbbf24; font-size: 16px;">🎯</span>
-                <span style="color: #f9fafb; font-weight: 600; margin-left: 12px;">Exclusive Events</span>
-                <span style="color: #71717a; font-size: 13px; margin-left: 8px;">— Hackathons, workshops, tech talks</span>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding: 10px 0; border-bottom: 1px solid #27272a;">
-                <span style="color: #fbbf24; font-size: 16px;">🏆</span>
-                <span style="color: #f9fafb; font-weight: 600; margin-left: 12px;">Leaderboard Rankings</span>
-                <span style="color: #71717a; font-size: 13px; margin-left: 8px;">— Prove your skills, earn recognition</span>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding: 10px 0;">
-                <span style="color: #fbbf24; font-size: 16px;">🤝</span>
-                <span style="color: #f9fafb; font-weight: 600; margin-left: 12px;">Elite Network</span>
-                <span style="color: #71717a; font-size: 13px; margin-left: 8px;">— Connect with top developers</span>
-              </td>
-            </tr>
-          </table>
-        </div>
         
-        <p style="margin: 0; font-size: 15px; color: #a1a1aa; line-height: 1.7;">
-          The best developers never stop learning. Your journey to excellence starts now.
-        </p>
       `;
 
     return {
-      subject: `Welcome to the Elite, ${name} · ${clubName}`,
+      subject: `Welcome to ${clubName}, ${name}`,
       html: generateEmailTemplate({
-        preheader: `Your ${clubName} membership is now active. Let's build something legendary.`,
+        preheader: `Your ${clubName} account is ready.`,
         accentColor: '#fbbf24',
-        badge: { text: 'Membership Activated', icon: '✦' },
-        title: `Welcome to the Inner Circle, ${name}`,
-        subtitle: `You've been granted access to ${clubName}. Not everyone makes it here.`,
+        badge: { text: 'Welcome' },
+        title: `Welcome, ${name}`,
+        subtitle: `Thanks for joining ${clubName}.`,
         body: bodyContent,
-        cta: { text: 'Access Your Dashboard', url: `${SITE_URL}/dashboard` },
-        footer: customFooter || 'Excellence is not a destination. It\'s a continuous journey.',
+        cta: { text: 'Open Dashboard', url: `${SITE_URL}/dashboard` },
+        footer: customFooter || 'See you at the next event.',
       }),
-      text: `Welcome to ${clubName}, ${name}! You're now part of our elite developer community. Visit ${SITE_URL}/dashboard to begin.`,
+      text: `Welcome to ${clubName}, ${name}! Your account is ready. Open your dashboard: ${SITE_URL}/dashboard`,
     };
   },
 
@@ -992,25 +948,25 @@ export const EmailTemplates = {
     }
 
     return {
-      subject: `Confirmed · ${eventTitle}`,
+      subject: `Registration confirmed: ${eventTitle}`,
       attachments,
       inlineImages,
       html: generateEmailTemplate({
-        preheader: `Your seat is secured for ${eventTitle}. See you there.`,
+        preheader: `You are registered for ${eventTitle}.`,
         accentColor: '#10b981',
-        badge: { text: 'Registration Confirmed', icon: '✓' },
-        title: `You're In, ${name}`,
-        subtitle: `Your exclusive spot for "${eventTitle}" has been secured.`,
+        badge: { text: 'Registration Confirmed' },
+        title: `You are registered, ${name}`,
+        subtitle: `Your registration for "${eventTitle}" is confirmed.`,
         heroImage: imageUrl,
         infoCards: [
-          { icon: '📅', label: 'Date', value: eventDate.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' }) },
-          { icon: '⏰', label: 'Time', value: eventDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }) },
-          ...(location ? [{ icon: '📍', label: 'Venue', value: location }] : []),
-          ...(teamValue ? [{ icon: '👥', label: 'Team', value: teamValue }] : []),
+          { label: 'Date', value: eventDate.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' }) },
+          { label: 'Time', value: eventDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }) },
+          ...(location ? [{ label: 'Venue', value: location }] : []),
+          ...(teamValue ? [{ label: 'Team', value: teamValue }] : []),
         ],
         body: `
         <p style="margin: 0 0 16px; font-size: 15px; color: #d1d5db; line-height: 1.7;">
-          Your commitment to growth sets you apart. We've reserved your seat—now it's time to show up and level up.
+          The event details are given above. You can also find them on your dashboard.
         </p>
         ${teamValue ? `
         <div style="padding: 16px 20px; margin-top: 14px; background: linear-gradient(135deg, #3b82f615, #06b6d410); border-left: 3px solid #38bdf8; border-radius: 0 12px 12px 0;">
@@ -1022,13 +978,13 @@ export const EmailTemplates = {
 
         <div style="padding: 16px 20px; background: linear-gradient(135deg, #10b98115, #05966910); border-left: 3px solid #10b981; border-radius: 0 12px 12px 0;">
           <p style="margin: 0; font-size: 14px; color: #6ee7b7;">
-            <strong>Insider tip:</strong> Arrive 10 minutes early. The best connections happen before the session starts.
+            Please join 10 minutes before the start time.
           </p>
         </div>
         ${qrSection}
       `,
         cta: { text: 'View Event Details', url: `${SITE_URL}/events/${eventSlug}` },
-        footer: 'The future belongs to those who prepare for it.',
+        footer: 'See you at the event.',
       }),
       text: `Hi ${name}, your registration for ${eventTitle} on ${eventDate.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })} is confirmed!${teamValue ? ` Team: ${teamValue}.` : ''}`,
     };
@@ -1037,10 +993,10 @@ export const EmailTemplates = {
   // New Announcement notification
   newAnnouncement: (title: string, body: string, priority: string, slug: string, shortDescription?: string, imageUrl?: string, tags?: string[], customIntro?: string, customFooter?: string): EmailTemplate => {
     const priorityConfig = {
-      URGENT: { text: 'Critical Alert', icon: '🚨', color: '#ef4444' },
-      HIGH: { text: 'Priority Notice', icon: '⚡', color: '#f59e0b' },
-      MEDIUM: { text: 'Announcement', icon: '📢', color: '#d97706' },
-      LOW: { text: 'Update', icon: '📌', color: '#71717a' },
+      URGENT: { text: 'Urgent', color: '#ef4444' },
+      HIGH: { text: 'Important', color: '#f59e0b' },
+      MEDIUM: { text: 'Announcement', color: '#d97706' },
+      LOW: { text: 'Update', color: '#71717a' },
     };
     const config = priorityConfig[priority as keyof typeof priorityConfig] || priorityConfig.MEDIUM;
 
@@ -1054,13 +1010,13 @@ export const EmailTemplates = {
       html: generateEmailTemplate({
         preheader: shortDescription || `New announcement from Tesseract`,
         accentColor: config.color,
-        badge: { text: config.text, icon: config.icon },
+        badge: { text: config.text },
         title: title,
         subtitle: shortDescription,
         heroImage: imageUrl,
         body: finalBody,
         cta: { text: 'Read Full Announcement', url: `${SITE_URL}/announcements/${slug}` },
-        footer: customFooter || 'Stay informed, stay ahead.',
+        footer: customFooter || 'You are receiving this because you have a Tesseract account.',
       }),
       text: `[${priority}] ${title}\n\n${shortDescription || ''}\n\n${body}\n\nRead more: ${SITE_URL}/announcements/${slug}`,
     };
@@ -1114,17 +1070,15 @@ export const EmailTemplates = {
       html: generateEmailTemplate({
         preheader: description || 'A new community poll is now live on Tesseract.',
         accentColor: '#0f766e',
-        badge: { text: allowMultipleChoices ? 'Multi-select Poll' : 'Community Poll', icon: '🗳️' },
+        badge: { text: allowMultipleChoices ? 'Multi-select Poll' : 'Community Poll' },
         title: question,
-        subtitle: description || 'Cast your vote and share your thoughts with the club.',
+        subtitle: description || 'Vote and share your feedback.',
         infoCards: [
           {
-            icon: allowMultipleChoices ? '☑️' : '🔘',
             label: 'Vote Type',
             value: allowMultipleChoices ? 'Multiple choices allowed' : 'Single choice only',
           },
           {
-            icon: deadline ? '⏳' : '🕒',
             label: 'Deadline',
             value: deadline
               ? deadline.toLocaleString('en-IN', {
@@ -1142,7 +1096,7 @@ export const EmailTemplates = {
         body: `${introBlock}${descriptionBlock}${detailBlock}`,
         cta: { text: 'Open Poll', url: `${SITE_URL}/polls/${slug}` },
         secondaryCta: { text: 'Go to dashboard', url: `${SITE_URL}/dashboard/announcements` },
-        footer: customFooter || 'Your vote helps shape the direction of the club.',
+        footer: customFooter || 'Thank you for voting.',
       }),
       text: `A new poll is live on Tesseract.\n\nQuestion: ${question}\n${description ? `\n${description}\n` : ''}\nVote type: ${
         allowMultipleChoices ? 'Multiple choices allowed' : 'Single choice only'
@@ -1158,23 +1112,23 @@ export const EmailTemplates = {
       : descriptionHtml;
 
     return {
-      subject: `[Event] ${title} · Tesseract`,
+      subject: `[Event] ${title}`,
       html: generateEmailTemplate({
-        preheader: `${title} — An exclusive opportunity you don't want to miss.`,
+        preheader: `New event: ${title}`,
         accentColor: '#10b981',
-        badge: { text: eventType || 'Exclusive Event', icon: '◆' },
+        badge: { text: eventType || 'New event' },
         title: title,
         subtitle: shortDescription || description.substring(0, 150),
         heroImage: imageUrl,
         infoCards: [
-          { icon: '📅', label: 'Date', value: startDate.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' }) },
-          { icon: '⏰', label: 'Time', value: startDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }) },
-          ...(location ? [{ icon: '📍', label: 'Venue', value: location }] : []),
+          { label: 'Date', value: startDate.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' }) },
+          { label: 'Time', value: startDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }) },
+          ...(location ? [{ label: 'Venue', value: location }] : []),
         ],
         body: bodyContent,
-        cta: { text: 'Secure Your Spot', url: `${SITE_URL}/events/${slug}` },
+        cta: { text: 'View and Register', url: `${SITE_URL}/events/${slug}` },
         secondaryCta: { text: 'Browse all events', url: `${SITE_URL}/events` },
-        footer: customFooter || 'Elite opportunities don\'t wait. Neither should you.',
+        footer: customFooter || 'See you at the event.',
       }),
       text: `New Event: ${title}\n\nDate: ${startDate.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}\nTime: ${startDate.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })}\n${location ? `Location: ${location}\n` : ''}\n${description}\n\nRegister: ${SITE_URL}/events/${slug}`,
     };
@@ -1182,92 +1136,89 @@ export const EmailTemplates = {
 
   // Password reset
   passwordReset: (name: string, resetLink: string): EmailTemplate => ({
-    subject: 'Security Alert · Password Reset Requested',
+    subject: 'Reset your Tesseract password',
     html: generateEmailTemplate({
       preheader: 'A password reset was requested for your Tesseract account',
       accentColor: '#f97316',
-      badge: { text: 'Security Alert', icon: '🔒' },
+      badge: { text: 'Security Alert' },
       title: 'Password Reset Requested',
       subtitle: `${name}, someone requested a password reset for your account.`,
       body: `
         <p style="margin: 0 0 20px; font-size: 15px; color: #d1d5db; line-height: 1.8;">
-          Use the secure button below to create a new password. For your protection, this link expires in <strong style="color: #fbbf24;">60 minutes</strong>.
+          Use the button below to create a new password. For your protection, this link expires in <strong style="color: #fbbf24;">60 minutes</strong>.
         </p>
         
         <div style="padding: 20px; background: #18181b; border: 1px solid #ef444430; border-radius: 10px;">
-          <p style="margin: 0 0 8px; font-size: 12px; color: #ef4444; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">🛡️ Security Notice</p>
+          <p style="margin: 0 0 8px; font-size: 12px; color: #ef4444; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Did not request this?</p>
           <p style="margin: 0; font-size: 14px; color: #fca5a5; line-height: 1.6;">
-            If you didn't request this reset, your account is still secure—simply ignore this email. No changes will be made.
+            If you didn't request this reset, you can ignore this email. No changes will be made.
           </p>
         </div>
       `,
-      cta: { text: 'Reset Password Securely', url: resetLink },
-      footer: 'Your security is our priority.',
+      cta: { text: 'Reset Password', url: resetLink },
+      footer: 'Never share this link with anyone.',
     }),
     text: `Hi ${name}, click this link to reset your password: ${resetLink}. This link expires in 1 hour.`,
   }),
 
   // Event reminder
   eventReminder: (name: string, eventTitle: string, eventDate: Date, eventSlug: string): EmailTemplate => ({
-    subject: `Tomorrow · ${eventTitle}`,
+    subject: `Reminder: ${eventTitle} is tomorrow`,
     html: generateEmailTemplate({
-      preheader: `${eventTitle} is happening tomorrow. Are you ready?`,
+      preheader: `${eventTitle} is tomorrow.`,
       accentColor: '#fbbf24',
-      badge: { text: 'Happening Tomorrow', icon: '⚡' },
-      title: `${name}, Tomorrow's the Day`,
-      subtitle: `"${eventTitle}" kicks off in less than 24 hours.`,
+      badge: { text: 'Reminder' },
+      title: `${name}, your event is tomorrow`,
+      subtitle: `"${eventTitle}" starts in less than 24 hours.`,
       infoCards: [
-        { icon: '📅', label: 'Date', value: eventDate.toLocaleDateString('en-IN', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' }) },
-        { icon: '⏰', label: 'Time', value: eventDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }) },
+        { label: 'Date', value: eventDate.toLocaleDateString('en-IN', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' }) },
+        { label: 'Time', value: eventDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }) },
       ],
       body: `
         <p style="margin: 0 0 16px; font-size: 15px; color: #d1d5db; line-height: 1.7;">
-          The countdown is on. Here's how to make the most of tomorrow:
+          Before the event:
         </p>
         
         <div style="margin: 16px 0; padding: 16px 20px; background: #18181b; border: 1px solid #27272a; border-radius: 10px;">
           <table cellpadding="0" cellspacing="0" width="100%">
-            <tr><td style="padding: 8px 0; color: #a1a1aa; font-size: 14px;"><span style="color: #fbbf24; margin-right: 10px;">01</span> Review any shared materials or prerequisites</td></tr>
-            <tr><td style="padding: 8px 0; color: #a1a1aa; font-size: 14px;"><span style="color: #fbbf24; margin-right: 10px;">02</span> Arrive 10 minutes early for networking</td></tr>
-            <tr><td style="padding: 8px 0; color: #a1a1aa; font-size: 14px;"><span style="color: #fbbf24; margin-right: 10px;">03</span> Bring your laptop, notebook, and curiosity</td></tr>
+            <tr><td style="padding: 8px 0; color: #a1a1aa; font-size: 14px;"><span style="color: #fbbf24; margin-right: 10px;">01</span> Read the event rules and instructions</td></tr>
+            <tr><td style="padding: 8px 0; color: #a1a1aa; font-size: 14px;"><span style="color: #fbbf24; margin-right: 10px;">02</span> Join 10 minutes before the start time</td></tr>
+            <tr><td style="padding: 8px 0; color: #a1a1aa; font-size: 14px;"><span style="color: #fbbf24; margin-right: 10px;">03</span> Keep your QR ticket ready if the event uses one</td></tr>
           </table>
         </div>
         
-        <p style="margin: 16px 0 0; font-size: 14px; color: #71717a; font-style: italic;">
-          "The only way to do great work is to love what you do." — Steve Jobs
-        </p>
       `,
       cta: { text: 'View Event Details', url: `${SITE_URL}/events/${eventSlug}` },
-      footer: 'Prepared minds seize the best opportunities.',
+      footer: 'See you at the event.',
     }),
     text: `Hi ${name}, reminder: ${eventTitle} is tomorrow at ${eventDate.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })}!`,
   }),
 
   // Registration opens notification
   registrationOpens: (eventTitle: string, startDate: Date, slug: string, shortDescription?: string, imageUrl?: string): EmailTemplate => ({
-    subject: `Now Open · ${eventTitle}`,
+    subject: `Registration open: ${eventTitle}`,
     html: generateEmailTemplate({
-      preheader: `Early access registration is now open for ${eventTitle}`,
+      preheader: `Registration is now open for ${eventTitle}`,
       accentColor: '#10b981',
-      badge: { text: 'Now Accepting Registrations', icon: '◆' },
-      title: 'Registration is Live',
-      subtitle: `"${eventTitle}" is now accepting participants. Secure your spot before it fills up.`,
+      badge: { text: 'Registration open' },
+      title: 'Registration is open',
+      subtitle: `"${eventTitle}" is open for registration.`,
       heroImage: imageUrl,
       infoCards: [
-        { icon: '📅', label: 'Event Date', value: startDate.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' }) },
-        { icon: '⏰', label: 'Time', value: startDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }) },
+        { label: 'Event Date', value: startDate.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' }) },
+        { label: 'Time', value: startDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }) },
       ],
       body: `
         ${shortDescription ? `<p style="margin: 0 0 16px; font-size: 15px; color: #d1d5db; line-height: 1.7;">${shortDescription}</p>` : ''}
         
         <div style="padding: 16px 20px; background: linear-gradient(135deg, #fbbf2415, #f59e0b10); border-left: 3px solid #fbbf24; border-radius: 0 12px 12px 0;">
           <p style="margin: 0; font-size: 14px; color: #fcd34d;">
-            <strong>Limited capacity.</strong> Our events fill up fast—act now to guarantee your seat.
+            Seats may be limited, so please register early.
           </p>
         </div>
       `,
       cta: { text: 'Register Now', url: `${SITE_URL}/events/${slug}` },
-      footer: 'First movers get the advantage. Always.',
+      footer: 'See you at the event.',
     }),
     text: `Registration is now open for ${eventTitle}! Date: ${startDate.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}. Register: ${SITE_URL}/events/${slug}`,
   }),
@@ -1277,20 +1228,20 @@ export const EmailTemplates = {
     const roleName = applyingRole;
 
     return {
-      subject: `Application Received · ${roleName} · Tesseract`,
+      subject: `Application received: ${roleName}`,
       html: generateEmailTemplate({
-        preheader: `Your application for ${roleName} is now being reviewed by our selection committee.`,
+        preheader: `Your application for ${roleName} has been received.`,
         accentColor: '#f472b6',
-        badge: { text: 'Application Under Review', icon: '◈' },
-        title: `We've Received Your Application, ${name}`,
-        subtitle: `Your candidacy for the ${roleName} is now in our system.`,
+        badge: { text: 'Application received' },
+        title: `We have your application, ${name}`,
+        subtitle: `You applied for ${roleName}.`,
         body: `
           <p style="margin: 0 0 20px; font-size: 15px; color: #d1d5db; line-height: 1.8;">
-            Thank you for expressing interest in joining <strong style="color: #fbbf24;">Tesseract</strong>. We receive applications from many talented individuals, and yours is now being carefully reviewed by our selection committee.
+            Thank you for applying to <strong style="color: #fbbf24;">Tesseract</strong>. Our team will review your application and get back to you.
           </p>
           
           <div style="margin: 20px 0; padding: 24px; background: #18181b; border: 1px solid #27272a; border-radius: 12px;">
-            <p style="margin: 0 0 16px; font-size: 12px; color: #f472b6; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">Selection Process</p>
+            <p style="margin: 0 0 16px; font-size: 12px; color: #f472b6; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">What happens next</p>
             <table cellpadding="0" cellspacing="0" width="100%">
               <tr>
                 <td style="padding: 12px 0; border-bottom: 1px solid #27272a;">
@@ -1314,25 +1265,22 @@ export const EmailTemplates = {
           </div>
           
           <div style="margin: 20px 0; padding: 16px 20px; background: #0f0f10; border: 1px solid #27272a; border-radius: 10px;">
-            <p style="margin: 0 0 8px; font-size: 12px; color: #71717a; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">📦 Regarding Login Credentials</p>
+            <p style="margin: 0 0 8px; font-size: 12px; color: #71717a; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Login credentials</p>
             <p style="margin: 0; font-size: 14px; color: #a1a1aa; line-height: 1.6;">
               Login credentials are sent in <strong style="color: #f9fafb;">batches</strong> and may take some time. Once available, they will appear in the <strong style="color: #fbbf24;">Updates</strong> section of the recruitment portal and will be emailed to you.
             </p>
           </div>
           
           <div style="padding: 20px; background: linear-gradient(135deg, #fbbf2410, #f59e0b08); border: 1px solid #fbbf2430; border-radius: 10px;">
-            <p style="margin: 0 0 8px; font-size: 13px; color: #fbbf24; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">⚠ Critical Notice</p>
+            <p style="margin: 0 0 8px; font-size: 13px; color: #fbbf24; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Check your inbox</p>
             <p style="margin: 0; font-size: 14px; color: #fcd34d; line-height: 1.7;">
-              Monitor your inbox <strong>daily</strong>—including <strong>Spam</strong> and <strong>Promotions</strong> folders. All recruitment communications will be sent to <strong style="color: #fff;">${email}</strong>. Missing an email could mean missing your opportunity.
+              Please check your email once a day, including the <strong>Spam</strong> and <strong>Promotions</strong> folders. All recruitment emails will be sent to <strong style="color: #fff;">${email}</strong>.
             </p>
           </div>
           
-          <p style="margin: 24px 0 0; font-size: 14px; color: #71717a; line-height: 1.7; font-style: italic;">
-            "We don't just look for skills. We look for potential, hunger, and the drive to build something meaningful."
-          </p>
         `,
         cta: { text: 'Explore Tesseract', url: SITE_URL },
-        footer: 'May the code be with you.',
+        footer: 'Thank you for applying.',
       }),
       text: `Hi ${name}, thanks for applying to the ${roleName}! Your application has been received. You'll be added to our recruitment portal and will receive updates at ${email}. Please check your email (including spam/promotions) at least once a day.`,
     };
@@ -1343,20 +1291,20 @@ export const EmailTemplates = {
     const roleName = applyingRole;
 
     return {
-      subject: `🎉 Congratulations! You're Now Part of Tesseract · ${roleName}`,
+      subject: `You have been selected: ${roleName}, Tesseract`,
       html: generateEmailTemplate({
-        preheader: `Welcome to the team! You've been selected to join ${roleName} at Tesseract.`,
+        preheader: `You have been selected for ${roleName} at Tesseract.`,
         accentColor: '#10b981',
-        badge: { text: 'Selection Confirmed', icon: '🏆' },
+        badge: { text: 'Selected' },
         title: `Congratulations, ${name}!`,
-        subtitle: `You've been officially selected to join the ${roleName} at Tesseract. Welcome to the family!`,
+        subtitle: `You have been selected for ${roleName} at Tesseract.`,
         body: `
           <p style="margin: 0 0 20px; font-size: 16px; color: #e5e7eb; line-height: 1.8;">
-            After careful review, we're thrilled to inform you that <strong style="color: #10b981;">you've made it!</strong> Your skills, passion, and potential stood out among many talented applicants. This is just the beginning of an incredible journey.
+            Congratulations. We enjoyed reading your application and would like you to join the team.
           </p>
           
           <div style="margin: 24px 0; padding: 24px; background: linear-gradient(135deg, #10b98115, #05966910); border: 1px solid #10b98140; border-radius: 12px;">
-            <p style="margin: 0 0 16px; font-size: 12px; color: #10b981; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">🚀 What Happens Next</p>
+            <p style="margin: 0 0 16px; font-size: 12px; color: #10b981; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">What happens next</p>
             <table cellpadding="0" cellspacing="0" width="100%">
               <tr>
                 <td style="padding: 12px 0; border-bottom: 1px solid #10b98130;">
@@ -1369,7 +1317,7 @@ export const EmailTemplates = {
                 <td style="padding: 12px 0; border-bottom: 1px solid #10b98130;">
                   <span style="display: inline-block; width: 28px; height: 28px; background: linear-gradient(135deg, #10b981, #059669); border-radius: 50%; text-align: center; line-height: 28px; color: #000; font-weight: 700; font-size: 12px;">2</span>
                   <span style="color: #f9fafb; font-weight: 500; margin-left: 14px;">Website Profile</span>
-                  <span style="color: #71717a; font-size: 13px; display: block; margin-left: 42px;">Your profile will be featured on our team page</span>
+                  <span style="color: #71717a; font-size: 13px; display: block; margin-left: 42px;">Your profile will be added to our team page</span>
                 </td>
               </tr>
               <tr>
@@ -1383,18 +1331,15 @@ export const EmailTemplates = {
           </div>
           
           <div style="padding: 20px; background: linear-gradient(135deg, #fbbf2415, #f59e0b10); border: 1px solid #fbbf2440; border-radius: 10px;">
-            <p style="margin: 0 0 8px; font-size: 13px; color: #fbbf24; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">💡 Important</p>
+            <p style="margin: 0 0 8px; font-size: 13px; color: #fbbf24; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Join our Discord</p>
             <p style="margin: 0; font-size: 14px; color: #fcd34d; line-height: 1.7;">
-              Make sure to <strong>join our Discord server</strong> through the website—it's where all the action happens. Team meetings, project discussions, and announcements all flow through Discord.
+              Make sure to <strong>join our Discord server</strong> through the website. Team meetings, discussions and announcements happen there.
             </p>
           </div>
           
-          <p style="margin: 24px 0 0; font-size: 15px; color: #a1a1aa; line-height: 1.7;">
-            We can't wait to see the amazing things you'll build with us. Welcome aboard, <strong style="color: #10b981;">${name}</strong>! 🎉
-          </p>
         `,
         cta: { text: 'Visit Tesseract & Join Discord', url: SITE_URL },
-        footer: 'The best is yet to come. Let\'s build something legendary together.',
+        footer: 'Welcome to the team.',
       }),
       text: `Congratulations ${name}! You've been selected to join the ${roleName} at Tesseract! You'll be added to our WhatsApp groups and website soon. Please visit ${SITE_URL} and join our Discord server for all updates and team communications. Welcome to the team!`,
     };
@@ -1405,12 +1350,12 @@ export const EmailTemplates = {
     const roleName = applyingRole;
 
     return {
-      subject: `Application Update · ${roleName} · Tesseract`,
+      subject: `Your application for ${roleName}`,
       html: generateEmailTemplate({
         preheader: `An update regarding your application to the ${roleName} at Tesseract`,
         accentColor: '#6b7280',
-        badge: { text: 'Application Update', icon: '📋' },
-        title: `Thank You for Applying, ${name}`,
+        badge: { text: 'Application Update' },
+        title: `Thank you for applying, ${name}`,
         subtitle: `We appreciate your interest in joining the ${roleName} at Tesseract.`,
         body: `
           <p style="margin: 0 0 20px; font-size: 16px; color: #e5e7eb; line-height: 1.8;">
@@ -1418,51 +1363,17 @@ export const EmailTemplates = {
           </p>
           
           <p style="margin: 0 0 20px; font-size: 15px; color: #d1d5db; line-height: 1.8;">
-            This decision was not easy—we received many strong applications, and the competition was fierce. Please don't let this discourage you. Every successful developer has faced setbacks, and what matters is how you respond.
+            We received more good applications than we have places for. You are welcome to apply again in the next round.
           </p>
           
-          <div style="margin: 24px 0; padding: 24px; background: linear-gradient(135deg, #18181b, #0f0f10); border: 1px solid #27272a; border-radius: 12px;">
-            <p style="margin: 0 0 16px; font-size: 12px; color: #fbbf24; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">💪 Our Recommendation</p>
-            <table cellpadding="0" cellspacing="0" width="100%">
-              <tr>
-                <td style="padding: 10px 0; border-bottom: 1px solid #27272a;">
-                  <span style="color: #fbbf24; font-size: 16px;">📚</span>
-                  <span style="color: #f9fafb; font-weight: 500; margin-left: 12px;">Strengthen Your Fundamentals</span>
-                  <span style="color: #71717a; font-size: 13px; display: block; margin-left: 34px; margin-top: 4px;">Focus on core concepts—they're the foundation of everything</span>
-                </td>
-              </tr>
-              <tr>
-                <td style="padding: 10px 0; border-bottom: 1px solid #27272a;">
-                  <span style="color: #fbbf24; font-size: 16px;">🛠️</span>
-                  <span style="color: #f9fafb; font-weight: 500; margin-left: 12px;">Build Real Projects</span>
-                  <span style="color: #71717a; font-size: 13px; display: block; margin-left: 34px; margin-top: 4px;">Nothing beats hands-on experience with actual applications</span>
-                </td>
-              </tr>
-              <tr>
-                <td style="padding: 10px 0;">
-                  <span style="color: #fbbf24; font-size: 16px;">🔄</span>
-                  <span style="color: #f9fafb; font-weight: 500; margin-left: 12px;">Apply Again When Ready</span>
-                  <span style="color: #71717a; font-size: 13px; display: block; margin-left: 34px; margin-top: 4px;">Our doors are always open—come back stronger in the next round</span>
-                </td>
-              </tr>
-            </table>
-          </div>
           
-          <div style="padding: 16px 20px; background: linear-gradient(135deg, #10b98115, #05966910); border-left: 3px solid #10b981; border-radius: 0 12px 12px 0;">
-            <p style="margin: 0; font-size: 14px; color: #6ee7b7; line-height: 1.7;">
-              <strong>Remember:</strong> This isn't a "no"—it's a "not yet." When you feel ready, we'd love to see you apply again. Growth is a journey, and we believe in second chances.
-            </p>
-          </div>
           
-          <p style="margin: 24px 0 0; font-size: 14px; color: #71717a; line-height: 1.7; font-style: italic;">
-            "Success is not final, failure is not fatal: it is the courage to continue that counts." — Winston Churchill
-          </p>
         `,
         cta: { text: 'Explore Tesseract Events', url: `${SITE_URL}/events` },
-        secondaryCta: { text: 'Join our public events and keep learning', url: `${SITE_URL}/events` },
-        footer: 'Keep coding, keep growing. We hope to see you again.',
+        secondaryCta: { text: 'See upcoming events', url: `${SITE_URL}/events` },
+        footer: 'We hope to see you at our events.',
       }),
-      text: `Hi ${name}, thank you for applying to the ${roleName} at Tesseract. After careful review, we won't be moving forward with your application at this time. We encourage you to work on strengthening your fundamentals and building projects. When you feel ready, we'd love to see you apply again in the next recruitment round. Keep learning and growing!`,
+      text: `Hi ${name}, thank you for applying to the ${roleName} at Tesseract. After careful review, we won't be moving forward with your application at this time. You are welcome to apply again in the next recruitment round. Keep learning and growing!`,
     };
   },
 
@@ -1470,31 +1381,28 @@ export const EmailTemplates = {
   hiringInterviewScheduled: (name: string, applyingRole: string): EmailTemplate => {
     const roleName = applyingRole;
     return {
-      subject: `Interview Scheduled · ${roleName} · Tesseract`,
+      subject: `Interview for ${roleName}, Tesseract`,
       html: generateEmailTemplate({
         preheader: `Your interview for ${roleName} is being set up by our team.`,
         accentColor: '#6366f1',
-        badge: { text: 'Interview Stage', icon: '🎯' },
-        title: `You're moving forward, ${name}!`,
+        badge: { text: 'Interview' },
+        title: `You have been shortlisted, ${name}`,
         subtitle: `Your application for the ${roleName} at Tesseract has been shortlisted for an interview.`,
         body: `
           <p style="margin: 0 0 20px; font-size: 16px; color: #e5e7eb; line-height: 1.8;">
-            Great news — we loved your application and want to learn more. A Tesseract core member will reach out shortly with interview details (date, time, and a meeting link).
+            A core member will reach out shortly with interview details (date, time, and a meeting link).
           </p>
           <div style="margin: 24px 0; padding: 20px; background: linear-gradient(135deg, #6366f115, #4f46e510); border: 1px solid #6366f140; border-radius: 12px;">
-            <p style="margin: 0 0 12px; font-size: 12px; color: #6366f1; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">📅 What's next</p>
+            <p style="margin: 0 0 12px; font-size: 12px; color: #6366f1; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">What happens next</p>
             <p style="margin: 0; font-size: 14px; color: #d1d5db; line-height: 1.7;">
-              Keep an eye on your inbox (including <strong>Spam</strong> and <strong>Promotions</strong>) for the scheduling email. Reply quickly with your availability so we can lock the slot.
+              Keep an eye on your inbox (including <strong>Spam</strong> and <strong>Promotions</strong>) for the scheduling email. Please reply with your availability so that we can confirm the time.
             </p>
           </div>
-          <p style="margin: 24px 0 0; font-size: 14px; color: #a1a1aa; line-height: 1.7;">
-            Bring your curiosity, your favourite projects, and any questions you have about the team — we want it to be a real conversation, not a trivia round.
-          </p>
         `,
         cta: { text: 'Open Tesseract', url: SITE_URL },
         footer: 'Looking forward to meeting you.',
       }),
-      text: `Hi ${name}, your application for the ${roleName} at Tesseract has been shortlisted. A core member will reach out shortly with interview details — please watch your inbox (including spam/promotions). Reply quickly with your availability so we can confirm the slot.`,
+      text: `Hi ${name}, your application for the ${roleName} at Tesseract has been shortlisted. A core member will reach out shortly with interview details. Please check your inbox (including spam/promotions). Reply quickly with your availability so we can confirm the slot.`,
     };
   },
 
@@ -1504,9 +1412,9 @@ export const EmailTemplates = {
     const whatsappBlock = whatsappUrl
       ? `
           <div style="margin: 24px 0; padding: 20px; background: linear-gradient(135deg, #25d36615, #128c7e10); border: 1px solid #25d36640; border-radius: 12px; text-align: center;">
-            <p style="margin: 0 0 12px; font-size: 12px; color: #25d366; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">💬 Join the WhatsApp community</p>
+            <p style="margin: 0 0 12px; font-size: 12px; color: #25d366; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">Join the WhatsApp community</p>
             <p style="margin: 0 0 16px; font-size: 14px; color: #d1d5db; line-height: 1.7;">
-              Tap below to drop into the Tesseract WhatsApp group — that's where the chaos lives.
+              Use the button below to join the Tesseract WhatsApp group.
             </p>
             <a href="${whatsappUrl}" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #25d366, #128c7e); color: #ffffff; font-weight: 700; text-decoration: none; border-radius: 8px; letter-spacing: 0.5px;">Open WhatsApp Group</a>
           </div>
@@ -1514,22 +1422,22 @@ export const EmailTemplates = {
       : `
           <div style="margin: 24px 0; padding: 20px; background: #18181b; border: 1px solid #27272a; border-radius: 12px;">
             <p style="margin: 0; font-size: 14px; color: #a1a1aa; line-height: 1.7;">
-              The WhatsApp community invite isn't live yet — check the Tesseract dashboard in a day or two; it will show up there as soon as it's configured.
+              The WhatsApp community invite is not available yet. It will appear on your dashboard when it is ready.
             </p>
           </div>
         `;
 
     return {
-      subject: `Welcome to the Tesseract community, ${safeName}! 🎮`,
+      subject: `Welcome to the Tesseract community, ${safeName}`,
       html: generateEmailTemplate({
-        preheader: 'You\'re in. Welcome to the Tesseract Interest Group.',
+        preheader: 'Welcome to the Tesseract Interest Group.',
         accentColor: '#25d366',
-        badge: { text: 'You\'re In', icon: '✨' },
+        badge: { text: 'Welcome' },
         title: `Welcome, ${safeName}!`,
         subtitle: 'You\'ve officially joined the Tesseract Interest Group community.',
         body: `
           <p style="margin: 0 0 20px; font-size: 16px; color: #e5e7eb; line-height: 1.8;">
-            Thanks for joining the Tesseract community — events, challenges, late-night chaos, and the occasional meaningful conversation are all incoming.
+            Thanks for joining the Tesseract community. We will let you know about events, game nights and announcements.
           </p>
           ${whatsappBlock}
           <p style="margin: 24px 0 0; font-size: 14px; color: #a1a1aa; line-height: 1.7;">
@@ -1537,7 +1445,7 @@ export const EmailTemplates = {
           </p>
         `,
         cta: { text: 'Open Dashboard', url: `${SITE_URL}/dashboard` },
-        footer: 'See you in the group chat.',
+        footer: 'See you at the next event.',
       }),
       text: `Hi ${safeName}, welcome to the Tesseract Interest Group community!${whatsappUrl ? ` Join the WhatsApp group here: ${whatsappUrl}` : ' The WhatsApp invite will be available on your dashboard soon.'} You can always re-open it from ${SITE_URL}/dashboard.`,
     };
@@ -1553,7 +1461,7 @@ export const EmailTemplates = {
       html: generateEmailTemplate({
         preheader: subject,
         accentColor: '#d97706',
-        badge: { text: 'Tesseract', icon: '✉️' },
+        badge: { text: 'Tesseract' },
         title: subject,
         body: htmlBody,
         footer: 'Sent by Tesseract team',
@@ -1582,9 +1490,9 @@ class EmailService {
     this.configured = !!this.apiKey;
 
     if (this.configured) {
-      logger.info('📧 Brevo email service configured successfully');
+      logger.info('Brevo email service configured successfully');
     } else {
-      logger.warn('📧 Email service not configured - BREVO_API_KEY not set');
+      logger.warn('Email service not configured - BREVO_API_KEY not set');
     }
   }
 
@@ -1604,7 +1512,7 @@ class EmailService {
 
     const toggleKey = CATEGORY_TOGGLE_MAP[category];
     if (toggleKey && !ns[toggleKey]) {
-      logger.info(`📧 Email suppressed by ${toggleKey} toggle`, {
+      logger.info(`Email suppressed by ${toggleKey} toggle`, {
         category,
         to: Array.isArray(options.to) ? `${(options.to as string[]).length} recipients` : options.to,
         subject: options.subject,
@@ -1619,7 +1527,7 @@ class EmailService {
         .filter(e => e.length > 0);
 
       if (testEmails.length === 0) {
-        logger.warn('📧 Email testing mode active but no test recipients configured — suppressing', {
+        logger.warn('Email testing mode active but no test recipients configured, suppressing', {
           category,
           originalTo: Array.isArray(options.to) ? options.to : [options.to],
           subject: options.subject,
@@ -1628,7 +1536,7 @@ class EmailService {
       }
 
       const originalRecipients = Array.isArray(options.to) ? options.to : [options.to];
-      logger.info('📧 Email testing mode: redirecting email', {
+      logger.info('Email testing mode: redirecting email', {
         category,
         originalRecipients: originalRecipients.slice(0, 20),
         originalCount: originalRecipients.length,
@@ -1643,7 +1551,7 @@ class EmailService {
 
       const recipientPreview = originalRecipients.slice(0, 10).join(', ');
       const moreCount = originalRecipients.length > 10 ? ` + ${originalRecipients.length - 10} more` : '';
-      const debugHeader = `<div style="background:#fef08a;color:#854d0e;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13px;font-family:sans-serif;"><strong>🧪 TEST MODE</strong> — Original recipients (${originalRecipients.length}): ${recipientPreview}${moreCount}</div>`;
+      const debugHeader = `<div style="background:#fef08a;color:#854d0e;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13px;font-family:sans-serif;"><strong>TEST MODE</strong>: Original recipients (${originalRecipients.length}): ${recipientPreview}${moreCount}</div>`;
       options.html = debugHeader + options.html;
     }
 
@@ -1678,7 +1586,7 @@ class EmailService {
         ...(options.inlineImages && Object.keys(options.inlineImages).length > 0 ? { inlineImage: options.inlineImages } : {}),
       };
 
-      logger.info('📧 Brevo payload prepared', {
+      logger.info('Brevo payload prepared', {
         to: recipients.length,
         cc: ccRecipients.length,
         bcc: bccRecipients.length,
@@ -1701,12 +1609,12 @@ class EmailService {
 
       if (!response.ok) {
         const errorText = await response.text();
-        logger.error('❌ Brevo API error:', { status: response.status, body: errorText });
+        logger.error('Brevo API error:', { status: response.status, body: errorText });
         throw new Error(`Brevo API error: ${response.status}`);
       }
 
       const result = await response.json();
-      logger.info('📧 Email sent via Brevo', {
+      logger.info('Email sent via Brevo', {
         messageId: result.messageId,
         recipients: recipients.length,
         ccRecipients: ccRecipients.length,
@@ -1715,7 +1623,7 @@ class EmailService {
       });
       return true;
     } catch (error) {
-      logger.error('❌ Failed to send email', {
+      logger.error('Failed to send email', {
         error: error instanceof Error ? error.message : 'Unknown error',
       });
       return false;
@@ -1738,7 +1646,7 @@ class EmailService {
 
     const toggleKey = CATEGORY_TOGGLE_MAP[category];
     if (toggleKey && !ns[toggleKey]) {
-      logger.info(`📧 Bulk email suppressed by ${toggleKey} toggle`, {
+      logger.info(`Bulk email suppressed by ${toggleKey} toggle`, {
         category,
         recipientCount: normalizedEmails.values.length,
         subject,
@@ -1753,7 +1661,7 @@ class EmailService {
         .filter(e => e.length > 0);
 
       if (testEmails.length === 0) {
-        logger.warn('📧 Bulk email testing mode active but no test recipients — suppressing', {
+        logger.warn('Bulk email testing mode active but no test recipients, suppressing', {
           category,
           originalCount: normalizedEmails.values.length,
           subject,
@@ -1761,14 +1669,14 @@ class EmailService {
         return false;
       }
 
-      logger.info('📧 Bulk email testing mode: redirecting', {
+      logger.info('Bulk email testing mode: redirecting', {
         category,
         originalCount: normalizedEmails.values.length,
         redirectedTo: testEmails,
         subject,
       });
 
-      const debugHeader = `<div style="background:#fef08a;color:#854d0e;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13px;font-family:sans-serif;"><strong>🧪 TEST MODE</strong> — Would have sent to ${normalizedEmails.values.length} recipients</div>`;
+      const debugHeader = `<div style="background:#fef08a;color:#854d0e;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13px;font-family:sans-serif;"><strong>TEST MODE</strong>: Would have sent to ${normalizedEmails.values.length} recipients</div>`;
       return this.send({
         to: testEmails,
         subject: `[TEST] ${subject}`,
@@ -1783,7 +1691,7 @@ class EmailService {
       batches.push(normalizedEmails.values.slice(i, i + BATCH_SIZE));
     }
 
-    logger.info(`📧 Sending bulk email to ${normalizedEmails.values.length} recipients in ${batches.length} batches`);
+    logger.info(`Sending bulk email to ${normalizedEmails.values.length} recipients in ${batches.length} batches`);
 
     let allSuccessful = true;
     for (const batch of batches) {
@@ -1829,20 +1737,20 @@ class EmailService {
 
       if (!response.ok) {
         const errorText = await response.text();
-        logger.error('❌ Brevo batch API error:', { status: response.status, body: errorText });
+        logger.error('Brevo batch API error:', { status: response.status, body: errorText });
         throw new Error(`Brevo batch API error: ${response.status}`);
       }
 
       const result = await response.json();
       const messageCount = Array.isArray(result.messageIds) ? result.messageIds.length : 0;
-      logger.info('📧 Batch email sent via Brevo', {
+      logger.info('Batch email sent via Brevo', {
         recipients: emails.length,
         messageIds: messageCount,
         subject,
       });
       return true;
     } catch (error) {
-      logger.error('❌ Failed to send batch email', {
+      logger.error('Failed to send batch email', {
         error: error instanceof Error ? error.message : 'Unknown error',
       });
       return false;
@@ -2034,16 +1942,16 @@ class EmailService {
     const roleLabel = connectionLabels[connectionType] || 'Network Partner';
     
     const template = {
-      subject: `🙏 Thank You for Joining Our Network · Tesseract`,
+      subject: `Thank you for joining the Tesseract network`,
       html: generateEmailTemplate({
         preheader: `Thank you for being part of the Tesseract network, ${safeName}!`,
         accentColor: '#f59e0b',
-        badge: { text: roleLabel, icon: '✨' },
-        title: `Thank You, ${safeName}!`,
-        subtitle: `We're honored to have you in our network.`,
+        badge: { text: roleLabel },
+        title: `Thank you, ${safeName}`,
+        subtitle: `We have received your profile.`,
         body: `
           <p style="margin: 0 0 20px; font-size: 16px; color: #e5e7eb; line-height: 1.8;">
-            Thank you for being part of the <strong style="color: #fbbf24;">Tesseract</strong> network! Your contribution as a <strong style="color: #10b981;">${roleLabel}</strong> helps inspire and guide the next generation of tech professionals.
+            Thank you for being part of the <strong style="color: #fbbf24;">Tesseract</strong> network! Your support as a <strong style="color: #10b981;">${roleLabel}</strong> is appreciated.
           </p>
           
           <div style="padding: 20px; background: linear-gradient(135deg, #f59e0b15, #ea580c10); border: 1px solid #f59e0b30; border-radius: 12px; margin: 20px 0;">
@@ -2058,20 +1966,20 @@ class EmailService {
           </p>
           
           <div style="padding: 20px; background: linear-gradient(135deg, #10b98115, #0ea5e910); border-left: 3px solid #06b6d4; border-radius: 0 12px 12px 0; margin: 20px 0;">
-            <p style="margin: 0 0 12px; font-size: 14px; color: #22d3ee; font-weight: 600;">🤝 Help Our Students Grow</p>
+            <p style="margin: 0 0 12px; font-size: 14px; color: #22d3ee; font-weight: 600;">Opportunities for students</p>
             <p style="margin: 0; font-size: 14px; color: #d1d5db; line-height: 1.7;">
-              We'd be grateful if you could share any <strong style="color: #ffffff;">internship, job opportunities, or mentorship programs</strong> with our talented students. Your support can make a significant difference in their careers!
+              If you know of any <strong style="color: #ffffff;">internship, job opportunities, or mentorship programs</strong> that would suit our students, please share them with us.
             </p>
           </div>
           
           <div style="padding: 16px 20px; background: #18181b; border: 1px solid #27272a; border-radius: 12px; margin: 20px 0;">
             <p style="margin: 0; font-size: 14px; color: #a1a1aa; line-height: 1.6;">
-              💡 <strong style="color: #ffffff;">Tip:</strong> After verification, you can share your profile with your network to showcase your involvement with Tesseract.
+              <strong style="color: #ffffff;">Tip:</strong> After verification, you can share your profile link.
             </p>
           </div>
         `,
         cta: { text: 'Learn More About Us', url: `${SITE_URL}/about` },
-        footer: 'Thank you for believing in our mission.',
+        footer: 'Thank you for your support.',
       }),
       text: `Hi ${safeName}, thank you for joining the Tesseract network as a ${roleLabel}! Your profile as ${safeDesignation} at ${safeCompany} is pending review. We'll notify you once it's verified.`,
     };
@@ -2085,12 +1993,12 @@ class EmailService {
     const safeCompany = sanitizeText(company);
     const profileUrl = `${SITE_URL}/network/${profileId}`;
     const template = {
-      subject: `✅ Your Network Profile is Now Live · Tesseract`,
+      subject: `Your Tesseract network profile is live`,
       html: generateEmailTemplate({
         preheader: `Your professional profile has been verified and is now visible on Tesseract`,
         accentColor: '#10b981',
-        badge: { text: 'Profile Verified', icon: '✓' },
-        title: `Welcome to Our Network, ${safeName}!`,
+        badge: { text: 'Profile Verified' },
+        title: `Welcome, ${safeName}`,
         subtitle: `Your profile as ${safeDesignation} at ${safeCompany} is now live.`,
         body: `
           <p style="margin: 0 0 20px; font-size: 16px; color: #e5e7eb; line-height: 1.8;">
@@ -2098,17 +2006,17 @@ class EmailService {
           </p>
           
           <p style="margin: 0 0 20px; font-size: 15px; color: #d1d5db; line-height: 1.7;">
-            Your profile is now visible on our Network page, showcasing your connection with our community. This helps inspire students and demonstrates the valuable industry connections our club has built.
+            Your profile is now visible on our Network page, where students can find it.
           </p>
           
           <div style="padding: 16px 20px; background: linear-gradient(135deg, #10b98115, #05966910); border-left: 3px solid #10b981; border-radius: 0 12px 12px 0; margin: 20px 0;">
             <p style="margin: 0; font-size: 14px; color: #6ee7b7; line-height: 1.7;">
-              <strong>Your public profile:</strong> Share your profile link with your network to showcase your involvement with the next generation of tech professionals.
+              <strong>Your public profile:</strong> You can share the link below with anyone.
             </p>
           </div>
         `,
         cta: { text: 'View Your Profile', url: profileUrl },
-        footer: 'Thank you for being part of our journey.',
+        footer: 'Thank you for your support.',
       }),
       text: `Hi ${safeName}, your profile as ${safeDesignation} at ${safeCompany} has been verified and is now live on Tesseract! View it here: ${profileUrl}`,
     };
@@ -2119,11 +2027,11 @@ class EmailService {
     const safeName = sanitizeText(name);
     const safeReason = reason ? sanitizeText(reason) : undefined;
     const template = {
-      subject: `Update on Your Network Profile · Tesseract`,
+      subject: `Update on your Tesseract network profile`,
       html: generateEmailTemplate({
         preheader: `An update regarding your network profile submission`,
         accentColor: '#f59e0b',
-        badge: { text: 'Profile Status Update', icon: '○' },
+        badge: { text: 'Profile update' },
         title: `Hi ${safeName}`,
         subtitle: `We've reviewed your network profile submission.`,
         body: `
@@ -2160,16 +2068,16 @@ class EmailService {
     const alumniInfo = passoutYear ? `Class of ${passoutYear}${safeBranch ? ` · ${safeBranch}` : ''}` : '';
     
     const template = {
-      subject: isVerified ? `✅ Your Alumni Profile is Now Live · Tesseract` : `🎓 Welcome Back, Alumni! · Tesseract`,
+      subject: isVerified ? `Your Tesseract alumni profile is live` : `Welcome back to Tesseract`,
       html: generateEmailTemplate({
         preheader: isVerified ? `Your alumni profile has been verified and is now live!` : `Thank you for reconnecting with Tesseract, ${safeName}!`,
         accentColor: '#f43f5e',
-        badge: { text: isVerified ? 'Profile Verified' : 'Alumni Network', icon: isVerified ? '✓' : '🎓' },
-        title: isVerified ? `Welcome to Our Network, ${safeName}!` : `Welcome Back, ${safeName}!`,
-        subtitle: isVerified ? `Your profile as ${safeDesignation} at ${safeCompany} is now live.` : (alumniInfo || `We're honored to have you in our alumni network.`),
+        badge: { text: isVerified ? 'Profile Verified' : 'Alumni Network' },
+        title: isVerified ? `Welcome, ${safeName}` : `Welcome back, ${safeName}`,
+        subtitle: isVerified ? `Your profile as ${safeDesignation} at ${safeCompany} is now live.` : (alumniInfo || `We have received your alumni profile.`),
         body: `
           <p style="margin: 0 0 20px; font-size: 16px; color: #e5e7eb; line-height: 1.8;">
-            Thank you for reconnecting with <strong style="color: #fbbf24;">Tesseract</strong>! ${isVerified ? 'Your alumni profile has been reviewed and approved by our team.' : "As an alumni, you're a vital part of our growing community, and we're thrilled to have you back."}
+            Thank you for reconnecting with <strong style="color: #fbbf24;">Tesseract</strong>! ${isVerified ? 'Your alumni profile has been reviewed and approved by our team.' : "It is good to have you back."}
           </p>
           
           <div style="padding: 20px; background: linear-gradient(135deg, #f43f5e15, #ec489915); border: 1px solid #f43f5e30; border-radius: 12px; margin: 20px 0;">
@@ -2186,25 +2094,25 @@ class EmailService {
           </p>
           ` : `
           <p style="margin: 0 0 20px; font-size: 15px; color: #d1d5db; line-height: 1.7;">
-            Your profile is now visible on our Network page, showcasing your journey and connection with our community. This helps inspire current students and demonstrates the success of our alumni!
+            Your profile is now visible on our Network page, where students can find it.
           </p>
           `}
           
           <div style="padding: 20px; background: linear-gradient(135deg, #10b98115, #0ea5e910); border-left: 3px solid #06b6d4; border-radius: 0 12px 12px 0; margin: 20px 0;">
-            <p style="margin: 0 0 12px; font-size: 14px; color: #22d3ee; font-weight: 600;">🤝 Help Our Students Grow</p>
+            <p style="margin: 0 0 12px; font-size: 14px; color: #22d3ee; font-weight: 600;">Opportunities for students</p>
             <p style="margin: 0; font-size: 14px; color: #d1d5db; line-height: 1.7;">
-              We'd be grateful if you could share any <strong style="color: #ffffff;">internship, job opportunities, or mentorship programs</strong> from your company or network with our talented students. Your support can make a significant impact on their careers!
+              If you know of any <strong style="color: #ffffff;">internship, job opportunities, or mentorship programs</strong> that would suit our students, please share them with us.
             </p>
           </div>
           
           ${whatsappInviteLink ? `
           <div style="padding: 24px; background: linear-gradient(135deg, #25D36620, #128C7E15); border: 2px solid #25D366; border-radius: 12px; margin: 20px 0; text-align: center;">
-            <p style="margin: 0 0 8px; font-size: 16px; color: #25D366; font-weight: 700;">🎉 Join Our Alumni Community!</p>
+            <p style="margin: 0 0 8px; font-size: 16px; color: #25D366; font-weight: 700;">Alumni WhatsApp group</p>
             <p style="margin: 0 0 20px; font-size: 14px; color: #d1d5db; line-height: 1.6;">
-              Connect with fellow alumni, stay updated on opportunities, and share your experiences in our exclusive <strong style="color: #ffffff;">Alumni WhatsApp Group</strong>.
+              Join other alumni in our <strong style="color: #ffffff;">Alumni WhatsApp Group</strong>.
             </p>
             <a href="${whatsappInviteLink}" target="_blank" style="display: inline-block; padding: 14px 32px; background: #25D366; color: #ffffff; font-size: 15px; font-weight: 700; text-decoration: none; border-radius: 10px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">
-              Join WhatsApp Group →
+              Join WhatsApp Group
             </a>
           </div>
           ` : ''}
@@ -2212,13 +2120,13 @@ class EmailService {
           ${!isVerified ? `
           <div style="padding: 16px 20px; background: #18181b; border: 1px solid #27272a; border-radius: 12px; margin: 20px 0;">
             <p style="margin: 0; font-size: 14px; color: #a1a1aa; line-height: 1.6;">
-              💡 <strong style="color: #ffffff;">Tip:</strong> After verification, you'll get access to our Alumni WhatsApp Group and can share your profile to showcase your journey!
+              <strong style="color: #ffffff;">Tip:</strong> After verification, you'll get access to our Alumni WhatsApp Group and can share your profile link.
             </p>
           </div>
           ` : ''}
         `,
         cta: { text: 'Learn More About Us', url: `${SITE_URL}/about` },
-        footer: 'Thank you for being part of our story.',
+        footer: 'Thank you for staying in touch.',
       }),
       text: `Hi ${safeName}, thank you for reconnecting with Tesseract as an alumni! Your profile as ${safeDesignation} at ${safeCompany} is pending review. We'll notify you once it's verified.${whatsappInviteLink ? ` Join our Alumni WhatsApp Group: ${whatsappInviteLink}` : ''}`,
     };
@@ -2238,29 +2146,29 @@ class EmailService {
     const siteUrl = getFrontendBaseUrl();
     const verifyUrl = buildCertificateVerifyUrl(certId);
     const template = {
-      subject: `🎓 Your Certificate for ${safeEventName} is Ready!`,
+      subject: `Your certificate for ${safeEventName}`,
       html: generateEmailTemplate({
-        preheader: `Congratulations, ${safeName}! Your certificate for ${safeEventName} has been issued.`,
+        preheader: `Your certificate for ${safeEventName} has been issued.`,
         accentColor: '#fbbf24',
-        badge: { text: 'Certificate Issued', icon: '🎓' },
+        badge: { text: 'Certificate Issued' },
         title: `Congratulations, ${safeName}!`,
         subtitle: `Your certificate for "${safeEventName}" has been issued by Tesseract.`,
         infoCards: [
-          { icon: '🆔', label: 'Certificate ID', value: safeCertId },
-          { icon: '📅', label: 'Issued On', value: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) },
+          { label: 'Certificate ID', value: safeCertId },
+          { label: 'Issued On', value: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) },
         ],
         body: `
           <p style="margin: 0 0 16px; font-size: 15px; color: #d1d5db; line-height: 1.7;">
-            Your participation certificate has been digitally issued and is permanently verifiable. You can download it as a PDF or share the verification link on LinkedIn to showcase your achievement.
+            Your participation certificate is ready. You can download it as a PDF or share the verification link.
           </p>
           <div style="padding: 16px 20px; background: linear-gradient(135deg, #fbbf2415, #f59e0b10); border-left: 3px solid #fbbf24; border-radius: 0 12px 12px 0;">
             <p style="margin: 0; font-size: 13px; color: #fcd34d; line-height: 1.7;">
-              <strong>LinkedIn Tip:</strong> Add this certificate to your LinkedIn profile under "Licences & Certifications" using the verify URL below.
+              Add this certificate to your LinkedIn profile under "Licences & Certifications" using the verify URL below.
             </p>
           </div>
         `,
-        cta: { text: '⬇ Download Certificate PDF', url: downloadUrl },
-        secondaryCta: { text: '🔍 Verify Certificate', url: verifyUrl },
+        cta: { text: 'Download Certificate PDF', url: downloadUrl },
+        secondaryCta: { text: 'Verify Certificate', url: verifyUrl },
         footer: `This certificate is permanently verifiable at ${siteUrl}`,
       }),
       text: `Hi ${safeName}, your certificate for ${safeEventName} is ready! Certificate ID: ${safeCertId}. Download PDF: ${downloadUrl}. Verify at: ${verifyUrl}`,

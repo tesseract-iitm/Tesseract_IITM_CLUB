@@ -49,13 +49,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-lg rounded-3xl border border-amber-200 bg-white/95 p-8 text-center shadow-2xl backdrop-blur-sm">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100">
+      <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-lg rounded-lg border border-amber-200 bg-surface-1 p-8 text-center backdrop-blur-sm">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-lg bg-amber-100">
             <AlertTriangle className="h-8 w-8 text-amber-700" />
           </div>
           <h1 className="text-3xl font-bold text-amber-950">Something went wrong</h1>
-          <p className="mt-3 text-sm leading-6 text-gray-600">
+          <p className="mt-3 text-sm leading-6 text-fg-dim">
             The page hit an unexpected problem. Reload and try again.
           </p>
           {this.state.message && (

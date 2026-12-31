@@ -178,7 +178,7 @@ export default function DashboardAnnouncements() {
         <div>
           <h1 className="text-2xl font-bold text-amber-900">Announcements</h1>
           <p className="text-gray-600 dark:text-zinc-400">
-            News, updates, and now async polls that members can vote on anytime.
+            News, updates and polls.
           </p>
         </div>
 
@@ -254,7 +254,7 @@ export default function DashboardAnnouncements() {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.04 }}
-                      className={`rounded-lg border p-4 transition-all hover:shadow-md ${priorityBgColors[announcement.priority]}`}
+                      className={`rounded-lg border p-4 transition-all ${priorityBgColors[announcement.priority]}`}
                     >
                       {editingId === announcement.id ? (
                         <div className="space-y-4">
@@ -320,7 +320,7 @@ export default function DashboardAnnouncements() {
                                 </Badge>
                               )}
                               {announcement.featured && (
-                                <Badge variant="outline" className="border-purple-300 bg-purple-50 text-purple-700">
+                                <Badge variant="outline" className="border-edge-strong bg-surface-2 text-fg text-xs">
                                   <Star className="mr-1 h-3 w-3" />
                                   Featured
                                 </Badge>

@@ -15,7 +15,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       <select
         ref={ref}
         className={cn(
-          // Base — matches Input. See DESIGN_SYSTEM.md §6.
+          // Base — matches Input.
           'flex h-10 w-full appearance-none bg-surface-3 px-3.5 pr-10 py-2 text-sm text-fg font-mono cursor-pointer',
           'border border-edge-default',
           'transition-colors duration-150',

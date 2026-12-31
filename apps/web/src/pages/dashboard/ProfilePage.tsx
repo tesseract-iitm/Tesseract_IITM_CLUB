@@ -1,3 +1,4 @@
+import { formatRole } from '@/lib/utils';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -24,7 +25,7 @@ const programFromEmail = (email: string | undefined): string => {
   if (domain === 'es.study.iitm.ac.in') return 'Electronic Systems';
   if (domain === 'mg.study.iitm.ac.in') return 'Management and Data Science';
   if (domain === 'ae.study.iitm.ac.in') return 'Aeronautics and Space Technology';
-  return '—';
+  return '-';
 };
 
 interface ProfileData {
@@ -135,13 +136,13 @@ export default function ProfilePage() {
         localStorage.removeItem('pendingEventRegistration');
         localStorage.removeItem('pendingEventRegistrationType');
         setPendingEventId(null);
-        setMessage({ type: 'success', text: 'PROFILE SAVED — RESUMING REGISTRATION…' });
+        setMessage({ type: 'success', text: 'Profile saved. Going back to your registration...' });
         redirectTimerRef.current = setTimeout(() => {
           navigate(getPendingEventRedirectPath(pendingEventId, pendingEventType));
         }, 1000);
         return;
       }
-      setMessage({ type: 'success', text: 'PROFILE SAVED — REDIRECTING…' });
+      setMessage({ type: 'success', text: 'Profile saved. Redirecting...' });
       redirectTimerRef.current = setTimeout(() => navigate('/dashboard'), 1500);
     } catch (err) {
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to update profile' });
@@ -159,16 +160,15 @@ export default function ProfilePage() {
   }
 
   const program = programFromEmail(profile?.email);
-  const level = profile?.level ? levelLabels[profile.level] : '—';
-  const needsAcademicDetails = !profile?.phone || program === '—' || !profile?.level || !profile?.year;
+  const level = profile?.level ? levelLabels[profile.level] : '-';
+  const needsAcademicDetails = !profile?.phone || program === '-' || !profile?.level || !profile?.year;
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
       {/* Header */}
       <div>
-        <div className="lb-kicker">// profile.edit</div>
         <h1 className="font-display uppercase text-[clamp(28px,4vw,40px)] mt-2 leading-tight" style={{ letterSpacing: '0.04em' }}>
-          YOUR <span className="lb-h-accent">HANDLE.</span>
+          PROFILE
         </h1>
         <p className="lb-sub mt-2">
           Manage account, academic details, and connected profiles.
@@ -177,20 +177,20 @@ export default function ProfilePage() {
 
       {/* Stat chips */}
       <div className="flex flex-wrap gap-3">
-        <MetaChip label="ROLE" value={profile?.role?.replace(/_/g, ' ').toLowerCase() ?? 'user'} accent="yellow" />
-        <MetaChip label="EVENTS" value={String(profile?._count?.registrations ?? 0).padStart(2, '0')} accent="blue" />
-        <MetaChip label="GAMES" value={String(profile?._count?.gameSessions ?? 0).padStart(2, '0')} accent="purple" />
-        <MetaChip label="JOINED" value={profile ? formatDate(profile.createdAt).split(',')[0] : '—'} accent="green" />
+        <MetaChip label="Role" value={formatRole(profile?.role ?? 'USER')} accent="yellow" />
+        <MetaChip label="Events" value={profile?._count?.registrations ?? 0} accent="blue" />
+        <MetaChip label="Games" value={profile?._count?.gameSessions ?? 0} accent="purple" />
+        <MetaChip label="Joined" value={profile ? formatDate(profile.createdAt).split(',')[0] : '-'} accent="green" />
       </div>
 
       {/* Banners */}
       {needsAcademicDetails && (
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-          <Brackets tag="action_required" accent="orange">
+          <Brackets tag="Action needed" accent="orange">
             <div className="flex items-start gap-3 lb-mono text-xs" style={{ color: 'var(--c-orange)' }}>
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
-                <div className="font-semibold mb-1">COMPLETE ACADEMIC DETAILS</div>
+                <div className="font-semibold mb-1">Complete your academic details</div>
                 <p className="text-[11px]" style={{ color: 'var(--fg-dim)', textTransform: 'none', letterSpacing: 0 }}>
                   Fill phone and year. Program and level are auto-filled from sign-in details.
                 </p>
@@ -202,11 +202,11 @@ export default function ProfilePage() {
 
       {pendingEventId && (
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-          <Brackets tag="pending_registration" accent="blue">
+          <Brackets tag="Pending registration" accent="blue">
             <div className="flex items-start gap-3 lb-mono text-xs" style={{ color: 'var(--c-blue)' }}>
               <Calendar className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
-                <div className="font-semibold mb-1">FINISH EVENT REGISTRATION</div>
+                <div className="font-semibold mb-1">Finish your event registration</div>
                 <p className="text-[11px]" style={{ color: 'var(--fg-dim)', textTransform: 'none', letterSpacing: 0 }}>
                   Save below to continue to the event{pendingEventType === 'team' ? ' team registration.' : '.'}
                 </p>
@@ -218,7 +218,7 @@ export default function ProfilePage() {
 
       {message && (
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-          <Brackets tag={message.type} accent={message.type === 'success' ? 'green' : 'red'}>
+          <Brackets tag={message.type === 'success' ? 'Saved' : 'Error'} accent={message.type === 'success' ? 'green' : 'red'}>
             <div className="flex items-center gap-2 lb-mono text-xs" style={{ color: message.type === 'success' ? 'var(--c-green)' : 'var(--c-red)' }}>
               {message.type === 'success' ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
               <span>{message.text}</span>
@@ -228,7 +228,7 @@ export default function ProfilePage() {
       )}
 
       {/* Account info readonly */}
-      <Brackets tag="account.identity" accent="yellow">
+      <Brackets tag="Account" accent="yellow">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <div className="t-label">EMAIL</div>
@@ -245,10 +245,10 @@ export default function ProfilePage() {
 
       {/* Profile form */}
       <form onSubmit={handleSave} className="space-y-6">
-        <Brackets tag="account.profile" accent="yellow">
+        <Brackets tag="Profile" accent="yellow">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="DISPLAY NAME">
-              <input className="t-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="your name" required />
+              <input className="t-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required />
             </Field>
             <Field label="AVATAR URL">
               <input className="t-input" value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)} placeholder="https://…" />
@@ -262,7 +262,7 @@ export default function ProfilePage() {
           </div>
         </Brackets>
 
-        <Brackets tag="academic.record" accent="green">
+        <Brackets tag="Academic details" accent="green">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Field label="PROGRAM (AUTO)">
               <input className="t-input" value={program} readOnly style={{ opacity: 0.8, cursor: 'not-allowed' }} />
@@ -279,7 +279,7 @@ export default function ProfilePage() {
           </div>
         </Brackets>
 
-        <Brackets tag="social.profiles" accent="blue">
+        <Brackets tag="Social profiles" accent="blue">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="GITHUB"><input className="t-input" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} placeholder="https://github.com/you" /></Field>
             <Field label="LINKEDIN"><input className="t-input" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} placeholder="https://linkedin.com/in/you" /></Field>
@@ -288,22 +288,22 @@ export default function ProfilePage() {
           </div>
         </Brackets>
 
-        <Brackets tag="feature.flags" accent="purple">
+        <Brackets tag="Features" accent="purple">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lb-mono text-xs">
             <div className="lb-toggle-row">
               <div>
                 <div className="lb-toggle-label">CERTIFICATES</div>
-                <div className="lb-toggle-desc">Issued automatically when admin enables.</div>
+                <div className="lb-toggle-desc">Your certificates appear here when an admin turns them on.</div>
               </div>
               <span
-                className="lb-mono text-[10px] px-2 py-1"
+                className="lb-mono text-xs px-2 py-1"
                 style={{
                   border: '1px solid',
                   borderColor: settings?.certificatesEnabled ? 'var(--c-green)' : 'var(--c-red)',
                   color: settings?.certificatesEnabled ? 'var(--c-green)' : 'var(--c-red)',
                 }}
               >
-                {settings?.certificatesEnabled ? 'enabled' : 'disabled'}
+                {settings?.certificatesEnabled ? 'On' : 'Off'}
               </span>
             </div>
             <div className="lb-toggle-row">
@@ -312,14 +312,14 @@ export default function ProfilePage() {
                 <div className="lb-toggle-desc">Shown on dashboard when enabled.</div>
               </div>
               <span
-                className="lb-mono text-[10px] px-2 py-1"
+                className="lb-mono text-xs px-2 py-1"
                 style={{
                   border: '1px solid',
                   borderColor: settings?.showLeaderboard ? 'var(--c-green)' : 'var(--c-red)',
                   color: settings?.showLeaderboard ? 'var(--c-green)' : 'var(--c-red)',
                 }}
               >
-                {settings?.showLeaderboard ? 'enabled' : 'disabled'}
+                {settings?.showLeaderboard ? 'On' : 'Off'}
               </span>
             </div>
           </div>

@@ -42,13 +42,13 @@ function getSafeLinkHref(raw: string | undefined): string | null {
 export function InlineMarkdown({ children, className = '' }: InlineMarkdownProps) {
   const inlineComponents: Components = {
     p: ({ children }) => <span>{children}</span>,
-    strong: ({ children }) => <strong className="font-semibold text-gray-800">{children}</strong>,
+    strong: ({ children }) => <strong className="font-semibold text-fg">{children}</strong>,
     em: ({ children }) => <em className="italic">{children}</em>,
-    del: ({ children }) => <del className="line-through text-gray-500">{children}</del>,
+    del: ({ children }) => <del className="line-through text-fg-mute">{children}</del>,
     a: ({ href, children }) => {
       const safeHref = getSafeLinkHref(href);
       if (!safeHref) {
-        return <span className="text-gray-500">{children}</span>;
+        return <span className="text-fg-mute">{children}</span>;
       }
       const external = safeHref.startsWith('http://') || safeHref.startsWith('https://');
       return (
@@ -63,14 +63,14 @@ export function InlineMarkdown({ children, className = '' }: InlineMarkdownProps
       );
     },
     code: ({ children }) => (
-      <code className="bg-amber-100/50 text-amber-700 px-1 py-0.5 rounded text-sm font-mono">
+      <code className="bg-amber-100 text-amber-700 px-1 py-0.5 rounded text-sm font-mono">
         {children}
       </code>
     ),
     ul: ({ children }) => <span>{children}</span>,
     ol: ({ children }) => <span>{children}</span>,
     li: ({ children }) => <span>{children} </span>,
-    blockquote: ({ children }) => <span className="italic text-gray-600">"{children}"</span>,
+    blockquote: ({ children }) => <span className="italic text-fg-dim">"{children}"</span>,
     h1: ({ children }) => <span className="font-bold">{children}</span>,
     h2: ({ children }) => <span className="font-bold">{children}</span>,
     h3: ({ children }) => <span className="font-semibold">{children}</span>,

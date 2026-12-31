@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/context/SettingsContext';
 import { Menu, X, ChevronRight, LogOut } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, formatRole } from '@/lib/utils';
 
 interface NavItem {
   id: string;
@@ -43,12 +43,12 @@ const PROFILE_EXEMPT_PATHS = new Set(['/dashboard/profile', '/dashboard/certific
 const buildCoreMemberNavItems = (attendanceEnabled: boolean): NavItem[] => {
   const items: NavItem[] = [];
   if (attendanceEnabled) {
-    items.push({ id: 'core-attendance', name: 'attendance', href: '/dashboard/attendance' });
+    items.push({ id: 'core-attendance', name: 'Attendance', href: '/dashboard/attendance' });
   }
   items.push(
-    { id: 'core-create-event', name: 'create event', href: '/dashboard/events/new' },
-    { id: 'core-create-announcement', name: 'create announcement', href: '/dashboard/announcements/new' },
-    { id: 'core-upload', name: 'upload image', href: '/dashboard/upload' },
+    { id: 'core-create-event', name: 'Create event', href: '/dashboard/events/new' },
+    { id: 'core-create-announcement', name: 'Create announcement', href: '/dashboard/announcements/new' },
+    { id: 'core-upload', name: 'Upload image', href: '/dashboard/upload' },
   );
   return items;
 };
@@ -59,20 +59,20 @@ const getAdminNavItems = (
   isPresident?: boolean,
 ) => {
   const items: NavItem[] = [
-    { id: 'admin-users', name: 'users', href: '/admin/users' },
-    { id: 'admin-team', name: 'team', href: '/admin/team' },
-    { id: 'admin-achievements', name: 'achievements', href: '/admin/achievements' },
-    { id: 'admin-public-view', name: 'public view', href: '/admin/public-view' },
+    { id: 'admin-users', name: 'Users', href: '/admin/users' },
+    { id: 'admin-team', name: 'Team', href: '/admin/team' },
+    { id: 'admin-achievements', name: 'Achievements', href: '/admin/achievements' },
+    { id: 'admin-public-view', name: 'Public view', href: '/admin/public-view' },
   ];
 
-  if (isSuperAdmin || isPresident) items.push({ id: 'admin-audit', name: 'audit log', href: '/admin/audit-log' });
-  items.push({ id: 'admin-registrations', name: 'event registrations', href: '/admin/event-registrations' });
-  if (certificatesEnabled !== false) items.push({ id: 'admin-certificates', name: 'certificates', href: '/admin/certificates' });
-  items.push({ id: 'admin-mail', name: 'send mail', href: '/admin/mail' });
-  items.push({ id: 'admin-hiring', name: 'hiring', href: '/admin/hiring' });
-  items.push({ id: 'admin-game-content', name: 'game content', href: '/admin/game-content' });
-  items.push({ id: 'admin-redirects', name: 'redirects', href: '/admin/redirects' });
-  if (isSuperAdmin || isPresident) items.push({ id: 'admin-settings', name: 'settings', href: '/admin/settings' });
+  if (isSuperAdmin || isPresident) items.push({ id: 'admin-audit', name: 'Audit log', href: '/admin/audit-log' });
+  items.push({ id: 'admin-registrations', name: 'Event registrations', href: '/admin/event-registrations' });
+  if (certificatesEnabled !== false) items.push({ id: 'admin-certificates', name: 'Certificates', href: '/admin/certificates' });
+  items.push({ id: 'admin-mail', name: 'Send mail', href: '/admin/mail' });
+  items.push({ id: 'admin-hiring', name: 'Hiring', href: '/admin/hiring' });
+  items.push({ id: 'admin-game-content', name: 'Game content', href: '/admin/game-content' });
+  items.push({ id: 'admin-redirects', name: 'Redirects', href: '/admin/redirects' });
+  if (isSuperAdmin || isPresident) items.push({ id: 'admin-settings', name: 'Settings', href: '/admin/settings' });
   return items;
 };
 
@@ -120,22 +120,22 @@ export default function DashboardLayout() {
   const userNavItems = useMemo<NavItem[]>(() => {
     if (isNetworkUser) {
       return [
-        { id: 'user-events', name: 'my events', href: '/dashboard/events' },
+        { id: 'user-events', name: 'My events', href: '/dashboard/events' },
         ...(settings?.certificatesEnabled !== false
-          ? [{ id: 'user-certificates', name: 'certificates', href: '/dashboard/certificates' }]
+          ? [{ id: 'user-certificates', name: 'Certificates', href: '/dashboard/certificates' }]
           : []),
       ];
     }
     return [
-      { id: 'user-overview', name: 'overview', href: '/dashboard' },
-      { id: 'user-events', name: 'my events', href: '/dashboard/events' },
-      { id: 'user-announcements', name: 'announcements', href: '/dashboard/announcements' },
+      { id: 'user-overview', name: 'Overview', href: '/dashboard' },
+      { id: 'user-events', name: 'My events', href: '/dashboard/events' },
+      { id: 'user-announcements', name: 'Announcements', href: '/dashboard/announcements' },
       ...(settings?.showLeaderboard !== false
-        ? [{ id: 'user-leaderboard', name: 'leaderboard', href: '/dashboard/leaderboard' }]
+        ? [{ id: 'user-leaderboard', name: 'Leaderboard', href: '/dashboard/leaderboard' }]
         : []),
-      { id: 'user-profile', name: 'profile', href: '/dashboard/profile' },
+      { id: 'user-profile', name: 'Profile', href: '/dashboard/profile' },
       ...(settings?.certificatesEnabled !== false
-        ? [{ id: 'user-certificates', name: 'certificates', href: '/dashboard/certificates' }]
+        ? [{ id: 'user-certificates', name: 'Certificates', href: '/dashboard/certificates' }]
         : []),
     ];
   }, [isNetworkUser, settings?.showLeaderboard, settings?.certificatesEnabled]);
@@ -177,16 +177,13 @@ export default function DashboardLayout() {
   };
 
   const userInitial = user?.name?.charAt(0)?.toUpperCase() ?? '?';
-  const roleLabel = user?.role?.replace(/_/g, ' ').toLowerCase() ?? '';
+  const roleLabel = formatRole(user?.role);
 
   return (
     <div
       className="lb-root min-h-screen relative"
       style={{ background: 'var(--bg)', color: 'var(--fg)' }}
     >
-      <div className="lb-scanlines" />
-      <div className="lb-grid-bg" />
-
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:bg-[var(--c-yellow)] focus:px-4 focus:py-2 focus:text-black"
@@ -225,7 +222,7 @@ export default function DashboardLayout() {
             <img src="/tesseract-logo.png" alt="Tesseract" className="lb-logo" onError={(e) => ((e.currentTarget as HTMLImageElement).src = '/logo.jpeg')} />
             <div>
               <div className="lb-wordmark">TESSERACT</div>
-              <div className="lb-wordmark-sub">// dashboard</div>
+              <div className="lb-wordmark-sub">IIT Madras BS</div>
             </div>
           </Link>
           <button
@@ -250,7 +247,7 @@ export default function DashboardLayout() {
             <div className="dash-me-name min-w-0 flex-1">
               <div className="truncate">{user?.name}</div>
               <div className="dash-me-role truncate" title={roleLabel}>
-                {roleLabel || 'member'}
+                {roleLabel || 'Member'}
               </div>
             </div>
           </div>
@@ -258,12 +255,11 @@ export default function DashboardLayout() {
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto py-2">
-          <div className="lb-side-nav-section">// dashboard</div>
-          {userNavItems.map((item, idx) => (
+          <div className="lb-side-nav-section">Dashboard</div>
+          {userNavItems.map((item) => (
             <SideNavLink
               key={item.id}
               item={item}
-              index={idx}
               isActive={activeNavId === item.id}
               onNavigate={() => handleNavClick(item.id)}
             />
@@ -271,13 +267,12 @@ export default function DashboardLayout() {
 
           {isCoreMember && (
             <>
-              <div className="lb-side-nav-section mt-4">// core_member</div>
-              {coreMemberNavItems.map((item, idx) => (
+              <div className="lb-side-nav-section mt-4">Core team</div>
+              {coreMemberNavItems.map((item) => (
                 <SideNavLink
                   key={item.id}
                   item={item}
-                  index={idx}
-                  isActive={activeNavId === item.id}
+                      isActive={activeNavId === item.id}
                   onNavigate={() => handleNavClick(item.id)}
                 />
               ))}
@@ -286,13 +281,12 @@ export default function DashboardLayout() {
 
           {isAdmin && (
             <>
-              <div className="lb-side-nav-section mt-4">// admin</div>
-              {adminNavItems.map((item, idx) => (
+              <div className="lb-side-nav-section mt-4">Admin</div>
+              {adminNavItems.map((item) => (
                 <SideNavLink
                   key={item.id}
                   item={item}
-                  index={idx}
-                  isActive={activeNavId === item.id}
+                      isActive={activeNavId === item.id}
                   onNavigate={() => handleNavClick(item.id)}
                 />
               ))}
@@ -329,25 +323,20 @@ export default function DashboardLayout() {
 
           <div
             className="flex min-w-0 items-center text-xs lb-mono"
-            style={{ color: 'var(--fg-mute)', letterSpacing: '0.08em' }}
+            style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}
           >
-            <Link to="/dashboard" className="hover:text-white transition-colors uppercase">
-              dashboard
+            <Link to="/dashboard" className="hover:text-white transition-colors">
+              Dashboard
             </Link>
             {location.pathname !== '/dashboard' && (
               <>
                 <ChevronRight className="h-3 w-3 mx-1.5 shrink-0" />
-                <span className="truncate uppercase" style={{ color: 'var(--c-yellow)' }}>
+                <span className="truncate" style={{ color: 'var(--c-yellow)' }}>
                   {breadcrumbNames[location.pathname] ||
                     location.pathname.split('/').pop()?.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase())}
                 </span>
               </>
             )}
-          </div>
-
-          <div className="ml-auto lb-mono text-[10px] flex items-center gap-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
-            <span className="lb-pulse" />
-            <span className="hidden sm:inline">live</span>
           </div>
         </header>
 
@@ -362,29 +351,25 @@ export default function DashboardLayout() {
 
 function SideNavLink({
   item,
-  index,
   isActive,
   onNavigate,
 }: {
   item: NavItem;
-  index: number;
   isActive: boolean;
   onNavigate?: () => void;
 }) {
   const badgeValue = item.badge ?? 0;
   const showBadge = badgeValue > 0;
-  const indexLabel = `[${String(index + 1).padStart(2, '0')}]`;
   return (
     <Link
       to={item.href}
       onClick={onNavigate}
       className={cn('lb-side-nav-link', isActive && 'active')}
     >
-      <span style={{ color: 'var(--fg-mute)', minWidth: 28 }}>{indexLabel}</span>
       <span className="flex-1 truncate">{item.name}</span>
       {showBadge && (
         <span
-          className="lb-mono text-[10px] px-2 py-0.5 ml-auto"
+          className="lb-mono text-xs px-2 py-0.5 ml-auto"
           style={{
             background: 'var(--c-red)',
             color: '#fff',

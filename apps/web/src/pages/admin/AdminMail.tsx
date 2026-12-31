@@ -269,7 +269,7 @@ export default function AdminMail() {
         </motion.div>
       )}
 
-      {/* ── Audience Selector ── */}
+      {/* Audience Selector */}
       <Card className="border-amber-100">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -290,7 +290,7 @@ export default function AdminMail() {
                 className={`p-4 rounded-lg border-2 text-left transition-all ${
                   audience === opt.value
                     ? 'border-amber-500 bg-amber-50 shadow-sm'
-                    : 'border-gray-200 dark:border-zinc-800 hover:border-amber-300 hover:bg-amber-50/50'
+                    : 'border-gray-200 dark:border-zinc-800 hover:border-amber-300 hover:bg-amber-50'
                 }`}
               >
                 <div className={`mb-2 ${audience === opt.value ? 'text-amber-600' : 'text-gray-400 dark:text-zinc-500'}`}>
@@ -304,7 +304,7 @@ export default function AdminMail() {
             ))}
           </div>
 
-          {/* ── Specific Recipients Search ── */}
+          {/* Specific Recipients Search */}
           {audience === 'specific' && (
             <div className="mt-4 space-y-4">
               {/* Manual email input */}
@@ -352,7 +352,7 @@ export default function AdminMail() {
                   <button
                     onClick={() => { setSearchType('users'); setSearchResults([]); setHasSearched(false); }}
                     className={`px-3 py-1 transition-colors ${
-                      searchType === 'users' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-surface-1 text-gray-600 dark:text-zinc-400 hover:bg-gray-50 dark:bg-surface-1'
+                      searchType === 'users' ? 'bg-amber-500 text-black' : 'bg-white dark:bg-surface-1 text-gray-600 dark:text-zinc-400 hover:bg-gray-50 dark:bg-surface-1'
                     }`}
                   >
                     Users
@@ -360,7 +360,7 @@ export default function AdminMail() {
                   <button
                     onClick={() => { setSearchType('network'); setSearchResults([]); setHasSearched(false); }}
                     className={`px-3 py-1 transition-colors ${
-                      searchType === 'network' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-surface-1 text-gray-600 dark:text-zinc-400 hover:bg-gray-50 dark:bg-surface-1'
+                      searchType === 'network' ? 'bg-amber-500 text-black' : 'bg-white dark:bg-surface-1 text-gray-600 dark:text-zinc-400 hover:bg-gray-50 dark:bg-surface-1'
                     }`}
                   >
                     Network
@@ -462,7 +462,7 @@ export default function AdminMail() {
         </CardContent>
       </Card>
 
-      {/* ── Compose Email ── */}
+      {/* Compose Email */}
       <Card className="border-amber-100">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -590,7 +590,7 @@ export default function AdminMail() {
                   <button
                     onClick={() => { setBodyType('markdown'); setShowPreview(false); }}
                     className={`flex items-center gap-1 px-2.5 py-1 transition-colors ${
-                      bodyType === 'markdown' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-surface-1 text-gray-600 dark:text-zinc-400 hover:bg-amber-50'
+                      bodyType === 'markdown' ? 'bg-amber-500 text-black' : 'bg-white dark:bg-surface-1 text-gray-600 dark:text-zinc-400 hover:bg-amber-50'
                     }`}
                   >
                     <FileText className="h-3 w-3" /> MD
@@ -598,7 +598,7 @@ export default function AdminMail() {
                   <button
                     onClick={() => { setBodyType('html'); setShowPreview(false); }}
                     className={`flex items-center gap-1 px-2.5 py-1 transition-colors ${
-                      bodyType === 'html' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-surface-1 text-gray-600 dark:text-zinc-400 hover:bg-amber-50'
+                      bodyType === 'html' ? 'bg-amber-500 text-black' : 'bg-white dark:bg-surface-1 text-gray-600 dark:text-zinc-400 hover:bg-amber-50'
                     }`}
                   >
                     <Code className="h-3 w-3" /> HTML
@@ -646,14 +646,14 @@ export default function AdminMail() {
             )}
             <p className="text-xs text-gray-500 dark:text-zinc-400">
               {bodyType === 'html'
-                ? 'HTML will be sanitized before sending — scripts, iframes, and dangerous attributes are stripped.'
-                : 'The email will be sent using the premium Tesseract dark theme template.'}
+                ? 'HTML will be sanitized before sending: scripts, iframes, and dangerous attributes are stripped.'
+                : 'The email will be sent using the Tesseract email template.'}
             </p>
           </div>
         </CardContent>
       </Card>
 
-      {/* ── Send Actions ── */}
+      {/* Send Actions */}
       <div className="flex items-center gap-3 justify-end">
         {!confirmSend ? (
           <Button
@@ -663,7 +663,7 @@ export default function AdminMail() {
               !body.trim() ||
               (audience === 'specific' && selectedRecipients.length === 0)
             }
-            className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600"
+            className="bg-amber-600"
           >
             <Send className="h-4 w-4 mr-2" />
             Send Email

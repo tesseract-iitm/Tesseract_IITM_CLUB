@@ -292,7 +292,7 @@ export default function ScribblPlay() {
 
   if (!token) {
     return (
-      <PlayShell title="SCRIBBL" accent="orange">
+      <PlayShell title="Scribbl" accent="orange">
         <PlayError message="Sign in to play." />
       </PlayShell>
     );
@@ -309,7 +309,7 @@ export default function ScribblPlay() {
         : 'Type a message';
 
   return (
-    <PlayShell title="SCRIBBL" accent="orange">
+    <PlayShell title="Scribbl" accent="orange">
       <div style={{ display: 'grid', gap: 18 }}>
         {!room && (
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -338,9 +338,9 @@ export default function ScribblPlay() {
         {room && (
           <>
             <div className="lb-mono" style={{ color: 'var(--c-orange)', fontSize: 12 }}>
-              ROOM {room.code} · {room.status}
-              {room.status === 'ACTIVE' && ` · TURN ${room.currentRound + 1}`}
-              {room.status === 'ACTIVE' && room.drawerName ? ` · DRAWER ${room.drawerName}` : ''}
+              ROOM {room.code}
+              {room.status === 'ACTIVE' && `, TURN ${room.currentRound + 1}`}
+              {room.status === 'ACTIVE' && room.drawerName ? `, ${room.drawerName} IS DRAWING` : ''}
             </div>
             <div className="scribbl-layout">
               <section style={{ minWidth: 0, display: 'grid', gap: 12, alignContent: 'start' }}>
@@ -373,7 +373,6 @@ export default function ScribblPlay() {
                         className="scribbl-canvas"
                         width={CANVAS_WIDTH}
                         height={CANVAS_HEIGHT}
-                        data-native-cursor={isDrawer ? '' : undefined}
                         aria-label="Drawing canvas"
                         onPointerDown={beginStroke}
                         onPointerMove={moveStroke}
@@ -451,7 +450,7 @@ export default function ScribblPlay() {
 
                 {finalScores && (
                   <div style={{ border: '1px solid rgba(255,255,255,0.1)', padding: 20, textAlign: 'center' }}>
-                    <h2 style={{ margin: '0 0 12px', color: 'var(--c-yellow)' }}>FINAL PODIUM</h2>
+                    <h2 style={{ margin: '0 0 12px', color: 'var(--c-yellow)' }}>FINAL SCORES</h2>
                     <div style={{ display: 'grid', gap: 8 }}>
                       {[...finalScores].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).map((member, index) => (
                         <div key={member.userId} className="lb-mono" style={{ display: 'flex', justifyContent: 'space-between', color: index === 0 ? 'var(--c-yellow)' : 'rgba(255,255,255,0.72)' }}>

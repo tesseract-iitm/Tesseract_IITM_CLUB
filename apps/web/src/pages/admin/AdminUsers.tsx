@@ -532,7 +532,7 @@ export default function AdminUsers() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
-                    className="p-4 rounded-lg border border-amber-200 bg-amber-50/50"
+                    className="p-4 rounded-lg border border-amber-200 bg-amber-50"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="flex items-start gap-3 flex-1">
@@ -719,7 +719,7 @@ export default function AdminUsers() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="bg-white dark:bg-surface-1 rounded-xl shadow-2xl max-w-md w-full p-6"
+              className="bg-white dark:bg-surface-1 rounded-xl max-w-md w-full p-6"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-6">
@@ -829,13 +829,13 @@ export default function AdminUsers() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="bg-white dark:bg-surface-1 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              className="bg-white dark:bg-surface-1 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header with Avatar */}
-              <div className="bg-gradient-to-r from-amber-500 to-orange-500 p-6 rounded-t-xl">
+              <div className="bg-amber-600 p-6 rounded-t-xl">
                 <div className="flex items-center gap-4">
-                  <div className="h-20 w-20 rounded-full overflow-hidden bg-white dark:bg-surface-1/20 border-4 border-white/50 flex-shrink-0">
+                  <div className="h-20 w-20 rounded-full overflow-hidden bg-white dark:bg-surface-1 border-4 border-white/50 flex-shrink-0">
                     {viewingUser.avatar ? (
                       <img src={viewingUser.avatar} alt={viewingUser.name} className="w-full h-full object-cover" />
                     ) : (
@@ -850,7 +850,7 @@ export default function AdminUsers() {
                       <Mail className="h-4 w-4" />
                       {viewingUser.email}
                     </p>
-                    <Badge className="mt-2 bg-white dark:bg-surface-1/20 text-white border-white/30">
+                    <Badge className="mt-2 bg-white dark:bg-surface-1 text-white border-white/30">
                       {viewingUser.role}
                     </Badge>
                   </div>
@@ -858,7 +858,7 @@ export default function AdminUsers() {
                     variant="ghost"
                     size="sm"
                     onClick={() => setViewingUser(null)}
-                    className="absolute top-4 right-4 text-white hover:bg-white dark:bg-surface-1/20"
+                    className="absolute top-4 right-4 text-white hover:bg-white dark:bg-surface-1"
                   >
                     <X className="h-5 w-5" />
                   </Button>

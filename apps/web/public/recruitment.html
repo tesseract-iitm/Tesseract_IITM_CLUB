@@ -3,22 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Core Team Recruitment — Tesseract</title>
+  <title>Core Team Recruitment | Tesseract</title>
   <meta name="description" content="Explore wings, roles, and responsibilities at Tesseract, the official Esports Society of the IIT Madras BS Program." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/png" href="/tesseract-logo.png" />
   <link rel="apple-touch-icon" href="/tesseract-logo.png" />
 
-  <!-- Google Fonts — Audiowide (display) · Orbitron · Inter (body) · JetBrains Mono (terminal) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Inter:wght@400;500;600;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet" />
 
   <style>
-    /* ============================================================
-       TESSERACT — Geometric Arcade Terminal
-       Tokens mirrored from DESIGN_SYSTEM.md & apps/web/src/index.css
-       ============================================================ */
     :root {
       --c-red:    #ff3b3b;
       --c-orange: #ff8a3b;
@@ -54,15 +49,6 @@
 
       --focus-ring: 0 0 0 2px var(--c-yellow), 0 0 0 4px rgba(255, 217, 59, 0.18);
 
-      --grad-logo: linear-gradient(
-        90deg,
-        var(--c-red) 0%,
-        var(--c-orange) 20%,
-        var(--c-yellow) 40%,
-        var(--c-green) 60%,
-        var(--c-blue) 80%,
-        var(--c-purple) 100%
-      );
 
       --site-header-height: 65px;
       --max-w: 1240px;
@@ -121,30 +107,6 @@
     ::-webkit-scrollbar-thumb { background: var(--line-2); }
     ::-webkit-scrollbar-thumb:hover { background: rgba(255, 217, 59, 0.45); }
 
-    /* ---- Fixed atmospheric overlays (dot grid + scanlines) ---- */
-    .lb-grid-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-      background-size: 32px 32px;
-    }
-
-    .lb-scanlines {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(0, 0, 0, 0.03) 2px,
-        rgba(0, 0, 0, 0.03) 4px
-      );
-    }
-
     .page-content {
       position: relative;
       z-index: 2;
@@ -162,20 +124,15 @@
       .container { padding-left: 16px; padding-right: 16px; }
     }
 
-    /* ---- Accents ---- */
-    .t-red    { --acc: #ff5757; --acc-glow: rgba(255, 87, 87, 0.14); }
-    .t-orange { --acc: #ff9a3b; --acc-glow: rgba(255, 154, 59, 0.14); }
-    .t-yellow { --acc: #ffd93b; --acc-glow: rgba(255, 217, 59, 0.14); }
-    .t-green  { --acc: #5eff7a; --acc-glow: rgba(94, 255, 122, 0.14); }
-    .t-blue   { --acc: #3bb0ff; --acc-glow: rgba(59, 176, 255, 0.14); }
-    .t-purple { --acc: #c084fc; --acc-glow: rgba(192, 132, 252, 0.14); }
+    /* Accents */
+    .t-red    { --acc: #ffd93b; --acc-glow: rgba(255, 217, 59, 0.10); }
+    .t-orange { --acc: #ffd93b; --acc-glow: rgba(255, 217, 59, 0.10); }
+    .t-yellow { --acc: #ffd93b; --acc-glow: rgba(255, 217, 59, 0.10); }
+    .t-green  { --acc: #ffd93b; --acc-glow: rgba(255, 217, 59, 0.10); }
+    .t-blue   { --acc: #ffd93b; --acc-glow: rgba(255, 217, 59, 0.10); }
+    .t-purple { --acc: #ffd93b; --acc-glow: rgba(255, 217, 59, 0.10); }
 
-    /* ---- Animations ---- */
-    @keyframes ts-pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.88); }
-    }
-
+    /* Animations */
     @keyframes wing-flash {
       0% { border-color: var(--acc, var(--c-yellow)); box-shadow: 0 0 0 1px var(--acc, var(--c-yellow)); }
       100% { border-color: var(--border-default); box-shadow: none; }
@@ -187,10 +144,10 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .lb-status-dot, .lb-pulse, .wing-card.is-highlighted { animation: none; }
+      .wing-card.is-highlighted { animation: none; }
     }
 
-    /* ---- Header / Nav (mirrors Header.tsx) ---- */
+    /* Header / Nav */
     .site-header {
       position: sticky;
       top: 0;
@@ -234,27 +191,27 @@
     .lb-wordmark {
       font-family: "Audiowide", "Orbitron", sans-serif;
       font-size: 15px;
-      letter-spacing: 0.15em;
+      letter-spacing: 0.02em;
       color: var(--fg);
       line-height: 1.1;
     }
 
     .lb-wordmark-sub {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       color: var(--fg-mute);
       margin-top: 2px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.02em;
     }
 
     .lb-nav-links {
       display: flex;
       align-items: center;
       gap: 24px;
-      font-family: "JetBrains Mono", monospace;
+      font-family: "Inter", sans-serif;
       font-size: 12px;
       color: var(--fg-dim);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.02em;
     }
 
     .lb-nav-links a {
@@ -275,6 +232,7 @@
     }
 
     .lb-menu-btn {
+      border-radius: 6px;
       display: none;
       width: 36px;
       height: 36px;
@@ -295,12 +253,12 @@
     .lb-mobile-nav.is-open { display: flex; flex-direction: column; gap: 4px; }
 
     .lb-mobile-nav a {
-      font-family: "JetBrains Mono", monospace;
+      font-family: "Inter", sans-serif;
       font-size: 12px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.02em;
       color: var(--fg-dim);
       padding: 10px 8px;
-      border-bottom: 1px dashed var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .lb-mobile-nav a:last-child { border-bottom: none; }
@@ -311,63 +269,15 @@
       .lb-menu-btn { display: inline-flex; }
     }
 
-    /* ---- Gate Bar (mirrors HomePage.tsx) ---- */
-    .lb-gate-bar {
-      position: relative;
-      z-index: 5;
-      display: flex;
-      border-bottom: 1px solid var(--line);
-      background: var(--surface-0);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      overflow-x: auto;
-    }
-
-    .lb-gate-inner {
-      width: 100%;
-      max-width: var(--max-w);
-      margin: 0 auto;
-      display: flex;
-      padding: 0 20px;
-    }
-
-    @media (max-width: 768px) {
-      .lb-gate-inner { padding: 0; }
-    }
-
-    .lb-gate-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 18px;
-      border-right: 1px solid var(--border-subtle);
-      white-space: nowrap;
-    }
-
-    .lb-gate-flex { flex: 1; justify-content: flex-end; border-right: none; }
-    .lb-gate-label { color: var(--fg-mute); letter-spacing: 0.12em; text-transform: uppercase; }
-    .lb-gate-val { color: var(--c-green); letter-spacing: 0.06em; }
-    .lb-gate-val.yellow { color: var(--c-yellow); }
-
-    .lb-status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--c-green);
-      box-shadow: 0 0 8px var(--c-green);
-      animation: ts-pulse 2s infinite;
-      flex-shrink: 0;
-    }
-
-    /* ---- Buttons (mirrors index.css) ---- */
+    /* Buttons */
     .lb-btn-primary {
       background: var(--c-yellow);
       color: #000;
       font-family: "Audiowide", "Orbitron", sans-serif;
       font-size: 12px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.02em;
       padding: 11px 18px;
-      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      border-radius: 6px;
       transition: background 0.18s ease, transform 0.1s ease;
       border: none;
       display: inline-flex;
@@ -382,16 +292,17 @@
     .lb-btn-primary:active { transform: translate(1px, 1px); }
 
     .lb-btn-lg { padding: 15px 24px; font-size: 13px; }
-    .lb-btn-sm { padding: 9px 14px; font-size: 11px; }
+    .lb-btn-sm { padding: 9px 14px; font-size: 12px; }
 
     .lb-btn-ghost {
+      border-radius: 6px;
       background: transparent;
       color: var(--fg);
       border: 1px solid var(--border-default);
       padding: 11px 18px;
-      font-family: "JetBrains Mono", monospace;
+      font-family: "Inter", sans-serif;
       font-size: 12px;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.02em;
       transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
       display: inline-flex;
       align-items: center;
@@ -408,14 +319,15 @@
     }
 
     .lb-btn-accent {
+      border-radius: 6px;
       background: transparent;
       color: var(--acc, var(--c-yellow));
       border: 1px solid var(--acc, var(--c-yellow));
       padding: 12px 18px;
-      font-family: "JetBrains Mono", monospace;
+      font-family: "Inter", sans-serif;
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
       display: flex;
       align-items: center;
@@ -430,8 +342,9 @@
       color: #000;
     }
 
-    /* ---- Bracket container (mirrors index.css) ---- */
+    /* Bracket container */
     .lb-bracket {
+      border-radius: 8px;
       position: relative;
       background: var(--surface-1);
       border: 1px solid var(--border-default);
@@ -440,35 +353,14 @@
     }
 
     .lb-bracket-tag {
-      position: absolute;
-      top: -10px;
-      left: 16px;
-      background: var(--surface-0);
-      padding: 2px 10px;
-      font-size: 10px;
-      color: var(--acc, var(--c-yellow));
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      font-family: "JetBrains Mono", monospace;
-      white-space: nowrap;
-      border: 1px solid var(--border-subtle);
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg-dim);
+      margin-bottom: 12px;
     }
 
-    .lb-bracket-corner {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      border-color: var(--acc, var(--c-yellow));
-      border-style: solid;
-      pointer-events: none;
-    }
-
-    .lb-c-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-    .lb-c-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
-    .lb-c-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
-    .lb-c-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-
-    /* ---- Hero section ---- */
+    /* Hero section */
     .hero {
       padding: 64px 0 72px;
       border-bottom: 1px solid var(--line);
@@ -487,10 +379,10 @@
     }
 
     .lb-hero-label {
-      font-family: "JetBrains Mono", monospace;
+      font-family: "Inter", sans-serif;
       font-size: 12px;
-      color: var(--c-green);
-      letter-spacing: 0.14em;
+      color: var(--fg-mute);
+      letter-spacing: 0.02em;
       margin-bottom: 18px;
       display: inline-flex;
       align-items: center;
@@ -507,12 +399,7 @@
 
     .lb-h-line { display: block; }
 
-    .lb-h-accent {
-      background: var(--grad-logo);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .lb-h-accent { color: var(--c-yellow); }
 
     .lb-sub {
       font-size: 16px;
@@ -543,30 +430,27 @@
       justify-content: space-between;
       align-items: center;
       padding: 13px 0;
-      border-bottom: 1px dashed var(--border-subtle);
-      font-family: "JetBrains Mono", monospace;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: "Inter", sans-serif;
       font-size: 12px;
       gap: 12px;
     }
 
     .lb-tel-row:last-child { border-bottom: none; padding-bottom: 2px; }
-    .lb-tel-k { color: var(--fg-mute); letter-spacing: 0.06em; }
+    .lb-tel-k { color: var(--fg-mute); letter-spacing: 0.02em; }
     .lb-tel-v { color: var(--c-yellow); font-weight: 600; font-size: 15px; }
-    .lb-tel-v.green { color: var(--c-green); }
-    .lb-tel-v.blue { color: var(--c-blue); }
-    .lb-tel-v.red { color: var(--c-red); }
 
     .telemetry-note {
       margin-top: 16px;
       padding-top: 14px;
       border-top: 1px solid var(--border-subtle);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       color: var(--fg-mute);
       line-height: 1.5;
     }
 
-    /* ---- Section header (mirrors index.css) ---- */
+    /* Section header */
     .section {
       padding: 72px 0;
     }
@@ -575,10 +459,6 @@
       background: var(--surface-1);
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
-    }
-
-    .section--alt .lb-bracket-tag {
-      background: var(--surface-1);
     }
 
     .lb-section-head {
@@ -593,18 +473,18 @@
     }
 
     .lb-kicker {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       color: var(--c-yellow);
-      letter-spacing: 0.15em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
     }
 
     .lb-kicker-right {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       color: var(--fg-mute);
-      letter-spacing: 0.14em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
     }
 
@@ -621,7 +501,7 @@
       line-height: 1.65;
     }
 
-    /* ---- 3 Core Domains ---- */
+    /* 3 Core Domains */
     .domains-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -633,6 +513,7 @@
     }
 
     .domain-card {
+      border-radius: 8px;
       background: var(--surface-0);
       border: 1px solid var(--border-default);
       padding: 28px 24px;
@@ -643,7 +524,7 @@
 
     .domain-card:hover {
       border-color: var(--acc, var(--c-yellow));
-      background: linear-gradient(180deg, var(--acc-glow, transparent), var(--surface-0) 65%);
+      background: var(--surface-2);
     }
 
     .domain-top {
@@ -654,15 +535,10 @@
     }
 
     .domain-idx {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       color: var(--acc, var(--c-yellow));
-      letter-spacing: 0.14em;
-    }
-
-    .domain-glyph {
-      font-size: 22px;
-      line-height: 1;
+      letter-spacing: 0.02em;
     }
 
     .domain-card h3 {
@@ -684,16 +560,18 @@
     }
 
     .tag-chip {
+      border-radius: 6px;
       padding: 3px 8px;
       background: var(--surface-2);
       border: 1px solid var(--border-subtle);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       color: var(--fg-dim);
       letter-spacing: 0.04em;
     }
 
     .formula-bar {
+      border-radius: 8px;
       margin-top: 24px;
       padding: 20px 24px;
       background: var(--c-yellow-soft-bg);
@@ -706,9 +584,9 @@
     }
 
     .formula-kicker {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10px;
-      letter-spacing: 0.15em;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.02em;
       color: var(--c-yellow-soft);
       text-transform: uppercase;
       display: block;
@@ -719,10 +597,10 @@
       font-family: "Audiowide", "Orbitron", sans-serif;
       font-size: clamp(13px, 1.5vw, 16px);
       color: var(--fg);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.02em;
     }
 
-    /* ---- Filter bar ---- */
+    /* Filter bar */
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
@@ -731,12 +609,13 @@
     }
 
     .filter-btn {
+      border-radius: 6px;
       padding: 9px 14px;
       background: var(--surface-1);
       color: var(--fg-mute);
       border: 1px solid var(--border-default);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -755,7 +634,7 @@
       border-color: var(--c-yellow);
     }
 
-    /* ---- 8 Wings Grid ---- */
+    /* 8 Wings Grid */
     .wings-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -767,13 +646,13 @@
     }
 
     .wing-card {
+      border-radius: 8px;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       background: var(--surface-1);
       border: 1px solid var(--border-default);
-      border-top: 2px solid var(--acc, var(--c-yellow));
       padding: 28px 26px 24px;
       scroll-margin-top: calc(var(--site-header-height) + 24px);
       transition: border-color 0.2s ease, background 0.2s ease;
@@ -781,7 +660,7 @@
 
     .wing-card:hover {
       border-color: var(--acc, var(--c-yellow));
-      background: linear-gradient(180deg, var(--acc-glow, transparent), var(--surface-1) 45%);
+      background: var(--surface-2);
     }
 
     .wing-card[hidden] { display: none; }
@@ -795,20 +674,16 @@
     }
 
     .wing-badge {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      border-radius: 6px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
       color: var(--acc, var(--c-yellow));
       padding: 4px 10px;
       background: var(--acc-glow, rgba(255, 217, 59, 0.12));
       border: 1px solid var(--acc, var(--c-yellow));
-    }
-
-    .wing-glyph {
-      font-size: 22px;
-      line-height: 1;
     }
 
     .wing-title {
@@ -824,6 +699,7 @@
     }
 
     .wing-subbox {
+      border-radius: 8px;
       padding: 14px 16px;
       background: var(--surface-0);
       border: 1px solid var(--border-subtle);
@@ -832,10 +708,10 @@
 
     .wing-label {
       display: block;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
       color: var(--fg-mute);
       margin-bottom: 10px;
@@ -851,12 +727,12 @@
     }
 
     .role-chip {
+      border-radius: 6px;
       padding: 5px 10px;
       background: var(--surface-2);
       border: 1px solid var(--border-default);
-      border-left: 2px solid var(--acc, var(--c-yellow));
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       color: var(--fg);
     }
 
@@ -879,9 +755,9 @@
     }
 
     .resp-list li::before {
-      content: "▸";
+      content: "•";
       color: var(--acc, var(--c-yellow));
-      font-family: "JetBrains Mono", monospace;
+      font-family: "Inter", sans-serif;
       flex-shrink: 0;
       margin-top: 1px;
     }
@@ -892,7 +768,7 @@
       text-underline-offset: 3px;
     }
 
-    /* ---- Quick Matcher ---- */
+    /* Quick Matcher */
     .matcher-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -908,13 +784,13 @@
     }
 
     .matcher-tile {
+      border-radius: 8px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       padding: 18px 16px;
       background: var(--surface-0);
       border: 1px solid var(--border-default);
-      border-left: 2px solid var(--acc, var(--c-yellow));
       transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
     }
 
@@ -924,7 +800,6 @@
       transform: translateY(-1px);
     }
 
-    .matcher-glyph { font-size: 20px; margin-bottom: 10px; }
     .matcher-name {
       font-family: "Audiowide", "Orbitron", sans-serif;
       font-size: 12px;
@@ -934,13 +809,13 @@
       margin-bottom: 6px;
     }
     .matcher-dest {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       color: var(--acc, var(--c-yellow));
-      letter-spacing: 0.06em;
+      letter-spacing: 0.02em;
     }
 
-    /* ---- Culture / Philosophy ---- */
+    /* Culture / Philosophy */
     .culture-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -953,19 +828,19 @@
     }
 
     .culture-item {
+      border-radius: 8px;
       padding: 18px;
       background: var(--surface-0);
       border: 1px solid var(--border-subtle);
-      border-left: 2px solid var(--acc, var(--c-yellow));
     }
 
     .culture-item-title {
-      font-family: "JetBrains Mono", monospace;
+      font-family: "Inter", sans-serif;
       font-size: 12px;
       font-weight: 700;
       color: var(--acc, var(--c-yellow));
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.02em;
       margin-bottom: 8px;
       display: block;
     }
@@ -977,12 +852,12 @@
       line-height: 1.55;
     }
 
-    /* ---- Final CTA ---- */
+    /* Final CTA */
     .cta-section {
       padding: 80px 0;
       text-align: center;
       border-top: 1px solid var(--line);
-      background: linear-gradient(180deg, var(--surface-0) 0%, var(--surface-1) 100%);
+      background: var(--surface-1);
     }
 
     .cta-title {
@@ -1004,7 +879,7 @@
       gap: 14px;
     }
 
-    /* ---- Footer ---- */
+    /* Footer */
     .site-footer {
       border-top: 1px solid var(--line);
       background: var(--surface-0);
@@ -1016,7 +891,7 @@
       grid-template-columns: 1.4fr 1fr 1fr;
       gap: 36px;
       padding-bottom: 32px;
-      border-bottom: 1px dashed var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     @media (max-width: 820px) {
@@ -1024,10 +899,10 @@
     }
 
     .footer-heading {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
       color: var(--c-yellow);
-      letter-spacing: 0.14em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
       margin-bottom: 14px;
       display: block;
@@ -1041,7 +916,7 @@
     }
 
     .footer-link {
-      font-family: "JetBrains Mono", monospace;
+      font-family: "Inter", sans-serif;
       font-size: 12px;
       color: var(--fg-dim);
       display: inline-flex;
@@ -1059,6 +934,7 @@
     }
 
     .social-btn {
+      border-radius: 6px;
       width: 38px;
       height: 38px;
       background: var(--surface-1);
@@ -1083,49 +959,39 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      font-family: "JetBrains Mono", monospace;
+      font-family: "Inter", sans-serif;
       font-size: 12px;
       color: var(--fg-faint);
     }
 
     .footer-bottom strong { color: var(--fg-mute); font-weight: 500; }
 
-    /* Helper */
-    .mono { font-family: "JetBrains Mono", monospace; }
-    .text-yellow { color: var(--c-yellow); }
-    .text-green { color: var(--c-green); }
-    .text-blue { color: var(--c-blue); }
-    .text-red { color: var(--c-red); }
   </style>
 </head>
 <body>
-  <div class="lb-grid-bg" aria-hidden="true"></div>
-  <div class="lb-scanlines" aria-hidden="true"></div>
 
-  <!-- ============================================================
-       HEADER
-       ============================================================ -->
+  <!-- HEADER -->
   <header class="site-header">
     <nav class="lb-nav" aria-label="Primary navigation">
       <a href="/" class="lb-logo-wrap">
         <img src="/tesseract-logo.png" alt="Tesseract" class="lb-logo" />
         <div>
           <div class="lb-wordmark">TESSERACT</div>
-          <div class="lb-wordmark-sub">// IITM_BS.community</div>
+          <div class="lb-wordmark-sub">IIT Madras BS</div>
         </div>
       </a>
 
       <div class="lb-nav-links">
-        <a href="#about">[01] about</a>
-        <a href="#domains">[02] domains</a>
-        <a href="#wings">[03] wings</a>
-        <a href="#matcher">[04] matcher</a>
-        <a href="/">[05] main_site</a>
+        <a href="#about">About</a>
+        <a href="#domains">What we do</a>
+        <a href="#wings">Wings</a>
+        <a href="#matcher">Find your wing</a>
+        <a href="/">Main site</a>
       </div>
 
       <div class="lb-nav-cta">
         <a href="https://forms.gle/JKpmoNJ7aKGEo1hj9" target="_blank" rel="noopener noreferrer" class="lb-btn-primary lb-btn-sm">
-          ▶ Join Now
+          Join now
         </a>
         <button type="button" class="lb-menu-btn" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-nav">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -1138,128 +1004,83 @@
     </nav>
 
     <div class="lb-mobile-nav" id="mobile-nav">
-      <a href="#about">[01] about</a>
-      <a href="#domains">[02] domains</a>
-      <a href="#wings">[03] wings</a>
-      <a href="#matcher">[04] matcher</a>
-      <a href="/">[05] main_site</a>
+      <a href="#about">About</a>
+      <a href="#domains">What we do</a>
+      <a href="#wings">Wings</a>
+      <a href="#matcher">Find your wing</a>
+      <a href="/">Main site</a>
     </div>
   </header>
 
-  <!-- ============================================================
-       GATE BAR
-       ============================================================ -->
-  <div class="lb-gate-bar">
-    <div class="lb-gate-inner">
-      <div class="lb-gate-item">
-        <span class="lb-status-dot" aria-hidden="true"></span>
-        <span class="lb-gate-label">recruitment</span>
-        <span class="lb-gate-val">OPEN</span>
-      </div>
-      <div class="lb-gate-item">
-        <span class="lb-gate-label">cycle</span>
-        <span class="lb-gate-val yellow">CORE_TEAM_2026</span>
-      </div>
-      <div class="lb-gate-item">
-        <span class="lb-gate-label">wings</span>
-        <span class="lb-gate-val">08_ACTIVE</span>
-      </div>
-      <div class="lb-gate-item lb-gate-flex">
-        <span class="lb-gate-label">eligibility</span>
-        <span class="lb-gate-val">ALL_IITM_BS_STUDENTS</span>
-      </div>
-    </div>
-  </div>
-
   <main class="page-content">
-    <!-- ============================================================
-         HERO
-         ============================================================ -->
+    <!-- HERO -->
     <section class="hero">
       <div class="container">
         <div class="hero-grid">
           <div>
-            <div class="lb-hero-label">&gt; core team recruitment // 2026</div>
+            <div class="lb-hero-label">Core Team recruitment 2026</div>
             <h1 class="lb-headline">
               <span class="lb-h-line">ROLES &amp;</span>
               <span class="lb-h-line">RESPONSIBILITIES</span>
-              <span class="lb-h-line lb-h-accent">TESSERACT.</span>
+              <span class="lb-h-line lb-h-accent">AT TESSERACT</span>
             </h1>
             <p class="lb-sub">
-              The <strong>official Esports Society of the IIT Madras BS Program</strong>. We are assembling
-              leaders, creators, casters, strategists, organizers, and developers to build the ultimate
-              competitive &amp; gaming ecosystem.
+              The <strong>official Esports Society of the IIT Madras BS Program</strong>. We are looking for
+              organisers, designers, editors, casters and developers to run our events and teams.
             </p>
             <div class="lb-cta-row">
               <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-primary lb-btn-lg">
-                ▶ APPLY FOR CORE TEAM
+                APPLY FOR CORE TEAM
               </a>
               <a href="#wings" class="lb-btn-ghost lb-btn-lg">
-                // explore 8 wings ↓
+                See the wings
               </a>
             </div>
           </div>
 
           <div class="lb-bracket t-yellow">
-            <span class="lb-bracket-tag">recruitment_telemetry</span>
-            <span class="lb-bracket-corner lb-c-tl" aria-hidden="true"></span>
-            <span class="lb-bracket-corner lb-c-tr" aria-hidden="true"></span>
-            <span class="lb-bracket-corner lb-c-bl" aria-hidden="true"></span>
-            <span class="lb-bracket-corner lb-c-br" aria-hidden="true"></span>
+            <span class="lb-bracket-tag">At a glance</span>
 
             <div class="telemetry-list">
               <div class="lb-tel-row">
-                <span class="lb-tel-k">recruitment_wings</span>
-                <span class="lb-tel-v">08</span>
+                <span class="lb-tel-k">Wings</span>
+                <span class="lb-tel-v">8</span>
               </div>
               <div class="lb-tel-row">
-                <span class="lb-tel-k">core_domains</span>
-                <span class="lb-tel-v blue">03</span>
+                <span class="lb-tel-k">Areas of work</span>
+                <span class="lb-tel-v">3</span>
               </div>
               <div class="lb-tel-row">
-                <span class="lb-tel-k">open_to_bs_students</span>
-                <span class="lb-tel-v green">100%</span>
-              </div>
-              <div class="lb-tel-row">
-                <span class="lb-tel-k">year_round_action</span>
-                <span class="lb-tel-v red">365</span>
+                <span class="lb-tel-k">Open to</span>
+                <span class="lb-tel-v">All BS students</span>
               </div>
             </div>
 
             <div class="telemetry-note">
-              // No pro experience required. Curiosity, initiative, and ownership come first.
+              No professional experience is needed.
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================
-         ABOUT & 3 DOMAINS
-         ============================================================ -->
+    <!-- ABOUT & 3 DOMAINS -->
     <section id="about" class="section section--alt">
       <div class="container">
         <div class="lb-section-head">
           <div>
-            <div class="lb-kicker">// 01 foundation &amp; identity</div>
             <h2 class="lb-section-title">What is Tesseract?</h2>
           </div>
-          <span class="lb-kicker-right">IITM BS ESPORTS SOCIETY</span>
         </div>
 
         <p class="section-desc">
-          Tesseract is the official Esports Society of the IIT Madras BS Program, built around competitive
-          esports, casual gaming, mind games, puzzles, strategy, and community. What started as a small
-          gaming community has grown into a recognized society focused on creating an active ecosystem where
-          students can compete, create, organize, collaborate, and have fun.
+          Tesseract is the official Esports Society of the IIT Madras BS Program, and it started as a
+          small gaming community. It now runs tournaments, casual game nights, quizzes and puzzle events
+          through the year.
         </p>
 
         <div id="domains" class="domains-grid">
           <div class="domain-card t-red">
-            <div class="domain-top">
-              <span class="domain-idx">DOMAIN // 01</span>
-              <span class="domain-glyph" aria-hidden="true">🎮</span>
-            </div>
             <h3>Competitive Esports</h3>
             <p>
               Competitive gaming across major multiplayer titles such as Free Fire, BGMI, Valorant,
@@ -1275,14 +1096,9 @@
           </div>
 
           <div class="domain-card t-blue">
-            <div class="domain-top">
-              <span class="domain-idx">DOMAIN // 02</span>
-              <span class="domain-glyph" aria-hidden="true">🕹️</span>
-            </div>
             <h3>Casual &amp; Social Gaming</h3>
             <p>
-              Fun and engaging games designed for recreation, social interaction, and high participation.
-              Community game nights, friendly scrims, and lighthearted competitions.
+              Community game nights, friendly scrims and light competitions that anyone can join.
             </p>
             <div class="tag-row">
               <span class="tag-chip">Skribbl</span>
@@ -1294,14 +1110,9 @@
           </div>
 
           <div class="domain-card t-yellow">
-            <div class="domain-top">
-              <span class="domain-idx">DOMAIN // 03</span>
-              <span class="domain-glyph" aria-hidden="true">🧩</span>
-            </div>
             <h3>Mind Games &amp; Strategy</h3>
             <p>
-              Puzzles, riddles, logical challenges, escape-room-style events, gaming quizzes, and strategy
-              competitions that challenge participants to think, solve, and outsmart.
+              Puzzles, riddles, escape-room-style events, gaming quizzes and strategy competitions.
             </p>
             <div class="tag-row">
               <span class="tag-chip">Escape Rooms</span>
@@ -1315,30 +1126,24 @@
 
         <div class="formula-bar">
           <div>
-            <span class="formula-kicker">// the tesseract formula</span>
-            <span class="formula-text">ESPORTS + GAMING + MIND GAMES + PUZZLES + STRATEGY + COMMUNITY</span>
+            <span class="formula-text">See what each wing does and which roles are open.</span>
           </div>
-          <a href="#wings" class="lb-btn-ghost lb-btn-sm">Explore Wings →</a>
+          <a href="#wings" class="lb-btn-ghost lb-btn-sm">Explore Wings</a>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================
-         THE 8 RECRUITMENT WINGS
-         ============================================================ -->
+    <!-- THE 8 RECRUITMENT WINGS -->
     <section id="wings" class="section">
       <div class="container">
         <div class="lb-section-head">
           <div>
-            <div class="lb-kicker">// 02 join the team behind tesseract</div>
-            <h2 class="lb-section-title">The 8 Recruitment Wings</h2>
+            <h2 class="lb-section-title">Wings and Roles</h2>
           </div>
-          <span class="lb-kicker-right">FILTER BY DOMAIN</span>
         </div>
 
         <p class="section-desc">
-          Tesseract's operations are divided across 8 wings. Choose the domain where you want to lead,
-          create, manage, or learn.
+          Tesseract has 8 wings. Pick the one you would like to work in.
         </p>
 
         <div class="filter-bar" role="group" aria-label="Filter recruitment wings">
@@ -1349,18 +1154,15 @@
         </div>
 
         <div class="wings-grid" id="wings-container">
-          <!-- 01 GAME WING -->
+          <!-- GAME WING -->
           <article class="wing-card t-red" data-category="gaming" id="wing-game">
             <div>
               <div class="wing-meta">
-                <span class="wing-badge">Wing 01 • Competitive Esports</span>
-                <span class="wing-glyph" aria-hidden="true">⚔️</span>
+                <span class="wing-badge">Competitive Esports</span>
               </div>
               <h3 class="wing-title">Game Wing</h3>
               <p class="wing-desc">
-                The Game Wing is at the heart of Tesseract's competitive esports ecosystem. It is responsible
-                for building communities around individual titles, organizing tournaments, and managing
-                competitive matches.
+                The Game Wing runs our competitive esports. It builds a community around each title, organises tournaments and manages matches.
               </p>
 
               <div class="wing-subbox">
@@ -1388,27 +1190,24 @@
                 <li>Organizes online tournaments, leagues, and competitive matches.</li>
                 <li>Manages players, teams, brackets, and tournament operations.</li>
                 <li>Develops rules, competitive formats, and tournament structures.</li>
-                <li>Builds and nurtures communities around individual game titles.</li>
+                <li>Builds communities around individual game titles.</li>
               </ul>
             </div>
 
             <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-accent">
-              Apply for Game Wing →
+              Apply for Game Wing
             </a>
           </article>
 
-          <!-- 02 ESCAPE WING -->
+          <!-- ESCAPE WING -->
           <article class="wing-card t-yellow" data-category="gaming" id="wing-escape">
             <div>
               <div class="wing-meta">
-                <span class="wing-badge">Wing 02 • Mind Games &amp; Puzzles</span>
-                <span class="wing-glyph" aria-hidden="true">🧩</span>
+                <span class="wing-badge">Mind Games &amp; Puzzles</span>
               </div>
               <h3 class="wing-title">Escape Wing</h3>
               <p class="wing-desc">
-                The Escape Wing is responsible for Tesseract's mind games, puzzles, recreational activities,
-                and strategy-based experiences. It goes beyond traditional esports to challenge students to
-                think, solve, and strategize.
+                The Escape Wing runs our puzzles, mind games and strategy events.
               </p>
 
               <span class="wing-label accent">Available Roles</span>
@@ -1421,29 +1220,26 @@
               <span class="wing-label">What You Will Do</span>
               <ul class="resp-list">
                 <li>Designs and organizes puzzle challenges, riddles, and logical quests.</li>
-                <li>Develops immersive escape-room-style events and strategy games.</li>
+                <li>Develops escape-room-style events and strategy games.</li>
                 <li>Creates gaming quizzes and runs weekly community game nights.</li>
                 <li>Experiments with new creative-thinking and recreational formats.</li>
               </ul>
             </div>
 
             <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-accent">
-              Apply for Escape Wing →
+              Apply for Escape Wing
             </a>
           </article>
 
-          <!-- 03 PR & OUTREACH WING -->
+          <!-- PR & OUTREACH WING -->
           <article class="wing-card t-blue" data-category="media" id="wing-pr">
             <div>
               <div class="wing-meta">
-                <span class="wing-badge">Wing 03 • Communication &amp; Community</span>
-                <span class="wing-glyph" aria-hidden="true">📢</span>
+                <span class="wing-badge">Communication &amp; Community</span>
               </div>
               <h3 class="wing-title">PR &amp; Outreach Wing</h3>
               <p class="wing-desc">
-                The PR &amp; Outreach Wing builds Tesseract's presence across the BS Program. It drives
-                student participation, coordinates major announcements, and fosters collaborations with other
-                student bodies.
+                The PR &amp; Outreach Wing tells students across the BS programme what we are doing, handles announcements and works with other student bodies.
               </p>
 
               <span class="wing-label accent">Available Roles</span>
@@ -1458,28 +1254,25 @@
               <ul class="resp-list">
                 <li>Promotes Tesseract events and drives student participation.</li>
                 <li>Builds collaborations with other IIT Madras BS societies and groups.</li>
-                <li>Coordinates high-impact outreach campaigns and announcements.</li>
+                <li>Coordinates outreach campaigns and announcements.</li>
                 <li>Strengthens community relationships and social communication.</li>
               </ul>
             </div>
 
             <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-accent">
-              Apply for PR &amp; Outreach →
+              Apply for PR &amp; Outreach
             </a>
           </article>
 
-          <!-- 04 SPONSORSHIP & RESEARCH WING -->
+          <!-- SPONSORSHIP & RESEARCH WING -->
           <article class="wing-card t-green" data-category="ops" id="wing-sponsorship">
             <div>
               <div class="wing-meta">
-                <span class="wing-badge">Wing 04 • Partnerships &amp; Strategy</span>
-                <span class="wing-glyph" aria-hidden="true">💼</span>
+                <span class="wing-badge">Partnerships &amp; Strategy</span>
               </div>
               <h3 class="wing-title">Sponsorship &amp; Research</h3>
               <p class="wing-desc">
-                The Sponsorship &amp; Research Wing drives strategic growth. It identifies brand sponsors,
-                negotiates partnerships, researches esports industry trends, and supports large-scale
-                tournament planning.
+                The Sponsorship &amp; Research Wing finds sponsors, manages partnerships and researches formats for larger tournaments.
               </p>
 
               <span class="wing-label accent">Available Roles</span>
@@ -1495,27 +1288,24 @@
                 <li>Identifies potential sponsors and prepares corporate pitch decks.</li>
                 <li>Builds and maintains ongoing relationships with industry partners.</li>
                 <li>Researches esports formats, market opportunities, and gaming trends.</li>
-                <li>Contributes analytical insights to Tesseract's long-term roadmap.</li>
+                <li>Contributes research to long-term planning.</li>
               </ul>
             </div>
 
             <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-accent">
-              Apply for Sponsorship &amp; Research →
+              Apply for Sponsorship &amp; Research
             </a>
           </article>
 
-          <!-- 05 STREAMER & CASTER WING -->
+          <!-- STREAMER & CASTER WING -->
           <article class="wing-card t-purple" data-category="media" id="wing-caster">
             <div>
               <div class="wing-meta">
-                <span class="wing-badge">Wing 05 • Broadcast &amp; Hosting</span>
-                <span class="wing-glyph" aria-hidden="true">🎙️</span>
+                <span class="wing-badge">Broadcast &amp; Hosting</span>
               </div>
               <h3 class="wing-title">Streamer &amp; Caster Wing</h3>
               <p class="wing-desc">
-                The broadcast and live entertainment powerhouse of Tesseract. This wing brings the hype,
-                shoutcasting live matches, hosting analyst desks, and producing high-voltage gaming
-                broadcasts.
+                The Streamer &amp; Caster Wing streams our matches, commentates on them and hosts the shows around them.
               </p>
 
               <span class="wing-label accent">Available Roles</span>
@@ -1531,27 +1321,24 @@
                 <li>Provides live commentary and play-by-play shoutcasting.</li>
                 <li>Streams tournament matches and hosts interactive audience lobbies.</li>
                 <li>Moderates tournament analyst desks and on-camera interviews.</li>
-                <li><span><em>No pro experience needed</em> — confidence &amp; passion matter most!</span></li>
+                <li><span>No professional experience needed.</span></li>
               </ul>
             </div>
 
             <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-accent">
-              Apply for Streamer &amp; Caster →
+              Apply for Streamer &amp; Caster
             </a>
           </article>
 
-          <!-- 06 GRAPHIC DESIGN WING -->
+          <!-- GRAPHIC DESIGN WING -->
           <article class="wing-card t-red" data-category="media" id="wing-design">
             <div>
               <div class="wing-meta">
-                <span class="wing-badge">Wing 06 • Visual Identity &amp; Branding</span>
-                <span class="wing-glyph" aria-hidden="true">🎨</span>
+                <span class="wing-badge">Visual Identity &amp; Branding</span>
               </div>
               <h3 class="wing-title">Graphic Design Wing</h3>
               <p class="wing-desc">
-                The Graphic Design Wing shapes Tesseract's visual language. From tournament posters and
-                stream overlays to social media branding and jerseys, this wing makes Tesseract look
-                world-class.
+                The Graphic Design Wing makes our posters, stream overlays, social media graphics and jerseys.
               </p>
 
               <span class="wing-label accent">Available Roles</span>
@@ -1572,21 +1359,19 @@
             </div>
 
             <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-accent">
-              Apply for Graphic Design →
+              Apply for Graphic Design
             </a>
           </article>
 
-          <!-- 07 VIDEO EDITING WING -->
+          <!-- VIDEO EDITING WING -->
           <article class="wing-card t-orange" data-category="media" id="wing-video">
             <div>
               <div class="wing-meta">
-                <span class="wing-badge">Wing 07 • Content &amp; Storytelling</span>
-                <span class="wing-glyph" aria-hidden="true">🎬</span>
+                <span class="wing-badge">Content &amp; Storytelling</span>
               </div>
               <h3 class="wing-title">Video Editing Wing</h3>
               <p class="wing-desc">
-                The Video Editing Wing transforms gaming tournaments, epic plays, and community moments into
-                viral reels, trailers, motion graphics, and cinematic event aftermovies.
+                The Video Editing Wing turns tournaments and events into reels, trailers and aftermovies.
               </p>
 
               <span class="wing-label accent">Available Roles</span>
@@ -1599,30 +1384,27 @@
 
               <span class="wing-label">What You Will Do</span>
               <ul class="resp-list">
-                <li>Edits high-energy tournament highlights and gameplay clips.</li>
-                <li>Produces viral Instagram reels, promotional videos, and YouTube content.</li>
-                <li>Crafts cinematic event aftermovies and motion graphics packages.</li>
-                <li>Tells engaging stories around Tesseract's community and winners.</li>
+                <li>Edits tournament highlights and gameplay clips.</li>
+                <li>Produces Instagram reels, promotional videos, and YouTube content.</li>
+                <li>Makes event aftermovies and motion graphics.</li>
+                <li>Covers our community and tournament winners.</li>
               </ul>
             </div>
 
             <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-accent">
-              Apply for Video Editing →
+              Apply for Video Editing
             </a>
           </article>
 
-          <!-- 08 WEBOPS WING -->
+          <!-- WEBOPS WING -->
           <article class="wing-card t-blue" data-category="ops" id="wing-webops">
             <div>
               <div class="wing-meta">
-                <span class="wing-badge">Wing 08 • Digital &amp; Tech Systems</span>
-                <span class="wing-glyph" aria-hidden="true">💻</span>
+                <span class="wing-badge">Digital &amp; Tech Systems</span>
               </div>
               <h3 class="wing-title">WebOps Wing</h3>
               <p class="wing-desc">
-                The WebOps Wing powers Tesseract's digital infrastructure. It builds and maintains the
-                official website, custom tournament microsites, automated registration engines, and internal
-                community tools.
+                The WebOps Wing builds and maintains the website, tournament pages, registration tools and Discord bots.
               </p>
 
               <span class="wing-label accent">Available Roles</span>
@@ -1643,144 +1425,112 @@
             </div>
 
             <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-accent">
-              Apply for WebOps →
+              Apply for WebOps
             </a>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================
-         QUICK NAVIGATOR — FIND YOUR WING
-         ============================================================ -->
+    <!-- FIND YOUR WING -->
     <section id="matcher" class="section section--alt">
       <div class="container">
         <div class="lb-section-head">
           <div>
-            <div class="lb-kicker">// 03 quick navigator</div>
             <h2 class="lb-section-title">Find Your Wing</h2>
           </div>
-          <span class="lb-kicker-right">JUMP TO ROLE</span>
         </div>
 
         <p class="section-desc">
-          Pick your primary interest to jump straight to your ideal wing:
+          Pick what you are interested in to go to that wing.
         </p>
 
         <div class="matcher-grid">
           <a href="#wing-game" class="matcher-tile t-red" data-jump="wing-game">
-            <span class="matcher-glyph" aria-hidden="true">🎮</span>
             <span class="matcher-name">Competitive Gaming</span>
-            <span class="matcher-dest">→ Game Wing</span>
+            <span class="matcher-dest">Game Wing</span>
           </a>
           <a href="#wing-escape" class="matcher-tile t-yellow" data-jump="wing-escape">
-            <span class="matcher-glyph" aria-hidden="true">🧩</span>
             <span class="matcher-name">Puzzles &amp; Strategy</span>
-            <span class="matcher-dest">→ Escape Wing</span>
+            <span class="matcher-dest">Escape Wing</span>
           </a>
           <a href="#wing-pr" class="matcher-tile t-blue" data-jump="wing-pr">
-            <span class="matcher-glyph" aria-hidden="true">📣</span>
             <span class="matcher-name">PR &amp; Outreach</span>
-            <span class="matcher-dest">→ PR Wing</span>
+            <span class="matcher-dest">PR Wing</span>
           </a>
           <a href="#wing-sponsorship" class="matcher-tile t-green" data-jump="wing-sponsorship">
-            <span class="matcher-glyph" aria-hidden="true">🤝</span>
             <span class="matcher-name">Sponsorships</span>
-            <span class="matcher-dest">→ Sponsorship</span>
+            <span class="matcher-dest">Sponsorship</span>
           </a>
           <a href="#wing-caster" class="matcher-tile t-purple" data-jump="wing-caster">
-            <span class="matcher-glyph" aria-hidden="true">🎙️</span>
             <span class="matcher-name">Casting &amp; Streaming</span>
-            <span class="matcher-dest">→ Streamer Wing</span>
+            <span class="matcher-dest">Streamer Wing</span>
           </a>
           <a href="#wing-design" class="matcher-tile t-red" data-jump="wing-design">
-            <span class="matcher-glyph" aria-hidden="true">🎨</span>
             <span class="matcher-name">Graphic Design</span>
-            <span class="matcher-dest">→ Design Wing</span>
+            <span class="matcher-dest">Design Wing</span>
           </a>
           <a href="#wing-video" class="matcher-tile t-orange" data-jump="wing-video">
-            <span class="matcher-glyph" aria-hidden="true">🎬</span>
             <span class="matcher-name">Video Editing</span>
-            <span class="matcher-dest">→ Video Wing</span>
+            <span class="matcher-dest">Video Wing</span>
           </a>
           <a href="#wing-webops" class="matcher-tile t-blue" data-jump="wing-webops">
-            <span class="matcher-glyph" aria-hidden="true">💻</span>
             <span class="matcher-name">Web &amp; Tech Ops</span>
-            <span class="matcher-dest">→ WebOps Wing</span>
+            <span class="matcher-dest">WebOps Wing</span>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================
-         PHILOSOPHY / CULTURE
-         ============================================================ -->
+    <!-- PHILOSOPHY / CULTURE -->
     <section class="section">
       <div class="container">
         <div class="lb-bracket t-yellow">
-          <span class="lb-bracket-tag">culture_manifesto</span>
-          <span class="lb-bracket-corner lb-c-tl" aria-hidden="true"></span>
-          <span class="lb-bracket-corner lb-c-tr" aria-hidden="true"></span>
-          <span class="lb-bracket-corner lb-c-bl" aria-hidden="true"></span>
-          <span class="lb-bracket-corner lb-c-br" aria-hidden="true"></span>
 
           <h2 class="lb-section-title" style="margin-top: 0;">You Don't Have to Be an Expert</h2>
           <p class="section-desc" style="margin: 12px 0 0;">
-            Tesseract isn't looking only for professional gamers, experienced developers, seasoned designers,
-            or veteran organizers. We are looking for students who want to build.
+            You do not need to be a professional gamer, developer, designer or organiser to apply.
           </p>
 
           <div class="culture-grid">
             <div class="culture-item t-red">
-              <span class="culture-item-title">✦ Have the skills?</span>
-              <p>Step into leadership as a Wing Head or Co-Head and run major initiatives.</p>
+              <span class="culture-item-title">Have the skills?</span>
+              <p>Apply as a Wing Head or Co-Head.</p>
             </div>
             <div class="culture-item t-blue">
-              <span class="culture-item-title">✦ Starting out?</span>
-              <p>Join as a Volunteer or Executive, learn from peers, and build real projects.</p>
+              <span class="culture-item-title">Starting out?</span>
+              <p>Join as a Volunteer or Executive and learn on the job.</p>
             </div>
             <div class="culture-item t-yellow">
-              <span class="culture-item-title">✦ Have an event idea?</span>
-              <p>Pitch it, take ownership, and we will help you bring it to life across the BS community.</p>
+              <span class="culture-item-title">Have an event idea?</span>
+              <p>Tell us about it and we will help you run it.</p>
             </div>
           </div>
 
-          <p class="mono" style="margin: 0; font-size: 13px; color: var(--fg-dim);">
-            &gt; What matters most is your <span class="text-blue">interest</span>,
-            <span class="text-red">initiative</span>,
-            <span class="text-yellow">willingness to learn</span>,
-            and willingness to take ownership.
-          </p>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================
-         FINAL CTA
-         ============================================================ -->
+    <!-- FINAL CTA -->
     <section class="cta-section">
       <div class="container">
-        <div class="lb-kicker">// step into the arena</div>
-        <h2 class="cta-title">Build Tesseract With Us.</h2>
+        <h2 class="cta-title">Apply to Join</h2>
         <p class="cta-sub">
-          If you want to play, organize, create, compete, broadcast, build or lead — there's a place for you
-          here. Find your wing. Bring your ideas. Build Tesseract.
+          Pick a wing and tell us what you would like to work on.
         </p>
         <div class="cta-actions">
           <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-primary lb-btn-lg">
-            ▶ FILL APPLICATION FORM
+            FILL APPLICATION FORM
           </a>
           <a href="https://chat.whatsapp.com/LRgZ03jPCJLAfKt5Nl3G7H" target="_blank" rel="noopener noreferrer" class="lb-btn-ghost lb-btn-lg">
-            // join whatsapp community
+            Join WhatsApp community
           </a>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ============================================================
-       FOOTER
-       ============================================================ -->
+  <!-- FOOTER -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -1789,26 +1539,26 @@
             <img src="/tesseract-logo.png" alt="Tesseract" class="lb-logo" />
             <div>
               <div class="lb-wordmark">TESSERACT</div>
-              <div class="lb-wordmark-sub">// IITM_BS.community</div>
+              <div class="lb-wordmark-sub">IIT Madras BS</div>
             </div>
           </a>
           <p class="footer-text">
             The official Esports Society of the IIT Madras BS Program.<br />
-            Competitive Esports &bull; Casual Gaming &bull; Mind Games &amp; Strategy &bull; Community
+            Tournaments, game nights, quizzes and puzzle events.
           </p>
         </div>
 
         <div>
-          <span class="footer-heading">Official Portal</span>
+          <span class="footer-heading">Contact</span>
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <a href="https://tesseractiitm.in" target="_blank" rel="noopener noreferrer" class="footer-link">
-              &gt; tesseractiitm.in ↗
+              tesseractiitm.in
             </a>
             <a href="mailto:24f3000984@ds.study.iitm.ac.in" class="footer-link">
-              &gt; 24f3000984@ds.study.iitm.ac.in
+              24f3000984@ds.study.iitm.ac.in
             </a>
             <a href="/" class="footer-link">
-              &gt; back to main site
+              Back to main site
             </a>
           </div>
         </div>

@@ -122,9 +122,9 @@ function StatusChip({ status }: { status: EventInvitation['status'] }) {
   const className: Record<EventInvitation['status'], string> = {
     PENDING: 'border-amber-200 bg-amber-100 text-amber-800',
     ACCEPTED: 'border-green-200 dark:border-green-900/40 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
-    DECLINED: 'border-slate-200 dark:border-zinc-800 bg-slate-100 text-slate-700',
+    DECLINED: 'border-slate-200 dark:border-zinc-800 bg-surface-2 text-fg-dim',
     REVOKED: 'border-red-200 dark:border-red-900/40 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
-    EXPIRED: 'border-slate-200 dark:border-zinc-800 bg-slate-100 italic text-slate-600',
+    EXPIRED: 'border-slate-200 dark:border-zinc-800 bg-surface-2 italic text-fg-dim',
   };
 
   return (
@@ -412,7 +412,7 @@ export default function AdminEventInvitations({
                     <button
                       key={result.userId}
                       type="button"
-                      className="flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left transition hover:bg-amber-50 last:border-b-0"
+                      className="flex w-full items-center gap-3 border-b border-edge-default px-4 py-3 text-left transition hover:bg-amber-50 last:border-b-0"
                       onClick={() => addUserInvitee(result)}
                     >
                       {result.photo ? (
@@ -436,7 +436,7 @@ export default function AdminEventInvitations({
             )}
           </div>
 
-          <div className="rounded-xl border border-dashed border-slate-300 p-4">
+          <div className="rounded-xl border border-dashed border-edge-default p-4">
             <div className="grid gap-3 md:grid-cols-4">
               <div className="md:col-span-2">
                 <Label htmlFor={`invitee-email-${eventId}`}>Invite by email</Label>
@@ -614,7 +614,7 @@ export default function AdminEventInvitations({
             <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-zinc-800">
               <div className="overflow-x-auto">
                 <table className="min-w-[980px] w-full text-sm">
-                  <thead className="bg-slate-50 dark:bg-surface-1 text-left text-slate-600">
+                  <thead className="bg-slate-50 dark:bg-surface-1 text-left text-fg-dim">
                     <tr>
                       <th className="px-4 py-3 font-medium">Invitee</th>
                       <th className="px-4 py-3 font-medium">Role</th>
@@ -683,7 +683,7 @@ export default function AdminEventInvitations({
                               <p className="mt-1 text-xs text-amber-700">Fire-and-forget send may have failed.</p>
                             )}
                             {cooldownActive && (
-                              <p className="mt-1 text-xs text-slate-600">Resend available in {formatCooldown(cooldownRemainingMs)}.</p>
+                              <p className="mt-1 text-xs text-fg-dim">Resend available in {formatCooldown(cooldownRemainingMs)}.</p>
                             )}
                           </td>
                           <td className="px-4 py-4 align-top text-xs text-gray-500 dark:text-zinc-400">

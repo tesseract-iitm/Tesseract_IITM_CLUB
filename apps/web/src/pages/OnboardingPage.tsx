@@ -40,7 +40,7 @@ export default function OnboardingPage() {
       return;
     }
     if (!token) {
-      setError('Session expired — please sign in again.');
+      setError('Your session has expired. Please sign in again.');
       return;
     }
 
@@ -76,7 +76,7 @@ export default function OnboardingPage() {
           <img src="/tesseract-logo.png" alt="Tesseract" className="lb-logo" />
           <div>
             <div className="lb-wordmark">TESSERACT</div>
-            <div className="lb-wordmark-sub">// auth.gate</div>
+            <div className="lb-wordmark-sub">IIT Madras BS</div>
           </div>
         </Link>
       </nav>
@@ -87,54 +87,40 @@ export default function OnboardingPage() {
       }}>
         <div style={{ width: '100%', maxWidth: 520 }}>
           {/* Progress pills — step 3 active */}
-          <div style={{ display: 'flex', gap: 8, marginBottom: 32 }}>
-            {['email', 'verify', 'join'].map((s, i) => (
-              <div key={s} style={{
-                display: 'flex', alignItems: 'center', gap: 8, padding: '6px 14px',
-                background: i === 2 ? 'rgba(168,85,247,0.12)' : i < 2 ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.04)',
-                border: `1px solid ${i === 2 ? 'rgba(168,85,247,0.4)' : i < 2 ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.08)'}`,
-                fontSize: '10px', letterSpacing: '0.12em',
-                color: i === 2 ? '#a855f7' : i < 2 ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.3)',
-                fontFamily: '"JetBrains Mono", monospace',
-              }}>
-                <span>{String(i + 1).padStart(2, '0')}</span> {s}
-              </div>
-            ))}
-          </div>
 
-          <Brackets tag="step_03 · join" accent="purple" style={{ padding: 32 }}>
+          <Brackets accent="purple" style={{ padding: 32 }}>
             <form onSubmit={handleSubmit}>
               {/* Verified pill */}
               <div style={{
                 display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 20,
                 padding: '6px 14px', background: 'rgba(94,255,122,0.1)',
                 border: '1px solid rgba(94,255,122,0.3)',
-                fontFamily: '"JetBrains Mono", monospace', fontSize: '11px', letterSpacing: '0.12em', color: 'var(--c-green)',
+                fontSize: '11px', letterSpacing: '0.02em', color: 'var(--c-green)',
               }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--c-green)', boxShadow: '0 0 8px var(--c-green)', display: 'inline-block' }} />
                 EMAIL VERIFIED
               </div>
 
-              <h2 className="lb-mono" style={{ fontSize: '14px', letterSpacing: '0.1em', marginBottom: 8, color: 'var(--fg)' }}>
-                ONE LAST STEP — JOIN TESSERACT
+              <h2 className="lb-mono" style={{ fontSize: '14px', letterSpacing: '0.02em', marginBottom: 8, color: 'var(--fg)' }}>
+                COMPLETE YOUR PROFILE
               </h2>
               <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.6, marginBottom: 24 }}>
-                You're verified. Set your display name and year level to become a member.
+                Your email is verified. Add your name and level to finish.
               </p>
 
               {error && (
                 <div style={{
                   padding: '10px 14px', marginBottom: 20,
                   background: 'rgba(255,59,59,0.08)', border: '1px solid rgba(255,59,59,0.3)',
-                  color: '#ff6b6b', fontSize: '12px', fontFamily: '"JetBrains Mono", monospace',
+                  color: '#ff6b6b', fontSize: '12px', 
                 }}>
-                  ✗ {error}
+                  {error}
                 </div>
               )}
 
               <div style={{ display: 'grid', gap: 16, marginBottom: 20 }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <span className="lb-mono" style={{ fontSize: '10px', letterSpacing: '0.15em', color: 'rgba(255,255,255,0.4)' }}>
+                  <span className="lb-mono" style={{ fontSize: 12, letterSpacing: '0.02em', color: 'rgba(255,255,255,0.4)' }}>
                     DISPLAY NAME
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
@@ -152,7 +138,7 @@ export default function OnboardingPage() {
                 </label>
 
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <span className="lb-mono" style={{ fontSize: '10px', letterSpacing: '0.15em', color: 'rgba(255,255,255,0.4)' }}>
+                  <span className="lb-mono" style={{ fontSize: 12, letterSpacing: '0.02em', color: 'rgba(255,255,255,0.4)' }}>
                     YEAR LEVEL
                   </span>
                   <select
@@ -169,7 +155,7 @@ export default function OnboardingPage() {
                 </label>
 
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <span className="lb-mono" style={{ fontSize: '10px', letterSpacing: '0.15em', color: 'rgba(255,255,255,0.4)' }}>
+                  <span className="lb-mono" style={{ fontSize: 12, letterSpacing: '0.02em', color: 'rgba(255,255,255,0.4)' }}>
                     BRANCH (read-only)
                   </span>
                   <input
@@ -187,21 +173,12 @@ export default function OnboardingPage() {
                 style={{ width: '100%' }}
                 disabled={loading}
               >
-                {loading ? '> joining…' : 'JOIN TESSERACT ▶'}
+                {loading ? 'Saving...' : 'JOIN TESSERACT'}
               </button>
             </form>
           </Brackets>
 
           {/* Footer meta */}
-          <div style={{ display: 'flex', gap: 20, marginTop: 24 }}>
-            {[['step', '3/3'], ['access', 'IITM only'], ['data', 'email + handle']].map(([k, v]) => (
-              <div key={k} style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: '10px' }}>
-                <span style={{ color: 'rgba(255,255,255,0.35)', letterSpacing: '0.12em' }}>{k}</span>
-                {' '}
-                <strong style={{ color: 'rgba(255,255,255,0.7)', letterSpacing: '0.05em' }}>{v}</strong>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
     </PageShell>

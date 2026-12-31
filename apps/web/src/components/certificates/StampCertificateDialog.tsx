@@ -204,7 +204,7 @@ export function StampCertificateDialog({
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Button asChild className="gap-2 bg-amber-500 hover:bg-amber-600 text-white">
+              <Button asChild className="gap-2 bg-amber-500 hover:bg-amber-600 text-black">
                 <a href={result.downloadUrl || result.pdfUrl} target="_blank" rel="noopener noreferrer">
                   <Download className="h-4 w-4" />
                   Download Stamped PDF
@@ -262,7 +262,7 @@ export function StampCertificateDialog({
                       Click anywhere on the certificate preview to place the QR code.
                     </p>
                     <div
-                      className="relative overflow-hidden rounded-md border border-gray-200 dark:border-zinc-800 cursor-crosshair select-none bg-white"
+                      className="relative overflow-hidden rounded-md border border-gray-200 dark:border-zinc-800 cursor-crosshair select-none bg-surface-1"
                       onClick={handlePreviewClick}
                     >
                       <img src={previewUrl} alt="Certificate preview" className="w-full h-auto block" />
@@ -286,8 +286,8 @@ export function StampCertificateDialog({
                 )}
 
                 {isPdf && (
-                  <div className="rounded-md border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-950/20 p-3 text-xs text-amber-800 dark:text-amber-300 space-y-1">
-                    <p className="font-medium">PDF selected — choose placement using the presets or sliders below.</p>
+                  <div className="rounded-md border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-950/20 p-3 text-xs text-amber-800 dark:text-fg space-y-1">
+                    <p className="font-medium">PDF selected. Choose placement using the presets or sliders below.</p>
                     <p>Current anchor: X {qrXPercent}%, Y {qrYPercent}%, Size {qrSizePercent}% (Page {pageIndex + 1})</p>
                   </div>
                 )}
@@ -463,7 +463,7 @@ export function StampCertificateDialog({
             <Button
               onClick={() => void handleSubmit()}
               disabled={submitting}
-              className="bg-amber-500 hover:bg-amber-600 text-white gap-2"
+              className="bg-amber-500 hover:bg-amber-600 text-black gap-2"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <QrCode className="h-4 w-4" />}
               {submitting ? 'Stamping…' : 'Stamp & Register'}

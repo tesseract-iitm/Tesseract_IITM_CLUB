@@ -45,18 +45,17 @@ export default function DashboardLeaderboard() {
     return (
       <div className="space-y-6">
         <div>
-          <div className="lb-kicker">// dashboard.leaderboard</div>
           <h1 className="font-display uppercase text-3xl mt-2" style={{ letterSpacing: '0.04em' }}>
-            LEADERBOARD <span className="lb-h-accent">DISABLED.</span>
+            LEADERBOARD
           </h1>
         </div>
-        <Brackets tag="status · disabled_by_admin" accent="red">
+        <Brackets accent="red">
           <div className="flex items-start gap-3 lb-mono text-xs" style={{ color: 'var(--c-red)' }}>
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <div>
-              <div className="font-semibold mb-1">LEADERBOARD CURRENTLY DISABLED</div>
+              <div className="font-semibold mb-1">The leaderboard is turned off</div>
               <p className="text-[11px]" style={{ color: 'var(--fg-dim)', textTransform: 'none', letterSpacing: 0 }}>
-                Admin has hidden the leaderboard. Check back later.
+                An admin has hidden it for now.
               </p>
             </div>
           </div>
@@ -74,9 +73,8 @@ export default function DashboardLeaderboard() {
   return (
     <div className="space-y-8">
       <div>
-        <div className="lb-kicker">// dashboard.leaderboard</div>
         <h1 className="font-display uppercase text-[clamp(28px,4vw,40px)] mt-2 leading-tight" style={{ letterSpacing: '0.04em' }}>
-          THE <span className="lb-h-accent">TOP TWELVE.</span>
+          LEADERBOARD
         </h1>
         <p className="lb-sub mt-2">
           {leaderboard.length} active player{leaderboard.length === 1 ? '' : 's'} · ranked by total games points.
@@ -85,22 +83,22 @@ export default function DashboardLeaderboard() {
 
       {user && (
         <div className="flex flex-wrap gap-3">
-          <MetaChip label="YOUR RANK" value={userRank ? `#${String(userRank).padStart(2, '0')}` : 'unranked'} accent={userRank && userRank <= 3 ? 'red' : 'yellow'} />
-          <MetaChip label="POINTS" value={userEntry ? userEntry.totalScore.toLocaleString() : 0} accent="blue" />
-          <MetaChip label="PLAYS" value={userEntry ? userEntry.sessions : 0} accent="green" />
+          <MetaChip label="Your rank" value={userRank ? `#${userRank}` : 'Unranked'} accent={userRank && userRank <= 3 ? 'red' : 'yellow'} />
+          <MetaChip label="Points" value={userEntry ? userEntry.totalScore.toLocaleString() : 0} accent="blue" />
+          <MetaChip label="Plays" value={userEntry ? userEntry.sessions : 0} accent="green" />
         </div>
       )}
 
       {error && (
-        <Brackets tag="error" accent="red">
+        <Brackets accent="red">
           <p className="lb-mono text-xs" style={{ color: 'var(--c-red)' }}>! {error}</p>
         </Brackets>
       )}
 
       {leaderboard.length === 0 ? (
-        <Brackets tag="empty" accent="yellow">
-          <p className="text-center py-6 lb-mono text-xs uppercase" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
-            no rankings yet · play a game to appear
+        <Brackets accent="yellow">
+          <p className="text-center py-6 lb-mono text-xs uppercase" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
+            No scores yet. Play a game to get on the board.
           </p>
         </Brackets>
       ) : (
@@ -117,18 +115,18 @@ export default function DashboardLeaderboard() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.08 }}
                 >
-                  <Brackets tag={`rank.${String(rank).padStart(2, '0')}`} accent={accent}>
+                  <Brackets tag={`Rank ${rank}`}>
                     <div className="flex flex-col items-center text-center gap-2 py-2">
-                      <div className="lb-mono text-xs" style={{ color: `var(--c-${accent === 'red' ? 'red' : accent === 'yellow' ? 'yellow' : 'green'})`, letterSpacing: '0.15em' }}>
-                        #{String(rank).padStart(2, '0')}
+                      <div className="lb-mono text-xs" style={{ color: `var(--c-${accent === 'red' ? 'red' : accent === 'yellow' ? 'yellow' : 'green'})`, letterSpacing: '0.02em' }}>
+                        #{rank}
                       </div>
                       <div className="font-display text-base uppercase mt-1" style={{ color: 'var(--fg)', letterSpacing: '0.04em' }}>
-                        {entry.user.name} {isYou && <span className="lb-mono text-[10px]" style={{ color: 'var(--c-green)' }}>· you</span>}
+                        {entry.user.name} {isYou && <span className="lb-mono text-xs" style={{ color: 'var(--c-green)' }}>(you)</span>}
                       </div>
                       <div className="font-display text-3xl mt-2" style={{ color: `var(--c-${accent === 'red' ? 'red' : accent === 'yellow' ? 'yellow' : 'green'})` }}>
                         {entry.totalScore.toLocaleString()}
                       </div>
-                      <div className="lb-mono text-[10px]" style={{ color: 'var(--fg-mute)', letterSpacing: '0.1em' }}>total points</div>
+                      <div className="lb-mono text-xs" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>total points</div>
                     </div>
                   </Brackets>
                 </motion.div>
@@ -137,7 +135,7 @@ export default function DashboardLeaderboard() {
           </div>
 
           {rest.length > 0 && (
-            <Brackets tag="ranks.04+" accent="yellow">
+            <Brackets tag="Other players" accent="yellow">
               <div className="lb-board">
                 <div className="lb-board-head">
                   <span>RANK</span>
@@ -158,11 +156,11 @@ export default function DashboardLeaderboard() {
                       transition={{ delay: Math.min(i * 0.03, 0.3) }}
                       className={`lb-board-row lb-row-${c}`}
                     >
-                      <span className="lb-mono lb-rank-pill">{String(rank).padStart(2, '0')}</span>
+                      <span className="lb-mono lb-rank-pill">{rank}</span>
                       <span className="lb-board-player">
                         <span className={`lb-avatar-chip lb-c-${c}`} />
                         {entry.user.name}
-                        {isYou && <span className="lb-mono text-[10px] ml-2" style={{ color: 'var(--c-green)' }}>· you</span>}
+                        {isYou && <span className="lb-mono text-xs ml-2" style={{ color: 'var(--c-green)' }}>(you)</span>}
                       </span>
                       <span className="lb-mono lb-dim">{entry.sessions}</span>
                       <span className="lb-mono lb-board-score">{entry.totalScore.toLocaleString()}</span>
@@ -175,9 +173,9 @@ export default function DashboardLeaderboard() {
           )}
 
           {user && userRank && userRank > 12 && userEntry && (
-            <Brackets tag="// your_position" accent="green">
+            <Brackets tag="Your position" accent="green">
               <div className="lb-board-row lb-row-green" style={{ background: 'var(--acc-glow)' }}>
-                <span className="lb-mono lb-rank-pill">{String(userRank).padStart(2, '0')}</span>
+                <span className="lb-mono lb-rank-pill">{userRank}</span>
                 <span className="lb-board-player">
                   <span className="lb-avatar-chip lb-c-green" />
                   {user.name}

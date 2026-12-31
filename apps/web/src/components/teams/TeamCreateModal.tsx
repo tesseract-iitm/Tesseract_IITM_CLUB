@@ -171,7 +171,7 @@ export function TeamCreateModal({ open, onOpenChange, event, onSuccess }: TeamCr
             <div className="text-center">
               <p className="text-sm text-muted-foreground mb-2">Invite Code</p>
               <div className="flex items-center justify-center gap-2">
-                <code className="bg-muted px-4 py-2 rounded-lg text-2xl font-mono tracking-widest">
+                <code className="bg-muted px-4 py-2 rounded-lg text-2xl font-mono tracking-normal">
                   {createdTeam.inviteCode}
                 </code>
                 <Button variant="outline" size="icon" onClick={handleCopyCode}>

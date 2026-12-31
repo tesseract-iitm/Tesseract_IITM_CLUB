@@ -79,7 +79,7 @@ const STATUS_BADGE: Record<HiringApplicationStatus, { variant: 'default' | 'seco
 const selectStyles = 'h-10 rounded-md border border-edge-default bg-surface-1 px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-ring focus:border-edge-strong';
 
 const formatRoles = (roles: CoreRole[] | undefined): string =>
-  !roles || roles.length === 0 ? '—' : roles.map((r) => CORE_ROLE_LABEL[r] ?? r).join(' / ');
+  !roles || roles.length === 0 ? '-' : roles.map((r) => CORE_ROLE_LABEL[r] ?? r).join(' / ');
 
 export default function AdminHiring() {
   const { token } = useAuth();
@@ -380,7 +380,7 @@ export default function AdminHiring() {
                         <td className="py-2 pr-3 text-fg-dim text-xs">
                           {app.applicationType === 'CORE'
                             ? formatRoles(app.rolesApplied)
-                            : (app.region ? `Region: ${app.region}` : '—')}
+                            : (app.region ? `Region: ${app.region}` : '-')}
                         </td>
                         <td className="py-2 pr-3 text-fg-dim text-xs">
                           <span className="block">{HOUSE_LABEL[app.house] ?? app.house}</span>
@@ -455,11 +455,11 @@ export default function AdminHiring() {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 400, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 280, damping: 30 }}
-            className="relative h-full w-full max-w-xl bg-surface-1 border-l border-edge-default shadow-2xl pointer-events-auto overflow-y-auto text-fg"
+            className="relative h-full w-full max-w-xl bg-surface-1 border-l border-edge-default pointer-events-auto overflow-y-auto text-fg"
           >
             <div className="sticky top-0 bg-surface-1 border-b border-edge-default px-5 py-4 flex items-start justify-between gap-3 z-10">
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] uppercase tracking-wider text-primary mb-1">
+                <p className="text-[11px] uppercase tracking-normal text-primary mb-1">
                   {selected.applicationType === 'CORE' ? 'Core Application' : 'Member'}
                 </p>
                 <h2 className="text-lg font-bold text-fg leading-tight break-words">{selected.name}</h2>
@@ -518,7 +518,7 @@ export default function AdminHiring() {
                 {selected.applicationType === 'MEMBER' ? (
                   <div className="border-t border-edge-default pt-4">
                     <div className="rounded border border-edge-default bg-surface-2 px-3 py-3 text-sm text-fg-dim">
-                      Joined as Member — no review workflow. Delete the entry below if you need to remove them.
+                      Joined as a member, so there is nothing to review. Delete the entry below if you need to remove them.
                     </div>
                     <Button
                       variant="outline"
@@ -604,7 +604,7 @@ export default function AdminHiring() {
   );
 }
 
-// ── Subsections for detail panel ──────────────────────────────────────────
+// Subsections for detail panel
 
 function MemberDetails({ app }: { app: HiringApplication }) {
   return (
@@ -612,15 +612,15 @@ function MemberDetails({ app }: { app: HiringApplication }) {
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <h3 className="text-xs uppercase tracking-wide text-fg-mute mb-1">Gender</h3>
-          <p className="text-sm text-fg-dim">{app.gender ?? '—'}</p>
+          <p className="text-sm text-fg-dim">{app.gender ?? '-'}</p>
         </div>
         <div>
           <h3 className="text-xs uppercase tracking-wide text-fg-mute mb-1">Region</h3>
-          <p className="text-sm text-fg-dim">{app.region ?? '—'}</p>
+          <p className="text-sm text-fg-dim">{app.region ?? '-'}</p>
         </div>
         <div>
           <h3 className="text-xs uppercase tracking-wide text-fg-mute mb-1">Wants Core?</h3>
-          <p className="text-sm text-fg-dim">{app.coreInterest ?? '—'}</p>
+          <p className="text-sm text-fg-dim">{app.coreInterest ?? '-'}</p>
         </div>
       </section>
       {app.crazyIdeas && (
@@ -640,7 +640,7 @@ function CoreDetails({ app }: { app: HiringApplication }) {
         <h3 className="text-xs uppercase tracking-wide text-fg-mute mb-2">Roles applied for</h3>
         <div className="flex flex-wrap gap-1.5">
           {app.rolesApplied.length === 0 ? (
-            <span className="text-sm text-fg-mute">—</span>
+            <span className="text-sm text-fg-mute">-</span>
           ) : (
             app.rolesApplied.map((r) => (
               <Badge key={r} variant="outline" className="font-normal">{CORE_ROLE_LABEL[r] ?? r}</Badge>
@@ -652,16 +652,16 @@ function CoreDetails({ app }: { app: HiringApplication }) {
         <div>
           <h3 className="text-xs uppercase tracking-wide text-fg-mute mb-1">Position preference</h3>
           <p className="text-sm text-fg-dim">
-            {app.positionPreference ? WING_POSITION_LABEL[app.positionPreference] ?? app.positionPreference : '—'}
+            {app.positionPreference ? WING_POSITION_LABEL[app.positionPreference] ?? app.positionPreference : '-'}
           </p>
         </div>
         <div>
           <h3 className="text-xs uppercase tracking-wide text-fg-mute mb-1">Weekly commitment</h3>
-          <p className="text-sm text-fg-dim">{app.weeklyHours ?? '—'}</p>
+          <p className="text-sm text-fg-dim">{app.weeklyHours ?? '-'}</p>
         </div>
         <div>
           <h3 className="text-xs uppercase tracking-wide text-fg-mute mb-1">Past experience</h3>
-          <p className="text-sm text-fg-dim">{app.hasExperience ? 'Yes' : app.hasExperience === false ? 'No' : '—'}</p>
+          <p className="text-sm text-fg-dim">{app.hasExperience ? 'Yes' : app.hasExperience === false ? 'No' : '-'}</p>
         </div>
       </section>
       {app.experienceDesc && (

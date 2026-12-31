@@ -17,7 +17,6 @@ import { Brackets } from '@/components/tesseract';
 import { useAuth } from '@/context/AuthContext';
 import { 
   TESSERACT_QUIZZES, 
-  INITIAL_QUIZ_LEADERBOARD, 
   type QuizItem, 
   type QuizAttempt, 
   type QuizLeaderboardEntry,
@@ -54,9 +53,11 @@ export default function QuizPage() {
   const [leaderboard, setLeaderboard] = useState<QuizLeaderboardEntry[]>(() => {
     try {
       const saved = localStorage.getItem('tesseract_quiz_leaderboard');
-      return saved ? JSON.parse(saved) : INITIAL_QUIZ_LEADERBOARD;
+      const entries: QuizLeaderboardEntry[] = saved ? JSON.parse(saved) : [];
+      // Earlier versions stored sample rows (ids lb-1 to lb-5) alongside real attempts.
+      return entries.filter((entry) => !/^lb-\d+$/.test(entry.id));
     } catch {
-      return INITIAL_QUIZ_LEADERBOARD;
+      return [];
     }
   });
 
@@ -76,7 +77,7 @@ export default function QuizPage() {
     const scoreResult = calculateQuizScore(selectedQuiz, answers);
 
     const studentEmail = user?.email || 'guest.student@study.iitm.ac.in';
-    const studentName = user?.name || 'Verified Challenger';
+    const studentName = user?.name || 'Guest';
 
     const attempt: QuizAttempt = {
       id: `attempt-${Date.now()}`,
@@ -111,7 +112,7 @@ export default function QuizPage() {
       quizTitle: selectedQuiz.title,
       userEmail: studentEmail,
       userName: studentName,
-      userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
+      userAvatar: user?.avatar || '',
       score: scoreResult.score,
       timeTakenSeconds: Math.max(1, duration),
       isVerified: Boolean(token),
@@ -196,8 +197,8 @@ export default function QuizPage() {
   return (
     <Layout>
       <SEO
-        title="Competitive Quizzes & Evaluations"
-        description="Official in-browser competitive quizzes and esports assessments with negative marking and real-time leaderboards."
+        title="Quizzes"
+        description="Timed gaming and esports quizzes for IIT Madras BS students."
         url="/quiz"
       />
       <BreadcrumbSchema items={[
@@ -205,35 +206,14 @@ export default function QuizPage() {
         { name: 'Quiz Platform', url: 'https://tesseract.iitm.ac.in/quiz' },
       ]} />
 
-      {/* Cybernetic Header */}
       <section className="events-hero" style={{ borderBottom: '1px solid var(--line)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', marginBottom: '0.6rem', flexWrap: 'wrap' }}>
-          <span 
-            className="lb-mono"
-            style={{
-              background: 'rgba(255, 215, 59, 0.12)',
-              color: 'var(--c-yellow, #ffd73b)',
-              border: '1px solid var(--c-yellow, #ffd73b)',
-              padding: '3px 9px',
-              fontSize: '11px',
-              letterSpacing: '0.12em',
-              fontWeight: 700
-            }}
-          >
-            SECTION 12 // EVALUATION PROTOCOL
-          </span>
-          <span className="lb-kicker" style={{ margin: 0 }}>
-            // IN-BROWSER ENGINE • NO EXTERNAL UNSTOP REQUIRED
-          </span>
-        </div>
-
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <h1 className="events-title">
-              TESSERACT <span className="lb-h-accent">QUIZ PLATFORM</span>
+              QUIZZES
             </h1>
-            <p className="lb-sub" style={{ maxWidth: '780px' }}>
-              Timed, verified competitive assessments with negative marking penalties and live collegiate leaderboards.
+            <p className="lb-sub" style={{ maxWidth: '640px' }}>
+              Timed quizzes on games and esports. Wrong answers lose a mark, and each quiz has its own leaderboard.
             </p>
           </div>
 
@@ -256,7 +236,7 @@ export default function QuizPage() {
             <button
               onClick={() => {
                 if (quizState === 'runner') {
-                  toast.error('Finish assessment before viewing leaderboards.');
+                  toast.error('Finish the quiz before opening the leaderboard.');
                   return;
                 }
                 setQuizState('leaderboard');
@@ -270,23 +250,17 @@ export default function QuizPage() {
         </div>
       </section>
 
-      {/* =========================================================================
-         STATE 1: CATALOG VIEW
-         ========================================================================= */}
       {quizState === 'catalog' && (
-        <section style={{ padding: '32px 40px', minHeight: '500px' }}>
+        <section style={{ padding: '32px clamp(16px, 4vw, 40px)' }}>
           <div className="lb-sect-head" style={{ marginBottom: '24px' }}>
             <div>
-              <div className="lb-kicker">// active modules · {quizzes.length} available</div>
-              <h2 className="lb-section-title">ACTIVE COMPETITIVE ASSESSMENTS</h2>
+              <h2 className="lb-section-title">OPEN QUIZZES</h2>
             </div>
-            <div className="lb-kicker-right">engine · ready</div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '24px' }}>
-            {quizzes.map((quiz, idx) => {
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))', gap: '24px' }}>
+            {quizzes.map((quiz) => {
               const isCompleted = completedQuizIds.has(quiz.id);
-              const accent = idx === 0 ? 'yellow' : 'cyan';
 
               return (
                 <div
@@ -303,23 +277,21 @@ export default function QuizPage() {
                     overflow: 'hidden'
                   }}
                 >
-                  <div style={{ position: 'absolute', top: 0, left: 0, width: 8, height: 8, borderTop: `2px solid var(--c-${accent})`, borderLeft: `2px solid var(--c-${accent})` }} />
-                  <div style={{ position: 'absolute', top: 0, right: 0, width: 8, height: 8, borderTop: `2px solid var(--c-${accent})`, borderRight: `2px solid var(--c-${accent})` }} />
 
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
                       <span
                         className="lb-mono"
                         style={{
-                          background: `rgba(255, 255, 255, 0.06)`,
-                          color: `var(--c-${accent})`,
-                          border: `1px solid var(--c-${accent})`,
+                          background: 'rgba(255, 255, 255, 0.06)',
+                          color: 'var(--c-yellow)',
+                          border: '1px solid var(--line-2)',
                           padding: '2px 8px',
-                          fontSize: '10px',
+                          fontSize: 12,
                           fontWeight: 700
                         }}
                       >
-                        #{quiz.category.toLowerCase().replace(/\s+/g, '_')}
+                        {quiz.category}
                       </span>
                       {isCompleted && (
                         <span className="lb-mono" style={{ color: 'var(--c-green)', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -336,29 +308,27 @@ export default function QuizPage() {
                       {quiz.description}
                     </p>
 
-                    {/* Metadata Chips */}
                     <div style={{
                       background: 'var(--bg)',
-                      border: '1px dashed var(--line-2)',
+                      border: '1px solid var(--line-2)',
                       padding: '12px',
                       display: 'grid',
                       gridTemplateColumns: 'repeat(2, 1fr)',
                       gap: '8px',
-                      fontFamily: '"JetBrains Mono", monospace',
                       fontSize: '11px',
                       marginBottom: '20px'
                     }}>
                       <div style={{ color: 'var(--fg-mute)' }}>
-                        DURATION: <b style={{ color: '#fff' }}>{quiz.durationMinutes} MIN</b>
+                        Time: <b style={{ color: '#fff' }}>{quiz.durationMinutes} min</b>
                       </div>
                       <div style={{ color: 'var(--fg-mute)' }}>
-                        ITEMS: <b style={{ color: '#fff' }}>{quiz.questions.length} Qs</b>
+                        Questions: <b style={{ color: '#fff' }}>{quiz.questions.length}</b>
                       </div>
                       <div style={{ color: 'var(--c-green)' }}>
-                        MAX MARKS: <b>+{quiz.totalMarks}</b>
+                        Total marks: <b>{quiz.totalMarks}</b>
                       </div>
                       <div style={{ color: 'var(--c-red)' }}>
-                        PENALTY: <b>-{quiz.negativeMarking}</b>
+                        Wrong answer: <b>-{quiz.negativeMarking}</b>
                       </div>
                     </div>
                   </div>
@@ -373,7 +343,7 @@ export default function QuizPage() {
                       className="lb-btn-primary"
                       style={{ flex: 1, padding: '10px 14px', fontSize: '11px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                     >
-                      <span>{isCompleted ? 'REVIEW MODULE' : 'START ASSESSMENT'}</span>
+                      <span>{isCompleted ? 'VIEW QUIZ' : 'START QUIZ'}</span>
                       <ArrowRight size={14} />
                     </button>
                     <button
@@ -395,12 +365,9 @@ export default function QuizPage() {
         </section>
       )}
 
-      {/* =========================================================================
-         STATE 2: BRIEFING & RULES VIEW
-         ========================================================================= */}
       {quizState === 'briefing' && (
         <section style={{ padding: '32px 40px', maxWidth: '840px', margin: '0 auto' }}>
-          <Brackets tag="module_briefing" accent="yellow">
+          <Brackets tag="Before you start" accent="yellow">
             <div style={{ padding: '24px 30px' }}>
               <button
                 onClick={() => setQuizState('catalog')}
@@ -411,14 +378,13 @@ export default function QuizPage() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  fontFamily: '"JetBrains Mono", monospace',
                   fontSize: '11px',
                   cursor: 'pointer',
                   marginBottom: '16px'
                 }}
               >
                 <ArrowLeft size={14} />
-                <span>BACK TO QUIZ CATALOG</span>
+                <span>Back to quizzes</span>
               </button>
 
               <h2 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '24px', color: '#fff', margin: '0 0 12px' }}>
@@ -428,40 +394,38 @@ export default function QuizPage() {
                 {selectedQuiz.description}
               </p>
 
-              {/* Assessment Rules Matrix */}
               <div style={{ background: 'var(--bg)', border: '1px solid var(--line-2)', padding: '20px', marginBottom: '24px' }}>
-                <div className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-yellow)', letterSpacing: '0.1em', marginBottom: '12px' }}>
-                  // OFFICIAL REGULATIONS & PROTOCOLS
+                <div className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-yellow)', letterSpacing: '0.02em', marginBottom: '12px' }}>
+                  Rules
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', fontFamily: '"JetBrains Mono", monospace', fontSize: '12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', fontSize: '12px' }}>
                   <div>
-                    <span style={{ color: 'var(--fg-mute)' }}>CLOCK DURATION:</span>
+                    <span style={{ color: 'var(--fg-mute)' }}>Time limit</span>
                     <div style={{ color: '#fff', fontWeight: 700, fontSize: '14px', marginTop: '2px' }}>
-                      {selectedQuiz.durationMinutes} Minutes (Continuous)
+                      {selectedQuiz.durationMinutes} minutes
                     </div>
                   </div>
                   <div>
-                    <span style={{ color: 'var(--fg-mute)' }}>SCORING SCHEME:</span>
+                    <span style={{ color: 'var(--fg-mute)' }}>Marking</span>
                     <div style={{ color: 'var(--c-green)', fontWeight: 700, fontSize: '14px', marginTop: '2px' }}>
-                      +4 Marks Correct / -{selectedQuiz.negativeMarking} Penalty
+                      +4 correct, -{selectedQuiz.negativeMarking} wrong
                     </div>
                   </div>
                   <div>
-                    <span style={{ color: 'var(--fg-mute)' }}>TOTAL CAPACITY:</span>
+                    <span style={{ color: 'var(--fg-mute)' }}>Questions</span>
                     <div style={{ color: '#fff', fontWeight: 700, fontSize: '14px', marginTop: '2px' }}>
-                      {selectedQuiz.questions.length} Items ({selectedQuiz.totalMarks} Total Points)
+                      {selectedQuiz.questions.length} ({selectedQuiz.totalMarks} marks)
                     </div>
                   </div>
                   <div>
-                    <span style={{ color: 'var(--fg-mute)' }}>ATTEMPTS POLICY:</span>
-                    <div style={{ color: 'var(--c-cyan)', fontWeight: 700, fontSize: '14px', marginTop: '2px' }}>
-                      1 Verified Attempt Allowed
+                    <span style={{ color: 'var(--fg-mute)' }}>Attempts</span>
+                    <div style={{ color: 'var(--c-yellow)', fontWeight: 700, fontSize: '14px', marginTop: '2px' }}>
+                      One
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Warning Callout */}
               <div 
                 style={{
                   background: 'rgba(255, 170, 0, 0.08)',
@@ -475,11 +439,10 @@ export default function QuizPage() {
               >
                 <AlertTriangle size={20} style={{ color: 'var(--c-yellow)', flexShrink: 0 }} />
                 <div style={{ fontSize: '12px', color: 'var(--fg)', lineHeight: 1.5 }}>
-                  Once the countdown timer begins, you cannot pause or restart. If time runs out, answers are automatically compiled and submitted.
+                  You cannot pause or restart the timer. When time runs out, your answers are submitted automatically.
                 </div>
               </div>
 
-              {/* Actions */}
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                 <button
                   onClick={handleStartQuiz}
@@ -487,13 +450,13 @@ export default function QuizPage() {
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
                   <Zap size={16} />
-                  <span>START TIMED ASSESSMENT</span>
+                  <span>START QUIZ</span>
                 </button>
                 <button
                   onClick={() => setQuizState('leaderboard')}
                   className="lb-btn-ghost lb-btn-lg"
                 >
-                  VIEW CURRENT RANKINGS
+                  VIEW LEADERBOARD
                 </button>
               </div>
             </div>
@@ -501,12 +464,8 @@ export default function QuizPage() {
         </section>
       )}
 
-      {/* =========================================================================
-         STATE 3: TIMED QUIZ RUNNER
-         ========================================================================= */}
       {quizState === 'runner' && (
         <section style={{ padding: '24px 40px', maxWidth: '920px', margin: '0 auto' }}>
-          {/* Top HUD Bar */}
           <div 
             style={{
               background: 'var(--bg-1)',
@@ -521,15 +480,14 @@ export default function QuizPage() {
             }}
           >
             <div>
-              <div className="lb-mono" style={{ fontSize: '10px', color: 'var(--fg-mute)', letterSpacing: '0.1em' }}>
-                // MODULE: {selectedQuiz.title.toUpperCase()}
+              <div className="lb-mono" style={{ fontSize: 12, color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
+                {selectedQuiz.title}
               </div>
               <div style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '16px', color: '#fff', marginTop: '2px' }}>
                 QUESTION {currentQuestionIndex + 1} OF {selectedQuiz.questions.length}
               </div>
             </div>
 
-            {/* Countdown Clock Display */}
             <div 
               style={{
                 display: 'flex',
@@ -538,7 +496,6 @@ export default function QuizPage() {
                 background: timeLeftSeconds <= 60 ? 'rgba(255, 59, 48, 0.2)' : 'var(--bg)',
                 border: `1px solid ${timeLeftSeconds <= 60 ? 'var(--c-red)' : 'var(--line-2)'}`,
                 padding: '8px 16px',
-                fontFamily: '"JetBrains Mono", monospace',
                 color: timeLeftSeconds <= 60 ? 'var(--c-red)' : 'var(--c-yellow)',
                 fontWeight: 800,
                 fontSize: '18px',
@@ -550,7 +507,6 @@ export default function QuizPage() {
             </div>
           </div>
 
-          {/* Question Navigator Palette */}
           <div 
             style={{
               background: 'var(--bg-1)',
@@ -563,8 +519,8 @@ export default function QuizPage() {
               flexWrap: 'wrap'
             }}
           >
-            <span className="lb-mono" style={{ fontSize: '10px', color: 'var(--fg-mute)', marginRight: '6px' }}>
-              ITEMS [{answeredCount}/{selectedQuiz.questions.length}]:
+            <span className="lb-mono" style={{ fontSize: 12, color: 'var(--fg-mute)', marginRight: '6px' }}>
+              Answered {answeredCount} of {selectedQuiz.questions.length}
             </span>
             {selectedQuiz.questions.map((q, idx) => {
               const isAnswered = answers[q.id] !== undefined;
@@ -580,7 +536,6 @@ export default function QuizPage() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontFamily: '"JetBrains Mono", monospace',
                     fontSize: '11px',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -596,16 +551,15 @@ export default function QuizPage() {
             })}
           </div>
 
-          {/* Active Question Box */}
-          <Brackets tag={`item_${currentQuestionIndex + 1}_of_${selectedQuiz.questions.length}`} accent="yellow">
+          <Brackets>
             <div style={{ padding: '24px 28px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-                <span className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-yellow)', letterSpacing: '0.1em' }}>
-                  VALUE: +{currentQuestion.marks} MARKS / -{selectedQuiz.negativeMarking} PENALTY
+                <span className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-yellow)', letterSpacing: '0.02em' }}>
+                  +{currentQuestion.marks} correct, -{selectedQuiz.negativeMarking} wrong
                 </span>
                 {answers[currentQuestion.id] !== undefined && (
                   <span className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-green)' }}>
-                    ✓ ANSWER RECORDED
+                    Answer saved
                   </span>
                 )}
               </div>
@@ -614,7 +568,6 @@ export default function QuizPage() {
                 {currentQuestion.text}
               </h2>
 
-              {/* Options Cards */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '28px' }}>
                 {currentQuestion.options.map((opt, optIdx) => {
                   const isSelected = answers[currentQuestion.id] === optIdx;
@@ -646,7 +599,6 @@ export default function QuizPage() {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          fontFamily: '"JetBrains Mono", monospace',
                           fontSize: '11px',
                           fontWeight: 800,
                           flexShrink: 0
@@ -662,7 +614,6 @@ export default function QuizPage() {
                 })}
               </div>
 
-              {/* Bottom Question Controls */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button
@@ -671,7 +622,7 @@ export default function QuizPage() {
                     className="lb-btn-ghost"
                     style={{ fontSize: '11px', padding: '8px 14px', opacity: currentQuestionIndex === 0 ? 0.4 : 1 }}
                   >
-                    ← PREVIOUS
+                    PREVIOUS
                   </button>
                   {answers[currentQuestion.id] !== undefined && (
                     <button
@@ -680,13 +631,12 @@ export default function QuizPage() {
                         background: 'none',
                         border: 'none',
                         color: 'var(--c-red)',
-                        fontFamily: '"JetBrains Mono", monospace',
                         fontSize: '11px',
                         cursor: 'pointer',
                         padding: '8px 12px'
                       }}
                     >
-                      CLEAR CHOICE
+                      Clear answer
                     </button>
                   )}
                 </div>
@@ -698,7 +648,7 @@ export default function QuizPage() {
                       className="lb-btn-primary"
                       style={{ fontSize: '11px', padding: '8px 18px' }}
                     >
-                      NEXT QUESTION →
+                      NEXT QUESTION
                     </button>
                   ) : (
                     <button
@@ -706,7 +656,7 @@ export default function QuizPage() {
                       className="lb-btn-primary"
                       style={{ fontSize: '11px', padding: '8px 18px', background: 'var(--c-green)', color: '#000' }}
                     >
-                      SUBMIT ASSESSMENT ✓
+                      SUBMIT QUIZ
                     </button>
                   )}
                 </div>
@@ -714,7 +664,6 @@ export default function QuizPage() {
             </div>
           </Brackets>
 
-          {/* Submit Confirmation Modal */}
           {showSubmitModal && (
             <div 
               style={{
@@ -730,15 +679,15 @@ export default function QuizPage() {
               }}
             >
               <div style={{ background: 'var(--bg-1)', border: '1px solid var(--c-yellow)', maxWidth: '440px', width: '100%', padding: '24px' }}>
-                <div className="lb-mono" style={{ color: 'var(--c-yellow)', fontSize: '11px', letterSpacing: '0.1em', marginBottom: '8px' }}>
-                  // CONFIRM FINAL SUBMISSION
+                <div className="lb-mono" style={{ color: 'var(--c-yellow)', fontSize: '11px', letterSpacing: '0.02em', marginBottom: '8px' }}>
+                  Submit quiz
                 </div>
                 <h3 style={{ fontFamily: '"Audiowide", sans-serif', color: '#fff', fontSize: '18px', margin: '0 0 12px' }}>
-                  Ready to calculate your score?
+                  Submit your answers?
                 </h3>
                 <p style={{ color: 'var(--fg-dim)', fontSize: '13px', lineHeight: 1.5, margin: '0 0 16px' }}>
-                  You have recorded answers for <b>{answeredCount} of {selectedQuiz.questions.length}</b> questions.
-                  Unanswered items receive 0 marks; incorrect answers incur a 1-mark penalty.
+                  You have answered <b>{answeredCount} of {selectedQuiz.questions.length}</b> questions.
+                  Unanswered questions get 0 marks and wrong answers lose 1 mark.
                 </p>
                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                   <button
@@ -746,14 +695,14 @@ export default function QuizPage() {
                     className="lb-btn-ghost"
                     style={{ fontSize: '11px', padding: '8px 14px' }}
                   >
-                    CONTINUE QUIZ
+                    KEEP GOING
                   </button>
                   <button
                     onClick={handleFinalSubmit}
                     className="lb-btn-primary"
                     style={{ fontSize: '11px', padding: '8px 16px', background: 'var(--c-green)', color: '#000' }}
                   >
-                    CONFIRM & SUBMIT
+                    SUBMIT
                   </button>
                 </div>
               </div>
@@ -762,12 +711,9 @@ export default function QuizPage() {
         </section>
       )}
 
-      {/* =========================================================================
-         STATE 4: RESULTS & REVIEW VIEW
-         ========================================================================= */}
       {quizState === 'results' && lastAttempt && (
         <section style={{ padding: '32px 40px', maxWidth: '880px', margin: '0 auto' }}>
-          <Brackets tag="evaluation_summary" accent="green">
+          <Brackets tag="Your result" accent="green">
             <div style={{ padding: '28px 32px' }}>
               <div style={{ textAlign: 'center', marginBottom: '32px' }}>
                 <div 
@@ -778,47 +724,45 @@ export default function QuizPage() {
                     display: 'inline-block',
                     padding: '4px 12px',
                     fontSize: '11px',
-                    letterSpacing: '0.12em',
+                    letterSpacing: '0.02em',
                     fontWeight: 700,
                     marginBottom: '12px'
                   }}
                 >
-                  ASSESSMENT COMPLETED
+                  Quiz completed
                 </div>
                 <h2 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '32px', color: '#fff', margin: '0 0 8px' }}>
                   SCORE: {lastAttempt.score} / {lastAttempt.totalPossible}
                 </h2>
                 <p style={{ color: 'var(--fg-dim)', fontSize: '13px' }}>
-                  Completed in {formatTimer(lastAttempt.timeTakenSeconds)} • Tie-breaker formula: higher score first, lower completion time second.
+                  Completed in {formatTimer(lastAttempt.timeTakenSeconds)}. Ties are broken by the faster time.
                 </p>
               </div>
 
-              {/* KPI Breakdown Matrix */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '32px' }}>
                 <div style={{ background: 'var(--bg)', border: '1px solid var(--line-2)', padding: '16px', textAlign: 'center' }}>
-                  <div className="lb-mono" style={{ fontSize: '10px', color: 'var(--fg-mute)' }}>CORRECT ITEMS (+4)</div>
+                  <div className="lb-mono" style={{ fontSize: 12, color: 'var(--fg-mute)' }}>Correct (+4)</div>
                   <div style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '24px', color: 'var(--c-green)', marginTop: '4px' }}>
                     {lastAttempt.correctCount}
                   </div>
                 </div>
                 <div style={{ background: 'var(--bg)', border: '1px solid var(--line-2)', padding: '16px', textAlign: 'center' }}>
-                  <div className="lb-mono" style={{ fontSize: '10px', color: 'var(--fg-mute)' }}>INCORRECT (-1 PENALTY)</div>
+                  <div className="lb-mono" style={{ fontSize: 12, color: 'var(--fg-mute)' }}>Wrong (-1)</div>
                   <div style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '24px', color: 'var(--c-red)', marginTop: '4px' }}>
                     {lastAttempt.incorrectCount}
                   </div>
                 </div>
                 <div style={{ background: 'var(--bg)', border: '1px solid var(--line-2)', padding: '16px', textAlign: 'center' }}>
-                  <div className="lb-mono" style={{ fontSize: '10px', color: 'var(--fg-mute)' }}>UNANSWERED (0)</div>
+                  <div className="lb-mono" style={{ fontSize: 12, color: 'var(--fg-mute)' }}>Unanswered (0)</div>
                   <div style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '24px', color: 'var(--fg-mute)', marginTop: '4px' }}>
                     {lastAttempt.unansweredCount}
                   </div>
                 </div>
               </div>
 
-              {/* Question By Question Explanations */}
               <div style={{ marginBottom: '32px' }}>
-                <div className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-yellow)', letterSpacing: '0.1em', marginBottom: '16px' }}>
-                  // TACTICAL BREAKDOWN & EXPLANATIONS
+                <div className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-yellow)', letterSpacing: '0.02em', marginBottom: '16px' }}>
+                  Answers and explanations
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -838,7 +782,7 @@ export default function QuizPage() {
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                           <span className="lb-mono" style={{ fontSize: '11px', color: 'var(--fg-mute)' }}>
-                            ITEM #{idx + 1}
+                            Question {idx + 1}
                           </span>
                           <span 
                             className="lb-mono"
@@ -848,7 +792,7 @@ export default function QuizPage() {
                               color: isCorrect ? 'var(--c-green)' : isUnanswered ? 'var(--fg-mute)' : 'var(--c-red)'
                             }}
                           >
-                            {isCorrect ? '+4 MARKS (CORRECT)' : isUnanswered ? '0 MARKS (SKIPPED)' : '-1 MARK (INCORRECT)'}
+                            {isCorrect ? '+4 marks' : isUnanswered ? 'Not answered' : '-1 mark'}
                           </span>
                         </div>
 
@@ -856,22 +800,22 @@ export default function QuizPage() {
                           {q.text}
                         </div>
 
-                        <div style={{ fontSize: '12px', fontFamily: '"JetBrains Mono", monospace', marginBottom: '6px' }}>
-                          <span style={{ color: 'var(--fg-mute)' }}>Your Answer: </span>
+                        <div style={{ fontSize: '12px', marginBottom: '6px' }}>
+                          <span style={{ color: 'var(--fg-mute)' }}>Your answer: </span>
                           <b style={{ color: isCorrect ? 'var(--c-green)' : 'var(--c-red)' }}>
-                            {userAns !== undefined ? q.options[userAns] : 'None (Unanswered)'}
+                            {userAns !== undefined ? q.options[userAns] : 'None'}
                           </b>
                         </div>
 
                         {!isCorrect && (
-                          <div style={{ fontSize: '12px', fontFamily: '"JetBrains Mono", monospace', marginBottom: '6px' }}>
-                            <span style={{ color: 'var(--fg-mute)' }}>Correct Answer: </span>
+                          <div style={{ fontSize: '12px', marginBottom: '6px' }}>
+                            <span style={{ color: 'var(--fg-mute)' }}>Correct answer: </span>
                             <b style={{ color: 'var(--c-green)' }}>{q.options[q.correctAnswerIndex]}</b>
                           </div>
                         )}
 
-                        <div style={{ fontSize: '12px', color: 'var(--fg-dim)', lineHeight: 1.5, marginTop: '8px', borderTop: '1px dashed var(--line-2)', paddingTop: '8px' }}>
-                          <span style={{ color: 'var(--c-cyan)', fontWeight: 600 }}>Debrief: </span>
+                        <div style={{ fontSize: '12px', color: 'var(--fg-dim)', lineHeight: 1.5, marginTop: '8px', borderTop: '1px solid var(--line-2)', paddingTop: '8px' }}>
+                          <span style={{ color: 'var(--c-yellow)', fontWeight: 600 }}>Why: </span>
                           {q.explanation}
                         </div>
                       </div>
@@ -880,7 +824,6 @@ export default function QuizPage() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                 <button
                   onClick={() => setQuizState('leaderboard')}
@@ -888,14 +831,14 @@ export default function QuizPage() {
                   style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px', fontSize: '11px' }}
                 >
                   <Trophy size={14} />
-                  <span>VIEW TOURNAMENT LEADERBOARD</span>
+                  <span>VIEW LEADERBOARD</span>
                 </button>
                 <button
                   onClick={() => setQuizState('catalog')}
                   className="lb-btn-ghost"
                   style={{ padding: '10px 18px', fontSize: '11px' }}
                 >
-                  RETURN TO ALL QUIZZES
+                  ALL QUIZZES
                 </button>
               </div>
             </div>
@@ -903,15 +846,12 @@ export default function QuizPage() {
         </section>
       )}
 
-      {/* =========================================================================
-         STATE 5: LEADERBOARD VIEW
-         ========================================================================= */}
       {quizState === 'leaderboard' && (
         <section style={{ padding: '32px 40px', maxWidth: '960px', margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <div className="lb-mono" style={{ fontSize: '10px', color: 'var(--c-cyan)', letterSpacing: '0.12em' }}>
-                // SECTION 13 // RANKINGS MATRIX
+              <div className="lb-mono" style={{ fontSize: 12, color: 'var(--c-yellow)', letterSpacing: '0.02em' }}>
+                Leaderboard
               </div>
               <h2 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '24px', color: '#fff', margin: '4px 0 0' }}>
                 {selectedQuiz.title}
@@ -923,26 +863,33 @@ export default function QuizPage() {
               className="lb-btn-ghost"
               style={{ fontSize: '11px', padding: '8px 14px' }}
             >
-              ← RETURN TO QUIZZES
+              ALL QUIZZES
             </button>
           </div>
 
-          <Brackets tag="leaderboard_table" accent="blue">
+          <Brackets accent="blue">
             <div style={{ padding: '20px', overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontFamily: '"JetBrains Mono", monospace', fontSize: '12px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '12px' }}>
                 <thead>
                   <tr style={{ borderBottom: '2px solid var(--line-2)', color: 'var(--fg-mute)', fontSize: '11px' }}>
-                    <th style={{ padding: '12px 14px' }}>RANK</th>
-                    <th style={{ padding: '12px 14px' }}>CHALLENGER</th>
-                    <th style={{ padding: '12px 14px' }}>SCORE (MAX {selectedQuiz.totalMarks})</th>
-                    <th style={{ padding: '12px 14px' }}>COMPLETION TIME</th>
-                    <th style={{ padding: '12px 14px' }}>STATUS</th>
+                    <th style={{ padding: '12px 14px' }}>Rank</th>
+                    <th style={{ padding: '12px 14px' }}>Player</th>
+                    <th style={{ padding: '12px 14px' }}>Score (out of {selectedQuiz.totalMarks})</th>
+                    <th style={{ padding: '12px 14px' }}>Time</th>
+                    <th style={{ padding: '12px 14px' }}>Status</th>
                   </tr>
                 </thead>
                 <tbody>
+                  {currentQuizLeaderboard.length === 0 && (
+                    <tr>
+                      <td colSpan={5} style={{ padding: '24px 14px', color: 'var(--fg-mute)' }}>
+                        No attempts yet.
+                      </td>
+                    </tr>
+                  )}
                   {currentQuizLeaderboard.map((item, idx) => {
                     const isUserRow = item.userEmail === user?.email;
-                    const rankColor = idx === 0 ? 'var(--c-yellow)' : idx === 1 ? 'var(--c-cyan)' : idx === 2 ? 'var(--c-orange)' : '#fff';
+                    const rankColor = idx === 0 ? 'var(--c-yellow)' : idx === 1 ? 'var(--c-yellow)' : idx === 2 ? 'var(--c-orange)' : '#fff';
 
                     return (
                       <tr
@@ -957,16 +904,18 @@ export default function QuizPage() {
                         </td>
                         <td style={{ padding: '14px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <img
-                              src={item.userAvatar}
-                              alt={item.userName}
-                              style={{ width: '28px', height: '28px', borderRadius: '2px', objectFit: 'cover' }}
-                            />
+                            {item.userAvatar && (
+                              <img
+                                src={item.userAvatar}
+                                alt=""
+                                style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover' }}
+                              />
+                            )}
                             <div>
                               <div style={{ fontWeight: 700, color: '#fff' }}>
-                                {item.userName} {isUserRow && <span style={{ color: 'var(--c-yellow)', fontSize: '10px' }}>(YOU)</span>}
+                                {item.userName} {isUserRow && <span style={{ color: 'var(--c-yellow)', fontSize: 12 }}>(YOU)</span>}
                               </div>
-                              <div style={{ fontSize: '10px', color: 'var(--fg-mute)' }}>
+                              <div style={{ fontSize: 12, color: 'var(--fg-mute)' }}>
                                 {item.userEmail}
                               </div>
                             </div>
@@ -975,7 +924,7 @@ export default function QuizPage() {
                         <td style={{ padding: '14px', fontWeight: 800, fontSize: '15px', color: 'var(--c-green)' }}>
                           {item.score}
                         </td>
-                        <td style={{ padding: '14px', color: 'var(--c-cyan)' }}>
+                        <td style={{ padding: '14px', color: 'var(--c-yellow)' }}>
                           {formatTimer(item.timeTakenSeconds)}
                         </td>
                         <td style={{ padding: '14px' }}>
@@ -986,7 +935,7 @@ export default function QuizPage() {
                               color: 'var(--c-green)',
                               border: '1px solid var(--c-green)',
                               padding: '2px 8px',
-                              fontSize: '9px',
+                              fontSize: 12,
                               fontWeight: 700
                             }}
                           >

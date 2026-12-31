@@ -1802,7 +1802,7 @@ export default function EventCertificateWizard({
                 activeSignatories.map((signatory) => (
                   <Card
                     key={signatory.id}
-                    className={`cursor-pointer transition-all hover:shadow-md ${
+                    className={`cursor-pointer transition-all ${
                       primarySignatoryId === signatory.id
                         ? 'border-blue-300 ring-2 ring-blue-500 dark:border-blue-700'
                         : 'border-gray-200 dark:border-gray-700'
@@ -1912,7 +1912,7 @@ export default function EventCertificateWizard({
               {activeSignatories.map((signatory) => (
                 <Card
                   key={signatory.id}
-                  className={`cursor-pointer transition-all hover:shadow-md ${
+                  className={`cursor-pointer transition-all ${
                     facultySignatoryId === signatory.id
                       ? 'border-blue-300 ring-2 ring-blue-500 dark:border-blue-700'
                       : 'border-gray-200 dark:border-gray-700'
@@ -2194,7 +2194,7 @@ export default function EventCertificateWizard({
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-900/10">
             <div className="flex gap-2">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-              <p className="text-amber-800 dark:text-amber-300">
+              <p className="text-amber-800 dark:text-fg">
                 Generating {currentRecipientCount} certificates may take a few minutes. Please do not close this page during generation.
               </p>
             </div>
@@ -2266,7 +2266,7 @@ export default function EventCertificateWizard({
                   <p className="font-medium">Skipped recipients</p>
                   <ul className="mt-2 space-y-1">
                     {generationSummary.errors.slice(0, 5).map((error) => (
-                      <li key={`${error.email}-${error.reason}`}>{error.name} ({error.email}) — {error.reason}</li>
+                      <li key={`${error.email}-${error.reason}`}>{error.name} ({error.email}): {error.reason}</li>
                     ))}
                     {generationSummary.errors.length > 5 && (
                       <li>...and {generationSummary.errors.length - 5} more</li>
@@ -2369,7 +2369,7 @@ export default function EventCertificateWizard({
                   </tr>
                 ) : (
                   filteredCerts.map((certificate) => (
-                    <tr key={certificate.certId} className="transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                    <tr key={certificate.certId} className="transition-colors hover:bg-surface-2 dark:hover:bg-gray-800/50">
                       <td className="p-3">
                         <input
                           type="checkbox"

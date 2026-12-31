@@ -52,7 +52,7 @@ function buildLinkedInCertUrl(cert: VerifiedCertificate): string {
   const params = new URLSearchParams({
     startTask: 'CERTIFICATION_NAME',
     name: cert.eventName
-      ? `${cert.eventName} — ${cert.type.charAt(0) + cert.type.slice(1).toLowerCase()} Certificate`
+      ? `${cert.eventName}: ${cert.type.charAt(0) + cert.type.slice(1).toLowerCase()} Certificate`
       : `Tesseract ${cert.type.charAt(0) + cert.type.slice(1).toLowerCase()} Certificate`,
     organizationName: 'Tesseract IITM BS',
     certId: cert.certId,
@@ -161,29 +161,23 @@ export default function VerifyCertificatePage() {
 
       <section className="lb-hero">
         <div className="lb-hero-left">
-          <div className="lb-kicker">// certificate.verify</div>
           <h1 className="lb-headline">
-            <span className="lb-h-line">PROOF OF</span>
-            <span className="lb-h-line lb-h-accent">AUTHENTICITY.</span>
+            <span className="lb-h-line">VERIFY A</span>
+            <span className="lb-h-line lb-h-accent">CERTIFICATE</span>
           </h1>
           <p className="lb-sub">
             Scan a certificate&apos;s QR code or enter its 12-character ID below to confirm it was
             genuinely issued by Tesseract and has not been revoked.
           </p>
-          <div className="flex flex-wrap gap-3 mt-2">
-            <MetaChip label="STATUS" value={enabled ? 'live' : 'disabled'} accent={enabled ? 'green' : 'red'} />
-            <MetaChip label="FORMAT" value="ABCD-EFGH-IJKL" accent="yellow" />
-            <MetaChip label="ISSUED_BY" value="tesseract" accent="purple" />
-          </div>
         </div>
 
         <div className="lb-hero-right" style={{ flexDirection: 'column', minHeight: 'auto', alignItems: 'stretch', gap: 16 }}>
-          <Brackets tag="verify.lookup" accent={enabled ? 'yellow' : 'red'}>
+          <Brackets tag="Look up a certificate" accent={enabled ? 'yellow' : 'red'}>
             <div className="flex flex-col gap-3 py-2">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4" style={{ color: enabled ? 'var(--c-yellow)' : 'var(--c-red)' }} />
-                  <span className="lb-mono text-xs" style={{ letterSpacing: '0.1em' }}>
+                  <span className="lb-mono text-xs" style={{ letterSpacing: '0.02em' }}>
                     {enabled ? 'CERTIFICATE LOOKUP' : 'VERIFICATION DISABLED'}
                   </span>
                 </div>
@@ -205,7 +199,7 @@ export default function VerifyCertificatePage() {
                     <label htmlFor="verify-cert-id-input" className="t-label">CERTIFICATE ID</label>
                     <input
                       id="verify-cert-id-input"
-                      className="t-input font-mono uppercase tracking-wider"
+                      className="t-input font-mono uppercase tracking-normal"
                       value={code}
                       onChange={(e) => setCode(e.target.value)}
                       placeholder="ABCD-EFGH-IJKL"
@@ -241,12 +235,12 @@ export default function VerifyCertificatePage() {
           </Brackets>
 
           {normalizedRouteId && loading && (
-            <Brackets tag="result · verifying" accent="yellow">
+            <Brackets accent="yellow">
               <div className="flex items-center gap-3 py-4">
                 <Loader2 className="h-5 w-5 animate-spin shrink-0" style={{ color: 'var(--c-yellow)' }} />
                 <div>
-                  <div className="lb-mono text-xs" style={{ letterSpacing: '0.1em' }}>
-                    CHECKING REGISTRY
+                  <div className="lb-mono text-xs" style={{ letterSpacing: '0.02em' }}>
+                    Checking certificate
                   </div>
                   <code className="lb-mono text-xs" style={{ color: 'var(--fg-mute)' }}>
                     {normalizedRouteId}
@@ -257,21 +251,21 @@ export default function VerifyCertificatePage() {
           )}
 
           {normalizedRouteId && !loading && result && result.valid && (
-            <Brackets tag="result · authentic" accent="green">
+            <Brackets tag="Valid certificate" accent="green">
               <div className="flex flex-col gap-4 py-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: 'var(--c-green)' }} />
-                    <span className="lb-mono text-xs font-semibold" style={{ color: 'var(--c-green)', letterSpacing: '0.12em' }}>
+                    <span className="lb-mono text-xs font-semibold" style={{ color: 'var(--c-green)', letterSpacing: '0.02em' }}>
                       VERIFIED &amp; AUTHENTIC
                     </span>
                   </div>
                   <span
-                    className="lb-mono text-[10px] px-2 py-0.5"
+                    className="lb-mono text-xs px-2 py-0.5"
                     style={{
                       border: '1px solid var(--c-green)',
                       color: 'var(--c-green)',
-                      letterSpacing: '0.12em',
+                      letterSpacing: '0.02em',
                     }}
                   >
                     {result.type}
@@ -279,7 +273,7 @@ export default function VerifyCertificatePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <div className="lb-mono text-[10px]" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
+                  <div className="lb-mono text-xs" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
                     AWARDED TO
                   </div>
                   <div className="font-display uppercase text-2xl leading-tight" style={{ letterSpacing: '0.03em' }}>
@@ -296,10 +290,10 @@ export default function VerifyCertificatePage() {
                 {(result.position || result.domain) && (
                   <div className="flex flex-wrap gap-2">
                     {result.position && (
-                      <MetaChip label="POSITION" value={result.position} accent="yellow" />
+                      <MetaChip label="Position" value={result.position} accent="yellow" />
                     )}
                     {result.domain && (
-                      <MetaChip label="DOMAIN" value={result.domain} accent="purple" />
+                      <MetaChip label="Domain" value={result.domain} accent="purple" />
                     )}
                   </div>
                 )}
@@ -312,15 +306,15 @@ export default function VerifyCertificatePage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
                   <div>
-                    <div className="lb-mono text-[10px] mb-0.5" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
+                    <div className="lb-mono text-xs mb-0.5" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
                       CERTIFICATE ID
                     </div>
-                    <code className="lb-mono text-sm font-semibold" style={{ color: 'var(--c-yellow)', letterSpacing: '0.08em' }}>
+                    <code className="lb-mono text-sm font-semibold" style={{ color: 'var(--c-yellow)', letterSpacing: '0.02em' }}>
                       {result.certId}
                     </code>
                   </div>
                   <div>
-                    <div className="lb-mono text-[10px] mb-0.5" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
+                    <div className="lb-mono text-xs mb-0.5" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
                       ISSUED ON
                     </div>
                     <div className="flex items-center gap-1.5" style={{ color: 'var(--fg-dim)' }}>
@@ -330,7 +324,7 @@ export default function VerifyCertificatePage() {
                   </div>
                   {result.signatoryName && (
                     <div>
-                      <div className="lb-mono text-[10px] mb-0.5" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
+                      <div className="lb-mono text-xs mb-0.5" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
                         SIGNATORY
                       </div>
                       <div className="flex items-center gap-1.5" style={{ color: 'var(--fg-dim)' }}>
@@ -344,7 +338,7 @@ export default function VerifyCertificatePage() {
                   )}
                   {result.facultyName && (
                     <div>
-                      <div className="lb-mono text-[10px] mb-0.5" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
+                      <div className="lb-mono text-xs mb-0.5" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
                         FACULTY COORDINATOR
                       </div>
                       <div style={{ color: 'var(--fg-dim)' }}>
@@ -356,7 +350,7 @@ export default function VerifyCertificatePage() {
                 </div>
 
                 {typeof result.viewCount === 'number' && (
-                  <div className="flex items-center gap-1.5 lb-mono text-[10px]" style={{ color: 'var(--fg-mute)', letterSpacing: '0.1em' }}>
+                  <div className="flex items-center gap-1.5 lb-mono text-xs" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
                     <Eye className="h-3 w-3" />
                     VERIFIED {result.viewCount} TIME{result.viewCount === 1 ? '' : 'S'}
                   </div>
@@ -401,21 +395,21 @@ export default function VerifyCertificatePage() {
           )}
 
           {normalizedRouteId && !loading && result && !result.valid && result.reason === 'revoked' && (
-            <Brackets tag="result · revoked" accent="red">
+            <Brackets accent="red">
               <div className="flex flex-col gap-3 py-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <XCircle className="h-5 w-5 shrink-0" style={{ color: 'var(--c-red)' }} />
-                    <span className="lb-mono text-xs font-semibold" style={{ color: 'var(--c-red)', letterSpacing: '0.12em' }}>
+                    <span className="lb-mono text-xs font-semibold" style={{ color: 'var(--c-red)', letterSpacing: '0.02em' }}>
                       CERTIFICATE REVOKED
                     </span>
                   </div>
                   {result.adminView && (
-                    <MetaChip label="VIEW" value="admin" accent="purple" />
+                    <MetaChip label="View" value="admin" accent="purple" />
                   )}
                 </div>
 
-                <code className="lb-mono text-sm" style={{ color: 'var(--c-red)', letterSpacing: '0.1em' }}>
+                <code className="lb-mono text-sm" style={{ color: 'var(--c-red)', letterSpacing: '0.02em' }}>
                   {result.certId || normalizedRouteId}
                 </code>
 
@@ -425,7 +419,7 @@ export default function VerifyCertificatePage() {
 
                 {result.revokedReason && (
                   <div className="rounded border border-red-500/30 bg-red-500/10 p-3 text-xs" style={{ color: 'var(--c-red)' }}>
-                    <span className="lb-mono text-[10px] block mb-1" style={{ letterSpacing: '0.1em' }}>
+                    <span className="lb-mono text-xs block mb-1" style={{ letterSpacing: '0.02em' }}>
                       REASON
                     </span>
                     {result.revokedReason}
@@ -433,14 +427,14 @@ export default function VerifyCertificatePage() {
                 )}
 
                 {result.revokedAt && (
-                  <div className="lb-mono text-[10px]" style={{ color: 'var(--fg-mute)', letterSpacing: '0.1em' }}>
+                  <div className="lb-mono text-xs" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
                     REVOKED ON {formatIssuedDate(result.revokedAt).toUpperCase()}
                   </div>
                 )}
 
                 {result.adminView && (result.recipientName || result.eventName) && (
                   <div className="rounded border border-purple-500/30 bg-purple-500/10 p-3 text-xs space-y-1">
-                    <div className="lb-mono text-[10px]" style={{ color: 'var(--c-purple)', letterSpacing: '0.1em' }}>
+                    <div className="lb-mono text-xs" style={{ color: 'var(--c-purple)', letterSpacing: '0.02em' }}>
                       ADMIN-ONLY DETAILS (HIDDEN FROM PUBLIC)
                     </div>
                     {result.recipientName && (
@@ -459,31 +453,31 @@ export default function VerifyCertificatePage() {
           )}
 
           {normalizedRouteId && !loading && result && !result.valid && result.reason === 'not_found' && (
-            <Brackets tag="result · not found" accent="red">
+            <Brackets accent="red">
               <div className="flex flex-col gap-2 py-2">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-5 w-5 shrink-0" style={{ color: 'var(--c-red)' }} />
-                  <span className="lb-mono text-xs font-semibold" style={{ color: 'var(--c-red)', letterSpacing: '0.12em' }}>
+                  <span className="lb-mono text-xs font-semibold" style={{ color: 'var(--c-red)', letterSpacing: '0.02em' }}>
                     CERTIFICATE NOT FOUND
                   </span>
                 </div>
-                <code className="lb-mono text-sm" style={{ color: 'var(--c-yellow)', letterSpacing: '0.1em' }}>
+                <code className="lb-mono text-sm" style={{ color: 'var(--c-yellow)', letterSpacing: '0.02em' }}>
                   {normalizedRouteId}
                 </code>
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--fg-dim)' }}>
-                  We could not find a certificate with this ID in the Tesseract registry. Double-check
-                  the code printed on the certificate — it may be mistyped or not issued by Tesseract.
+                  We could not find a certificate with this ID. Check
+                  the code printed on the certificate. It may be mistyped or not issued by Tesseract.
                 </p>
               </div>
             </Brackets>
           )}
 
           {normalizedRouteId && !loading && result && !result.valid && result.reason === 'invalid_id' && (
-            <Brackets tag="result · invalid" accent="orange">
+            <Brackets accent="orange">
               <div className="flex flex-col gap-2 py-2">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-5 w-5 shrink-0" style={{ color: 'var(--c-orange)' }} />
-                  <span className="lb-mono text-xs font-semibold" style={{ color: 'var(--c-orange)', letterSpacing: '0.12em' }}>
+                  <span className="lb-mono text-xs font-semibold" style={{ color: 'var(--c-orange)', letterSpacing: '0.02em' }}>
                     INVALID CERTIFICATE ID FORMAT
                   </span>
                 </div>
@@ -495,12 +489,12 @@ export default function VerifyCertificatePage() {
           )}
 
           {normalizedRouteId && !loading && result && !result.valid && (result.reason === 'rate_limited' || result.reason === 'server_error') && (
-            <Brackets tag="result · error" accent="orange">
+            <Brackets accent="orange">
               <div className="flex flex-col gap-3 py-2">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-5 w-5 shrink-0" style={{ color: 'var(--c-orange)' }} />
-                  <span className="lb-mono text-xs font-semibold" style={{ color: 'var(--c-orange)', letterSpacing: '0.12em' }}>
-                    {result.reason === 'rate_limited' ? 'TOO MANY REQUESTS' : 'VERIFICATION UNAVAILABLE'}
+                  <span className="lb-mono text-xs font-semibold" style={{ color: 'var(--c-orange)', letterSpacing: '0.02em' }}>
+                    {result.reason === 'rate_limited' ? 'Too many requests' : 'Verification unavailable'}
                   </span>
                 </div>
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--fg-dim)' }}>
@@ -519,8 +513,8 @@ export default function VerifyCertificatePage() {
             </Brackets>
           )}
 
-          <Link to="/" className="lb-mono text-xs self-start mt-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.1em' }}>
-            ← back to landing
+          <Link to="/" className="lb-mono text-xs self-start mt-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
+            Back to home
           </Link>
         </div>
       </section>

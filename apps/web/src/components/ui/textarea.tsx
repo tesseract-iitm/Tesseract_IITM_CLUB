@@ -9,7 +9,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         ref={ref}
         className={cn(
-          // Base — token-driven. See DESIGN_SYSTEM.md §6.
+          // Base — token-driven.
           'flex min-h-[96px] w-full bg-surface-3 px-3.5 py-2.5 text-sm text-fg font-mono leading-relaxed',
           'border border-edge-default placeholder:text-fg-faint',
           'transition-colors duration-150 resize-y',

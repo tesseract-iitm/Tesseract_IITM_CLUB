@@ -78,7 +78,7 @@ function CollapsibleSection({
   return (
     <Card className={isOpen ? 'border-amber-200' : ''}>
       <CardHeader 
-        className="cursor-pointer hover:bg-amber-50/50 transition-colors"
+        className="cursor-pointer hover:bg-amber-50 transition-colors"
         onClick={() => setIsOpen(!isOpen)}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -417,7 +417,7 @@ export default function CreateEvent() {
                   name="title"
                   value={form.title}
                   onChange={handleChange}
-                  placeholder="e.g., DSA Bootcamp 2026"
+                  placeholder="e.g., BGMI Cup 2026"
                   required
                 />
               </div>
@@ -540,7 +540,7 @@ export default function CreateEvent() {
         </Card>
 
         {/* Registration Timeline */}
-        <Card className="border-amber-200 bg-amber-50/50">
+        <Card className="border-amber-200 bg-amber-50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Clock className="h-5 w-5 text-amber-600" />
@@ -575,7 +575,7 @@ export default function CreateEvent() {
             </div>
             
             {/* Late Registration Toggle */}
-            <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-100/50 p-4">
+            <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-100 p-4">
               <div className="space-y-0.5">
                 <label htmlFor="allowLateRegistration" className="text-sm font-medium text-gray-700 dark:text-zinc-300 cursor-pointer">
                   Allow Late Registration
@@ -598,7 +598,7 @@ export default function CreateEvent() {
             </div>
 
             {/* Team Registration Toggle */}
-            <div className="rounded-lg border border-amber-200 bg-amber-100/50 p-4 space-y-4">
+            <div className="rounded-lg border border-amber-200 bg-amber-100 p-4 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <label htmlFor="teamRegistration" className="text-sm font-medium text-gray-700 dark:text-zinc-300 flex items-center gap-2 cursor-pointer">
@@ -655,7 +655,7 @@ export default function CreateEvent() {
                             }))}
                             className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${
                               form.teamMinSize === preset.min && form.teamMaxSize === preset.max
-                                ? 'bg-amber-500 text-white border-amber-500'
+                                ? 'bg-amber-500 text-black border-amber-500'
                                 : 'bg-white dark:bg-surface-1 text-gray-700 dark:text-zinc-300 border-gray-300 dark:border-zinc-700 hover:border-amber-400 hover:bg-amber-50'
                             }`}
                           >
@@ -725,18 +725,18 @@ export default function CreateEvent() {
               Extra Registration Fields
             </CardTitle>
             <CardDescription>
-              Add extra fields required at registration time (for example: GitHub URL, Hackathon Team Name, Resume Link).
+              Add extra fields required at registration time (for example: in-game ID, team name, Discord username).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {registrationFields.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50/60 p-4 text-sm text-amber-800">
+              <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-sm text-amber-800">
                 No extra fields configured. Users will register directly without a popup form.
               </div>
             ) : (
               <div className="space-y-4">
                 {registrationFields.map((field, index) => (
-                  <div key={field.id} className="rounded-lg border border-amber-200 p-4 space-y-4 bg-amber-50/30">
+                  <div key={field.id} className="rounded-lg border border-amber-200 p-4 space-y-4 bg-amber-50">
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-semibold text-amber-900">Field {index + 1}</p>
                       <Button

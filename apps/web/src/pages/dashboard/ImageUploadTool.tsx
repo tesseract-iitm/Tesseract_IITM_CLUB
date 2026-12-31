@@ -179,7 +179,7 @@ export default function ImageUploadTool() {
             className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all ${
               dragActive 
                 ? 'border-amber-500 bg-amber-50' 
-                : 'border-gray-300 dark:border-zinc-700 hover:border-amber-400 hover:bg-amber-50/50'
+                : 'border-gray-300 dark:border-zinc-700 hover:border-amber-400 hover:bg-amber-50'
             } ${uploading ? 'pointer-events-none opacity-60' : 'cursor-pointer'}`}
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}

@@ -62,9 +62,9 @@ export default function GameDetailPage() {
       <PageShell>
         <Header />
         <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40 }}>
-          <Brackets tag="loading" accent="green" style={{ padding: 36 }}>
-            <p className="lb-mono ts-blink" style={{ fontSize: '11px', color: 'var(--c-green)' }}>
-              {'>'} loading game...
+          <Brackets accent="green" style={{ padding: 36 }}>
+            <p className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-green)' }}>
+              Loading game...
             </p>
           </Brackets>
         </div>
@@ -78,13 +78,13 @@ export default function GameDetailPage() {
       <PageShell>
         <Header />
         <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40 }}>
-          <Brackets tag="error_404" accent="red" style={{ padding: 48, textAlign: 'center', maxWidth: 400 }}>
+          <Brackets accent="red" style={{ padding: 48, textAlign: 'center', maxWidth: 400 }}>
             <h2 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '48px', marginBottom: 16, color: 'var(--c-red)' }}>404</h2>
             <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.55)', marginBottom: 24 }}>
-              {gameQuery.error instanceof Error ? gameQuery.error.message : 'Game not found in the Tesseract catalog.'}
+              {gameQuery.error instanceof Error ? gameQuery.error.message : 'This game does not exist.'}
             </p>
             <Link to="/games" className="lb-btn-primary" style={{ textDecoration: 'none' }}>
-              ← BACK TO GAMES
+              BACK TO GAMES
             </Link>
           </Brackets>
         </div>
@@ -113,7 +113,7 @@ export default function GameDetailPage() {
           style={{
             fontSize: '11px',
             color: 'rgba(255,255,255,0.4)',
-            letterSpacing: '0.12em',
+            letterSpacing: '0.02em',
             textDecoration: 'none',
             display: 'inline-flex',
             alignItems: 'center',
@@ -121,7 +121,7 @@ export default function GameDetailPage() {
             marginBottom: 32,
           }}
         >
-          ← BACK TO GAMES
+          Back to games
         </Link>
 
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'clamp(20px, 4vw, 48px)', flexWrap: 'wrap' }}>
@@ -134,22 +134,13 @@ export default function GameDetailPage() {
               flexShrink: 0,
               position: 'relative',
               border: '1px solid rgba(255,255,255,0.1)',
-              background: 'linear-gradient(135deg, rgba(255,255,255,0.04), transparent)',
+              background: 'var(--bg-2)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               overflow: 'hidden',
             }}
           >
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                backgroundImage:
-                  'repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 1px, transparent 0, transparent 50%)',
-                backgroundSize: '10px 10px',
-              }}
-            />
             <span
               style={{
                 fontFamily: '"Audiowide", sans-serif',
@@ -165,8 +156,8 @@ export default function GameDetailPage() {
           </motion.div>
 
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="lb-mono" style={{ fontSize: '10px', color: `var(--c-${game.accent})`, letterSpacing: '0.15em', marginBottom: 12 }}>
-              #{game.category}
+            <div className="lb-mono" style={{ fontSize: 12, color: `var(--c-${game.accent})`, letterSpacing: '0.02em', marginBottom: 12 }}>
+              {game.category.charAt(0).toUpperCase() + game.category.slice(1)}
             </div>
             <h1 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: 'clamp(26px, 5vw, 40px)', letterSpacing: '0.04em', marginBottom: 16 }}>
               {game.title}
@@ -183,8 +174,8 @@ export default function GameDetailPage() {
               </span>
               {game.live > 0 && (
                 <span style={{ color: 'var(--c-green)' }}>
-                  <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: 'var(--c-green)', marginRight: 6, boxShadow: '0 0 6px var(--c-green)', verticalAlign: 'middle' }} />
-                  {game.live} live now
+                  <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: 'var(--c-green)', marginRight: 6, verticalAlign: 'middle' }} />
+                  {game.live} playing now
                 </span>
               )}
             </div>
@@ -192,7 +183,7 @@ export default function GameDetailPage() {
               <div
                 className="lb-mono"
                 style={{
-                  fontSize: '10px',
+                  fontSize: 12,
                   color: 'var(--c-yellow)',
                   border: '1px solid rgba(255,217,59,0.3)',
                   padding: '4px 8px',
@@ -200,7 +191,7 @@ export default function GameDetailPage() {
                   display: 'inline-block',
                 }}
               >
-                BACKEND PENDING
+                Coming soon
               </div>
             )}
             {playError && (
@@ -215,10 +206,10 @@ export default function GameDetailPage() {
                 whileTap={{ scale: 0.97, x: 1, y: 1 }}
                 disabled={!game.backendReady}
               >
-                PLAY ▶
+                PLAY
               </motion.button>
               <Link to="/leaderboard" className="lb-btn-ghost lb-btn-lg" style={{ textDecoration: 'none' }}>
-                VIEW RANKS
+                LEADERBOARD
               </Link>
             </div>
           </div>
@@ -226,16 +217,16 @@ export default function GameDetailPage() {
       </section>
 
       <section style={{ padding: 'clamp(28px, 4vw, 48px) clamp(18px, 4vw, 56px) clamp(48px, 7vw, 80px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24, position: 'relative', zIndex: 2 }}>
-        <Brackets tag="rules" accent={game.accent}>
+        <Brackets accent={game.accent}>
           <div style={{ padding: 8 }}>
-            <h2 className="lb-mono" style={{ fontSize: '12px', letterSpacing: '0.15em', color: 'rgba(255,255,255,0.5)', marginBottom: 20 }}>
-              GAME RULES
+            <h2 className="lb-mono" style={{ fontSize: '12px', letterSpacing: '0.02em', color: 'rgba(255,255,255,0.5)', marginBottom: 20 }}>
+              How to play
             </h2>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
               {game.rules.map((rule, i) => (
                 <li key={rule} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                  <span className="lb-mono" style={{ fontSize: '10px', color: `var(--c-${game.accent})`, flexShrink: 0, paddingTop: 3 }}>
-                    {String(i + 1).padStart(2, '0')}
+                  <span className="lb-mono" style={{ fontSize: 12, color: `var(--c-${game.accent})`, flexShrink: 0, paddingTop: 3 }}>
+                    {i + 1}
                   </span>
                   <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', lineHeight: 1.6 }}>{rule}</span>
                 </li>
@@ -244,29 +235,28 @@ export default function GameDetailPage() {
           </div>
         </Brackets>
 
-        <Brackets tag="leaderboard · this game" accent="yellow">
+        <Brackets>
           <div style={{ padding: '8px 0' }}>
-            <h2 className="lb-mono" style={{ fontSize: '12px', letterSpacing: '0.15em', color: 'rgba(255,255,255,0.5)', marginBottom: 20, padding: '0 8px' }}>
-              TOP PLAYERS
+            <h2 className="lb-mono" style={{ fontSize: '12px', letterSpacing: '0.02em', color: 'rgba(255,255,255,0.5)', marginBottom: 20, padding: '0 8px' }}>
+              Top players
             </h2>
 
             {!game.backendReady ? (
               <div style={{ padding: '26px 20px', textAlign: 'center' }}>
                 <p className="lb-mono" style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', lineHeight: 1.8 }}>
-                  backend for this game is pending
+                  This game is not available yet.
                 </p>
               </div>
             ) : leaderboardQuery.isLoading ? (
               <div style={{ padding: '26px 20px', textAlign: 'center' }}>
-                <p className="lb-mono ts-blink" style={{ fontSize: '11px', color: 'var(--c-green)' }}>
-                  {'>'} loading leaderboard...
+                <p className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-green)' }}>
+                  Loading leaderboard...
                 </p>
               </div>
             ) : leaderboard.length === 0 ? (
               <div style={{ padding: '26px 20px', textAlign: 'center' }}>
                 <p className="lb-mono" style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', lineHeight: 1.8 }}>
-                  no sessions yet<br />
-                  <span style={{ color: 'var(--c-yellow)', opacity: 0.8 }}>be the first to play.</span>
+                  No one has played yet.
                 </p>
               </div>
             ) : (
@@ -284,11 +274,11 @@ export default function GameDetailPage() {
                     }}
                   >
                     <span className="lb-mono" style={{ color: 'var(--c-yellow)', fontSize: '11px' }}>
-                      {String(entry.rank).padStart(2, '0')}
+                      {entry.rank}
                     </span>
                     <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.8)' }}>{entry.user.name}</span>
                     <span className="lb-mono" style={{ fontSize: '11px', color: 'rgba(255,255,255,0.6)' }}>
-                      {entry.sessions} runs
+                      {entry.sessions} {entry.sessions === 1 ? 'play' : 'plays'}
                     </span>
                   </div>
                 ))}
