@@ -99,7 +99,7 @@ export default function HomePage() {
             ) : (
               <>
                 <Link to="/join" className="lb-btn-primary lb-btn-lg">▶ JOIN TESSERACT</Link>
-                <Link to="/about" className="lb-btn-ghost lb-btn-lg">{'// read more'}</Link>
+                <Link to="/games" className="lb-btn-ghost lb-btn-lg">{'// browse games'}</Link>
               </>
             )}
           </div>

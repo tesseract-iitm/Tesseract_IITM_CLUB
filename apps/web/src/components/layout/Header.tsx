@@ -16,8 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: '[02] events', href: '/events' },
   { label: '[03] quiz',   href: '/quiz', aliases: ['/quizzes'] },
   { label: '[04] team',   href: '/members', aliases: ['/team'] },
-  { label: '[05] about',  href: '/about' },
-  { label: '[06] recruitment', href: '/recruitment', static: true },
+  { label: '[05] recruitment', href: '/recruitment', static: true },
 ];
 
 export function Header() {

@@ -104,7 +104,6 @@ function ScrollToTop() {
 
 // ── Public pages ──────────────────────────────────────────────────────────────
 const HomePage               = lazy(() => import('@/pages/HomePage'));
-const AboutPage              = lazy(() => import('@/pages/AboutPage'));
 const EventsPage             = lazy(() => import('@/pages/EventsPage'));
 const EventDetailPage        = lazy(() => import('@/pages/EventDetailPage'));
 const QuizPage               = lazy(() => import('@/pages/QuizPage'));
@@ -193,7 +192,6 @@ function App() {
               <Routes>
                 {/* ── Public ───────────────────────────────────────────── */}
                 <Route path="/"              element={wrap(<HomePage />)} />
-                <Route path="/about"         element={wrap(<AboutPage />)} />
                 <Route path="/events"        element={wrap(<EventsPage />)} />
                 <Route path="/events/:id"    element={wrap(<EventDetailPage />)} />
                 <Route path="/quiz"          element={wrap(<QuizPage />)} />

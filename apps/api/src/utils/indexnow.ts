@@ -122,7 +122,6 @@ export async function submitAllUrls(): Promise<{ submitted: number; status: numb
     '/announcements',
     '/network',
     '/team',
-    '/about',
     '/join-us',
     '/join-our-network',
   ];

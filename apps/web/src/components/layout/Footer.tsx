@@ -246,7 +246,6 @@ export function Footer() {
             </div>
             <div className="tf-col">
               <h4>CORE</h4>
-              <Link to="/about">About</Link>
               <Link to="/members">Team</Link>
               <Link to="/partner-with-us" style={{ color: 'var(--c-yellow)' }}>Partner With Us →</Link>
               <Link to="/announcements">Announcements</Link>
