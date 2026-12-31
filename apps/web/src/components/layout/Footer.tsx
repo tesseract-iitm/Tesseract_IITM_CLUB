@@ -218,7 +218,7 @@ export function Footer() {
         <div className="tf-corner tf-c-tr" />
 
         {/* Main Directory & Brand Sector */}
-        <div className="tf-main" style={{ display: 'grid', gridTemplateColumns: '1.3fr 2.7fr', gap: 64, paddingBottom: 40 }}>
+        <div className="tf-main" style={{ paddingBottom: 40 }}>
           <div className="tf-brand">
             <img src="/tesseract-logo.png" alt="Tesseract" className="tf-logo" />
             <div className="tf-brand-text">
@@ -248,7 +248,7 @@ export function Footer() {
               <h4>CORE</h4>
               <Link to="/about">About</Link>
               <Link to="/members">Team</Link>
-              <Link to="/achievements">Achievements</Link>
+              <Link to="/partner-with-us" style={{ color: 'var(--c-yellow)' }}>Partner With Us →</Link>
               <Link to="/announcements">Announcements</Link>
             </div>
             <div className="tf-col">

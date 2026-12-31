@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { SEO } from '@/components/SEO';
 import { BreadcrumbSchema, ProfilePageSchema } from '@/components/ui/schema';
@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { api, type TeamMember, type Credit } from '@/lib/api';
 import { Brackets, MetaChip, type Accent } from '@/components/tesseract';
-import { TESSERACT_TEAM_MEMBERS } from '@/data/teamData';
+import { hasProfilePage, TESSERACT_TEAM_MEMBERS } from '@/data/teamData';
 
 interface TeamMemberProfile extends TeamMember {
   userId?: string;
@@ -154,6 +154,8 @@ export default function TeamMemberProfilePage() {
     );
   }
 
+  if (!hasProfilePage(member)) return <Navigate to="/team" replace />;
+
   const profilePath = `/team/${member.slug || member.id}`;
   const profileLink = typeof window === 'undefined'
     ? `https://tesseract.iitm.ac.in${profilePath}`
@@ -180,7 +182,7 @@ export default function TeamMemberProfilePage() {
         profileUrl={profileLink}
         personName={member.name}
         description={member.bio || `${member.name} contributes as ${member.role} at Tesseract.`}
-        image={member.imageUrl || undefined}
+        image={member.imageUrl ? new URL(member.imageUrl, window.location.origin).href : undefined}
         jobTitle={member.role}
         affiliation="Tesseract"
         sameAs={socialLinks.map((s) => s.href)}
@@ -248,7 +250,7 @@ export default function TeamMemberProfilePage() {
               <img
                 src={member.imageUrl}
                 alt={member.name}
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }}
               />
             ) : (
               <div className="lb-hatch-glyph" style={{ fontSize: 140 }}>{initial}</div>

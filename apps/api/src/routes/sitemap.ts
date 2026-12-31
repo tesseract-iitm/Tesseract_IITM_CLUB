@@ -55,7 +55,9 @@ sitemapRouter.get('/', async (_req: Request, res: Response) => {
           updatedAt: 'desc',
         },
       }),
+      // Only council members have a profile page
       prisma.teamMember.findMany({
+        where: { team: { equals: 'Council', mode: 'insensitive' } },
         select: { id: true, slug: true, createdAt: true },
         orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
       }),
@@ -76,6 +78,7 @@ sitemapRouter.get('/', async (_req: Request, res: Response) => {
       { path: '/team', priority: '0.7', changefreq: 'monthly' },
       { path: '/about', priority: '0.7', changefreq: 'monthly' },
       { path: '/join-us', priority: '0.8', changefreq: 'weekly' },
+      { path: '/partner-with-us', priority: '0.7', changefreq: 'monthly' },
       { path: '/recruitment', priority: '0.8', changefreq: 'weekly' },
       { path: '/join-our-network', priority: '0.7', changefreq: 'weekly' },
     ];

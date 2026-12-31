@@ -16,6 +16,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Shield, Loader2, AlertCircle, Plus, Trash2, UserPlus, Edit2, X, Link2, Unlink, Search } from 'lucide-react';
+import { hasProfilePage } from '@/data/teamData';
 import { api, type TeamMember } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
@@ -743,7 +744,7 @@ export default function AdminTeam() {
                         <p className="text-sm text-gray-600 dark:text-zinc-400">{member.role}</p>
                         <div className="flex items-center gap-1.5 mt-1">
                           <Badge variant="secondary">{member.team}</Badge>
-                          {member.slug && (
+                          {member.slug && hasProfilePage(member) && (
                             <a
                               href={`/team/${member.slug}`}
                               target="_blank"
