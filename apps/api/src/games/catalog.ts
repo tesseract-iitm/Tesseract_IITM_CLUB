@@ -18,7 +18,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   {
     id: 'smash-kart',
     title: 'SMASH KART',
-    description: 'Top-down karting chaos. Banana peels still legal.',
+    description: 'Top-down kart racing with power-ups. Play against friends or bots.',
     category: 'multiplayer',
     accent: 'red',
     players: '2-12',
@@ -34,7 +34,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   {
     id: 'scribbl',
     title: 'SCRIBBL',
-    description: "Draw it. Guess it. Argue about whether 'thingy' counts.",
+    description: 'One player draws a word and everyone else tries to guess it.',
     category: 'party',
     accent: 'yellow',
     players: '4-16',
@@ -50,7 +50,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   {
     id: 'type-wars',
     title: 'TYPE WARS',
-    description: 'Speed-typing duels. WPM is a personality trait.',
+    description: 'Type the same passage as the other players. The fastest typist wins.',
     category: 'multiplayer',
     accent: 'yellow',
     players: '2-6',

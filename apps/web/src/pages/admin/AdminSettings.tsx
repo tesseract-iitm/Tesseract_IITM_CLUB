@@ -173,11 +173,10 @@ export default function AdminSettings() {
       {/* Header */}
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <div className="lb-kicker">// admin · settings</div>
           <h1 className="font-display uppercase text-[clamp(28px,4vw,40px)] mt-2 leading-tight" style={{ letterSpacing: '0.04em' }}>
-            CONTROL <span className="lb-h-accent">PANEL.</span>
+            SETTINGS
           </h1>
-          <p className="lb-sub max-w-xl mt-2">Configure platform behavior. Toggles auto-save. Save button persists text fields.</p>
+          <p className="lb-sub max-w-xl mt-2">Switches save as soon as you change them. Use the save button for text fields.</p>
         </div>
         <button onClick={fetchSettings} disabled={loading} className="lb-btn-ghost">
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -187,7 +186,7 @@ export default function AdminSettings() {
 
       {error && (
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-          <Brackets tag="error" accent="red">
+          <Brackets accent="red">
             <div className="flex items-start gap-3 lb-mono text-xs" style={{ color: 'var(--c-red)' }}>
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <p>{error}</p>
@@ -198,10 +197,10 @@ export default function AdminSettings() {
 
       {saved && (
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-          <Brackets tag="saved" accent="green">
+          <Brackets accent="green">
             <div className="flex items-center gap-2 lb-mono text-xs" style={{ color: 'var(--c-green)' }}>
               <CheckCircle className="h-4 w-4" />
-              <span>SETTINGS PERSISTED</span>
+              <span>Settings saved</span>
               <span className="lb-pulse" />
             </div>
           </Brackets>
@@ -210,10 +209,10 @@ export default function AdminSettings() {
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Identity */}
-        <Brackets tag="club.identity" accent="yellow">
+        <Brackets tag="Club details" accent="yellow">
           <div className="flex flex-col gap-4">
             <Field label="CLUB NAME">
-              <input className="t-input" value={settings.clubName} onChange={(e) => setSettings({ ...settings, clubName: e.target.value })} placeholder="tesseract" />
+              <input className="t-input" value={settings.clubName} onChange={(e) => setSettings({ ...settings, clubName: e.target.value })} placeholder="Tesseract" />
             </Field>
             <Field label="CONTACT EMAIL">
               <input className="t-input" type="email" value={settings.clubEmail} onChange={(e) => setSettings({ ...settings, clubEmail: e.target.value })} placeholder="contact@tesseract.iitm.ac.in" />
@@ -249,7 +248,7 @@ export default function AdminSettings() {
                   setSettings({ ...settings, teamLeadershipCount: Number.isNaN(parsed) ? 0 : parsed });
                 }}
               />
-              <span className="lb-mono text-[10px] block mt-1" style={{ color: 'var(--fg-mute)' }}>
+              <span className="lb-mono text-xs block mt-1" style={{ color: 'var(--fg-mute)' }}>
                 // first N members by display order appear above the crew index · 0 disables
               </span>
             </Field>
@@ -257,7 +256,7 @@ export default function AdminSettings() {
         </Brackets>
 
         {/* Features */}
-        <Brackets tag="features" accent="green">
+        <Brackets tag="Features" accent="green">
           <ToggleRow
             label="REGISTRATION OPEN"
             description="Allow users to register for events"
@@ -297,15 +296,15 @@ export default function AdminSettings() {
         </Brackets>
 
         {/* Email notifications */}
-        <Brackets tag="email.notifications" accent="blue" className="xl:col-span-2">
+        <Brackets tag="Email notifications" accent="blue" className="xl:col-span-2">
           {settings.emailTestingMode && (
             <div
               className="lb-mono text-xs mb-4 px-3 py-2"
               style={{ color: 'var(--c-yellow)', border: '1px solid var(--c-yellow)', background: 'rgba(255,217,59,0.08)' }}
             >
-              ! TESTING MODE ACTIVE — emails redirect to test recipients
+              Testing mode is on. All emails go to the test recipients.
               {!settings.emailTestRecipients?.trim() && (
-                <span style={{ color: 'var(--c-red)' }}> · NO RECIPIENTS CONFIGURED — ALL EMAILS SUPPRESSED</span>
+                <span style={{ color: 'var(--c-red)' }}> No recipients are set, so no emails are being sent.</span>
               )}
             </div>
           )}
@@ -338,7 +337,6 @@ export default function AdminSettings() {
             </div>
           )}
 
-          <div className="lb-kicker mt-4 mb-2">// category_toggles</div>
           {EMAIL_CATEGORIES.map(({ key, label, desc }) => (
             <ToggleRow
               key={key}
@@ -351,7 +349,7 @@ export default function AdminSettings() {
         </Brackets>
 
         {/* Social */}
-        <Brackets tag="social.links" accent="purple" className="xl:col-span-2">
+        <Brackets tag="Social links" accent="purple" className="xl:col-span-2">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="GITHUB">
               <input className="t-input" value={settings.githubUrl || ''} onChange={(e) => setSettings({ ...settings, githubUrl: e.target.value })} placeholder="https://github.com/your-org" />
@@ -375,7 +373,7 @@ export default function AdminSettings() {
                 onChange={(e) => setSettings({ ...settings, whatsappCommunityUrl: e.target.value })}
                 placeholder="https://chat.whatsapp.com/…"
               />
-              <p className="lb-mono text-[10px] mt-1" style={{ color: 'var(--fg-mute)', letterSpacing: '0.06em' }}>
+              <p className="lb-mono text-xs mt-1" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
                 // shown on the Join Tesseract success screen + dashboard tile for members
               </p>
             </Field>
@@ -383,13 +381,13 @@ export default function AdminSettings() {
         </Brackets>
 
         {/* Email templates */}
-        <Brackets tag="email.templates" accent="orange" className="xl:col-span-2">
+        <Brackets tag="Email templates" accent="orange" className="xl:col-span-2">
           <Field label="EMAIL FOOTER TEXT">
             <input
               className="t-input"
               value={settings.emailFooterText || ''}
               onChange={(e) => setSettings({ ...settings, emailFooterText: e.target.value })}
-              placeholder="Building tomorrow's community."
+              placeholder="Tesseract, IIT Madras BS"
             />
           </Field>
 
@@ -405,7 +403,7 @@ export default function AdminSettings() {
               </button>
             ))}
             <button onClick={() => setShowPreview(!showPreview)} className="lb-pill ml-auto">
-              {showPreview ? '// edit' : '// preview'}
+              {showPreview ? 'Edit' : 'Preview'}
             </button>
           </div>
 
@@ -415,29 +413,29 @@ export default function AdminSettings() {
             const value = settings[fieldKey] as string | undefined;
             return showPreview ? (
               <div key={tab} className="p-4 lb-mono text-sm" style={{ background: 'var(--bg-1)', border: '1px solid var(--line)', minHeight: 150 }}>
-                <Markdown>{value || '*No custom body — default template will be used.*'}</Markdown>
+                <Markdown>{value || '*No custom body. The default template will be used.*'}</Markdown>
               </div>
             ) : (
               <textarea
                 key={tab}
                 className="t-input"
-                style={{ minHeight: 200, fontFamily: '"JetBrains Mono", monospace' }}
+                style={{ minHeight: 200, fontFamily: 'inherit' }}
                 value={value || ''}
                 onChange={(e) => setSettings({ ...settings, [fieldKey]: e.target.value })}
-                placeholder={`Custom ${tab} body — Markdown supported. Variables: {{name}} {{clubName}}`}
+                placeholder={`Custom ${tab} body. Markdown is supported. Variables: {{name}} {{clubName}}`}
               />
             );
           })}
 
-          <p className="lb-mono text-[10px] mt-3" style={{ color: 'var(--fg-mute)', letterSpacing: '0.05em' }}>
+          <p className="lb-mono text-xs mt-3" style={{ color: 'var(--fg-mute)', letterSpacing: '0.05em' }}>
             **bold** *italic* ## heading - bullet [text](url)
           </p>
         </Brackets>
 
         {/* Event status sync */}
-        <Brackets tag="ops.event_sync" accent="green">
+        <Brackets tag="Event status sync" accent="green">
           <p className="lb-sub mb-4" style={{ marginTop: 0 }}>
-            Auto-sync runs every 30 min. Trigger an instant sync now.
+            Event statuses update every 30 minutes. You can also run it now.
           </p>
           <button
             disabled={eventSyncSubmitting}
@@ -466,7 +464,7 @@ export default function AdminSettings() {
           </button>
           {eventSyncResult && !eventSyncResult.error && (
             <p className="lb-mono text-xs mt-3" style={{ color: 'var(--c-green)' }}>
-              ✓ UPDATED {eventSyncResult.toOngoing + eventSyncResult.toPastFromOngoing + eventSyncResult.toPastFromUpcoming}
+              Updated {eventSyncResult.toOngoing + eventSyncResult.toPastFromOngoing + eventSyncResult.toPastFromUpcoming}
               {' · '}
               upcoming→ongoing {eventSyncResult.toOngoing} · ongoing→past {eventSyncResult.toPastFromOngoing} · upcoming→past {eventSyncResult.toPastFromUpcoming}
             </p>
@@ -478,7 +476,7 @@ export default function AdminSettings() {
 
         {/* Security keys */}
         {canManageSecurityEnv && (
-          <Brackets tag="security.keys" accent="red">
+          <Brackets tag="Security keys" accent="red">
             <p className="lb-sub mb-4" style={{ marginTop: 0 }}>
               ATTENDANCE_JWT_SECRET and INDEXNOW_KEY managed from privileged settings. Visible only to super admin / PRESIDENT.
             </p>
@@ -568,7 +566,7 @@ export default function AdminSettings() {
       </div>
 
       {settings.updatedAt && (
-        <p className="lb-mono text-[10px] text-right" style={{ color: 'var(--fg-mute)', letterSpacing: '0.08em' }}>
+        <p className="lb-mono text-xs text-right" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
           // last_updated · {formatDateTime(settings.updatedAt)}
         </p>
       )}

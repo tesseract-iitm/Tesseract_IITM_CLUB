@@ -35,9 +35,7 @@ import {
   QrCode,
 } from 'lucide-react';
 
-// ---------------------------------------------------------------------------
 // Types
-// ---------------------------------------------------------------------------
 
 interface AdminScannerProps {
   eventId: string;
@@ -55,9 +53,7 @@ interface ScanToast {
 
 type AudioContextConstructor = typeof AudioContext;
 
-// ---------------------------------------------------------------------------
 // Audio helper
-// ---------------------------------------------------------------------------
 
 function playTone(frequency: number, duration: number) {
   try {
@@ -80,9 +76,7 @@ function playTone(frequency: number, duration: number) {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Constants
-// ---------------------------------------------------------------------------
 
 const READER_ID = 'attendance-qr-reader';
 const DEDUP_MS = 3000;
@@ -103,9 +97,7 @@ function isBenignCameraAbort(err: unknown): boolean {
   );
 }
 
-// ---------------------------------------------------------------------------
 // Component
-// ---------------------------------------------------------------------------
 
 export default function AdminScanner({ eventId, token, onEndSession }: AdminScannerProps) {
   // ---- Feature toggles (must be declared before useOfflineScanner which reads bypassWindow) ----
@@ -166,9 +158,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
   const [ending, setEnding] = useState(false);
   const [endSummary, setEndSummary] = useState<{ total: number; synced: number; errors: number } | null>(null);
 
-  // --------------------------------------------------------------------------
   // Online/offline detection
-  // --------------------------------------------------------------------------
 
   useEffect(() => {
     const goOnline = () => setIsOnline(true);
@@ -181,9 +171,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
     };
   }, []);
 
-  // --------------------------------------------------------------------------
   // Live data polling
-  // --------------------------------------------------------------------------
 
   const fetchLiveData = useCallback(async () => {
     if (!navigator.onLine) return;
@@ -203,9 +191,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
     };
   }, [fetchLiveData]);
 
-  // --------------------------------------------------------------------------
   // Toast helper
-  // --------------------------------------------------------------------------
 
   const showToast = useCallback((status: ToastStatus, message: string) => {
     const id = ++toastIdRef.current;
@@ -215,9 +201,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
     }, TOAST_MS);
   }, []);
 
-  // --------------------------------------------------------------------------
   // QR scan handler
-  // --------------------------------------------------------------------------
 
   const handleScan = useCallback(
     (decodedText: string) => {
@@ -247,7 +231,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
       // Invalid QR code (not a JWT attendance token) — rejected immediately
       if (result?.localId === 'rejected') {
         if (audioEnabled) playTone(200, 300);
-        showToast('error', 'Invalid QR — not an attendance code');
+        showToast('error', 'Invalid QR, not an attendance code');
         return;
       }
 
@@ -269,9 +253,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
     [addScan, audioEnabled, selectedDay, showToast],
   );
 
-  // --------------------------------------------------------------------------
   // Camera lifecycle
-  // --------------------------------------------------------------------------
 
   const forceReleaseCameraTracks = useCallback(() => {
     const root = document.getElementById(READER_ID);
@@ -442,9 +424,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // --------------------------------------------------------------------------
   // Fullscreen
-  // --------------------------------------------------------------------------
 
   const toggleFullscreen = useCallback(async () => {
     if (!containerRef.current) return;
@@ -467,9 +447,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  // --------------------------------------------------------------------------
   // Manual check-in search (debounced)
-  // --------------------------------------------------------------------------
 
   useEffect(() => {
     if (!manualOpen || searchQuery.trim().length < 2) {
@@ -513,9 +491,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
     }
   };
 
-  // --------------------------------------------------------------------------
   // End session
-  // --------------------------------------------------------------------------
 
   const handleEndSession = async () => {
     setEnding(true);
@@ -542,9 +518,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
     onEndSession?.();
   };
 
-  // --------------------------------------------------------------------------
   // Derived values
-  // --------------------------------------------------------------------------
 
   const recentScans = [...scans].reverse().slice(0, 15);
   const totalRegistered = liveData?.total ?? 0;
@@ -564,9 +538,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
     error: XCircle,
   };
 
-  // --------------------------------------------------------------------------
   // Render
-  // --------------------------------------------------------------------------
 
   return (
     <div
@@ -576,9 +548,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
         isFullscreen && 'bg-gray-50 dark:bg-gray-900 p-4 overflow-y-auto',
       )}
     >
-      {/* ================================================================= */}
       {/* LEFT: Camera Scanner                                              */}
-      {/* ================================================================= */}
       <div className="w-full lg:w-1/2 space-y-3">
         <Card className="relative overflow-hidden">
           <CardHeader className="pb-2">
@@ -802,9 +772,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
         </div>
       </div>
 
-      {/* ================================================================= */}
       {/* RIGHT: Live Dashboard                                             */}
-      {/* ================================================================= */}
       <div className="w-full lg:w-1/2 space-y-3">
         {/* Connection status */}
         <div className="flex items-center gap-2 text-sm">
@@ -823,7 +791,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
               </span>
               <WifiOff className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />
-              <span className="text-red-700 dark:text-red-300">Offline — scans saved locally</span>
+              <span className="text-red-700 dark:text-red-300">Offline, scans are saved on this device</span>
             </>
           )}
         </div>
@@ -862,7 +830,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
                     key={day}
                     className={cn(
                       'text-sm',
-                      day === selectedDay ? 'font-semibold text-amber-700 dark:text-amber-300' : 'text-muted-foreground',
+                      day === selectedDay ? 'font-semibold text-amber-700 dark:text-fg' : 'text-muted-foreground',
                     )}
                   >
                     {label}: {count}/{totalRegistered}
@@ -957,9 +925,7 @@ export default function AdminScanner({ eventId, token, onEndSession }: AdminScan
         </Card>
       </div>
 
-      {/* ================================================================= */}
       {/* End Session Summary Dialog                                        */}
-      {/* ================================================================= */}
       <Dialog open={!!endSummary} onOpenChange={(open) => !open && setEndSummary(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>

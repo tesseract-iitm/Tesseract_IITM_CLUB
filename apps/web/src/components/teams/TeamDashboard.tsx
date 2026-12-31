@@ -189,7 +189,7 @@ export function TeamDashboard({ team, event, onTeamChange }: TeamDashboardProps)
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Invite Code</p>
-                <code className="text-xl font-mono tracking-widest">
+                <code className="text-xl font-mono tracking-normal">
                   {team.inviteCode}
                 </code>
               </div>

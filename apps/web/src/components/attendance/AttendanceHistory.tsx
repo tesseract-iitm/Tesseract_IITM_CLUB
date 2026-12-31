@@ -69,7 +69,7 @@ export default function AttendanceHistory({ token }: AttendanceHistoryProps) {
   return (
     <Card className="border-gray-100 shadow-sm dark:border-gray-800">
       <CardHeader className="pb-3">
-        <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2">
+        <CardTitle className="text-base font-semibold text-fg flex items-center gap-2">
           <div className="p-2 rounded-lg bg-orange-50">
             <Calendar className="h-4 w-4 text-orange-600" />
           </div>
@@ -96,7 +96,7 @@ export default function AttendanceHistory({ token }: AttendanceHistoryProps) {
         {!loading && !error && events.length === 0 && (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <div className="mb-3 rounded-full bg-gray-100 p-4 dark:bg-gray-800">
-              <Calendar className="h-7 w-7 text-gray-400" />
+              <Calendar className="h-7 w-7 text-fg-mute" />
             </div>
             <p className="text-sm font-medium text-muted-foreground">
               No attendance history yet
@@ -180,7 +180,7 @@ export default function AttendanceHistory({ token }: AttendanceHistoryProps) {
                           {record.dayAttendances
                             ?.filter((day) => day.attended)
                             .map((day) => (
-                              <Badge key={`${record.id}-day-${day.dayNumber}`} variant="outline" className="text-[10px]">
+                              <Badge key={`${record.id}-day-${day.dayNumber}`} variant="outline" className="text-xs">
                                 {record.dayLabels?.[day.dayNumber - 1] || `Day ${day.dayNumber}`}
                               </Badge>
                             ))}

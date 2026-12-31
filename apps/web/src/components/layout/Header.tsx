@@ -7,23 +7,22 @@ import { useAuth } from '@/context/AuthContext';
 // `static: true` means the path is served outside the SPA (see render.yaml), so it
 // needs a real navigation rather than a client-side route change.
 // `aliases` lists other paths that mean the same destination, so the item stays
-// highlighted across them — /team and /members render the same pages, and member
+// highlighted across them - /team and /members render the same pages, and member
 // profiles canonicalise to /team/:slug.
 type NavItem = { label: string; href: string; static?: boolean; aliases?: string[] };
 
 const NAV_ITEMS: NavItem[] = [
-  { label: '[01] games',  href: '/games' },
-  { label: '[02] events', href: '/events' },
-  { label: '[03] quiz',   href: '/quiz', aliases: ['/quizzes'] },
-  { label: '[04] team',   href: '/members', aliases: ['/team'] },
-  { label: '[05] recruitment', href: '/recruitment', static: true },
+  { label: 'Games',  href: '/games' },
+  { label: 'Events', href: '/events' },
+  { label: 'Quiz',   href: '/quiz', aliases: ['/quizzes'] },
+  { label: 'Team',   href: '/members', aliases: ['/team'] },
+  { label: 'Recruitment', href: '/recruitment', static: true },
 ];
 
 export function Header() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [online, setOnline] = useState(83);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -31,14 +30,7 @@ export function Header() {
     setMenuOpen(false);
   }, [location.pathname]);
 
-  useEffect(() => {
-    const id = setInterval(() => {
-      setOnline((v) => Math.max(40, Math.min(200, v + (Math.random() > 0.5 ? 1 : -1))));
-    }, 2800);
-    return () => clearInterval(id);
-  }, []);
-
-  // Always reset body overflow on mount — defends against stuck scroll lock
+  // Always reset body overflow on mount - defends against stuck scroll lock
   // from a previous page session that didn't clean up properly.
   useEffect(() => {
     document.body.style.overflow = '';
@@ -72,14 +64,14 @@ export function Header() {
           <img src="/tesseract-logo.png" alt="Tesseract" className="lb-logo" />
           <div>
             <div className="lb-wordmark">TESSERACT</div>
-            <div className="lb-wordmark-sub">// IITM_BS.community</div>
+            <div className="lb-wordmark-sub">IIT Madras BS</div>
           </div>
         </Link>
 
         {/* Desktop nav links */}
         <div className="lb-nav-links" style={{ display: 'none' }} id="desktop-nav">
           {NAV_ITEMS.map((item) => {
-            const style = { textDecoration: 'none', fontFamily: '"JetBrains Mono", monospace' };
+            const style = { textDecoration: 'none' };
             return item.static ? (
               <a key={item.href} href={item.href} style={style}>
                 {item.label}
@@ -99,17 +91,13 @@ export function Header() {
 
         {/* Desktop right side */}
         <div className="lb-nav-cta" id="desktop-cta">
-          <div className="lb-status">
-            <span className="lb-status-dot" />
-            <span className="lb-mono" style={{ fontSize: '11px' }}>{online} online</span>
-          </div>
           <Link to="/join" className="lb-btn-primary" style={{ textDecoration: 'none', fontSize: '12px', padding: '8px 14px' }}>
-            JOIN TESSERACT ▶
+            JOIN TESSERACT
           </Link>
           {user ? (
             <>
               <Link to="/dashboard" className="lb-btn-ghost" style={{ fontSize: '12px', padding: '8px 14px', textDecoration: 'none' }}>
-                DASHBOARD ▶
+                DASHBOARD
               </Link>
               <button className="lb-btn-ghost" onClick={logout} style={{ fontSize: '12px', padding: '8px 14px' }}>
                 SIGN OUT
@@ -117,7 +105,7 @@ export function Header() {
             </>
           ) : (
             <Link to="/signin" className="lb-btn-ghost" style={{ textDecoration: 'none', fontSize: '12px', padding: '8px 14px' }}>
-              INSERT COIN ▶
+              SIGN IN
             </Link>
           )}
         </div>
@@ -161,18 +149,17 @@ export function Header() {
             >
               <div style={{ marginBottom: 16, paddingBottom: 16, borderBottom: '1px solid var(--line)' }}>
                 <div className="lb-wordmark" style={{ fontSize: '16px' }}>TESSERACT</div>
-                <div className="lb-wordmark-sub">// IITM_BS.community</div>
+                <div className="lb-wordmark-sub">IIT Madras BS</div>
               </div>
 
               {NAV_ITEMS.map((item) => {
                 const style = {
                   display: 'block', padding: '12px 16px', textDecoration: 'none',
-                  fontFamily: '"JetBrains Mono", monospace', fontSize: '12px',
+                  fontSize: '14px',
                   color: isActive(item) ? 'var(--c-yellow)' : 'rgba(255,255,255,0.6)',
                   background: isActive(item) ? 'rgba(255,217,59,0.06)' : 'transparent',
                   borderLeft: isActive(item) ? '2px solid var(--c-yellow)' : '2px solid transparent',
                   transition: 'color 0.2s, border-color 0.2s',
-                  letterSpacing: '0.05em',
                 } as const;
                 return item.static ? (
                   <a key={item.href} href={item.href} style={style}>
@@ -187,12 +174,12 @@ export function Header() {
 
               <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <Link to="/join" className="lb-btn-primary" style={{ textAlign: 'center', textDecoration: 'none', display: 'block', padding: '12px', fontSize: '12px' }}>
-                  JOIN TESSERACT ▶
+                  JOIN TESSERACT
                 </Link>
                 {user ? (
                   <>
                     <Link to="/dashboard" className="lb-btn-ghost" style={{ textAlign: 'center', textDecoration: 'none', display: 'block', padding: '12px', fontSize: '12px' }}>
-                      DASHBOARD ▶
+                      DASHBOARD
                     </Link>
                     <button className="lb-btn-ghost" onClick={logout} style={{ width: '100%', fontSize: '12px' }}>
                       SIGN OUT
@@ -200,7 +187,7 @@ export function Header() {
                   </>
                 ) : (
                   <Link to="/signin" className="lb-btn-ghost" style={{ textAlign: 'center', textDecoration: 'none', display: 'block', padding: '12px', fontSize: '12px' }}>
-                    INSERT COIN ▶
+                    SIGN IN
                   </Link>
                 )}
               </div>

@@ -55,19 +55,18 @@ export default function LeaderboardPage() {
     <PageShell>
       <Header />
 
-      <section style={{ padding: '64px 56px 32px', position: 'relative', zIndex: 2 }}>
-        <p className="lb-kicker" style={{ marginBottom: 12 }}>// games leaderboard</p>
-        <h1 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '48px', letterSpacing: '0.02em', marginBottom: 12 }}>
-          THE <span className="lb-h-accent">TOP PLAYERS</span>
+      <section style={{ padding: '56px clamp(18px, 4vw, 56px) 28px', position: 'relative', zIndex: 2 }}>
+        <h1 style={{ fontFamily: '"Audiowide", sans-serif', fontSize: 'clamp(28px, 6vw, 48px)', letterSpacing: '0.02em', marginBottom: 12 }}>
+          LEADERBOARD
         </h1>
         <p className="lb-sub" style={{ maxWidth: 560 }}>
-          Cross-game rankings powered by every recorded session across Tesseract's games. Switch tabs to slice by game or
+          Points from every game played on the site. Filter by game or
           timeframe.
         </p>
       </section>
 
       {/* Game filter chips */}
-      <section style={{ padding: '0 56px 12px', position: 'relative', zIndex: 2 }}>
+      <section style={{ padding: '0 clamp(18px, 4vw, 56px) 12px', position: 'relative', zIndex: 2 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {GAME_TABS.map((tab) => {
             const isActive = tab.id === activeGame;
@@ -82,7 +81,7 @@ export default function LeaderboardPage() {
                   background: isActive ? 'rgba(255,217,59,0.08)' : 'transparent',
                   color: isActive ? 'var(--c-yellow)' : 'rgba(255,255,255,0.75)',
                   fontSize: '11px',
-                  letterSpacing: '0.12em',
+                  letterSpacing: '0.02em',
                   cursor: 'pointer',
                   textTransform: 'uppercase',
                 }}
@@ -95,7 +94,7 @@ export default function LeaderboardPage() {
       </section>
 
       {/* Time range chips */}
-      <section style={{ padding: '0 56px 32px', position: 'relative', zIndex: 2 }}>
+      <section style={{ padding: '0 clamp(18px, 4vw, 56px) 32px', position: 'relative', zIndex: 2 }}>
         <div style={{ display: 'flex', gap: 8 }}>
           {RANGE_TABS.map((tab) => {
             const isActive = tab.id === range;
@@ -109,8 +108,8 @@ export default function LeaderboardPage() {
                   border: isActive ? '1px solid var(--c-green)' : '1px solid rgba(255,255,255,0.1)',
                   background: 'transparent',
                   color: isActive ? 'var(--c-green)' : 'rgba(255,255,255,0.55)',
-                  fontSize: '10px',
-                  letterSpacing: '0.14em',
+                  fontSize: 12,
+                  letterSpacing: '0.02em',
                   cursor: 'pointer',
                   textTransform: 'uppercase',
                 }}
@@ -124,12 +123,12 @@ export default function LeaderboardPage() {
 
       {/* Podium — top 3 */}
       {top3.length >= 1 && (
-        <section style={{ padding: '0 56px 48px', position: 'relative', zIndex: 2 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 16, maxWidth: 640, margin: '0 auto' }}>
+        <section style={{ padding: '0 clamp(18px, 4vw, 56px) 48px', position: 'relative', zIndex: 2 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 12, maxWidth: 640, margin: '0 auto' }}>
             {top3[1] && (
-              <div style={{ flex: 1, textAlign: 'center' }}>
-                <Brackets accent="yellow" style={{ padding: '24px 16px', paddingTop: 32 }}>
-                  <div className="lb-rank-pill lb-mono" style={{ marginBottom: 8, fontSize: '14px' }}>02</div>
+              <div style={{ flex: '1 1 0', minWidth: 0, textAlign: 'center' }}>
+                <Brackets accent="yellow" style={{ padding: '24px 10px', paddingTop: 32 }}>
+                  <div className="lb-rank-pill lb-mono" style={{ marginBottom: 8, fontSize: '14px' }}>2</div>
                   <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'rgba(255,217,59,0.15)', border: '2px solid rgba(255,217,59,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', fontFamily: '"Audiowide", sans-serif', fontSize: '20px', color: 'var(--c-yellow)' }}>
                     {top3[1].user.name.charAt(0).toUpperCase()}
                   </div>
@@ -141,24 +140,24 @@ export default function LeaderboardPage() {
               </div>
             )}
             {top3[0] && (
-              <div style={{ flex: '0 0 220px', textAlign: 'center' }}>
-                <Brackets accent="red" style={{ padding: '32px 20px', paddingTop: 48 }}>
-                  <div className="lb-rank-pill lb-mono" style={{ marginBottom: 8, fontSize: '18px', color: 'var(--c-yellow)' }}>01</div>
-                  <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,59,59,0.15)', border: '2px solid rgba(255,59,59,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', fontFamily: '"Audiowide", sans-serif', fontSize: '26px', color: 'var(--c-red)' }}>
+              <div style={{ flex: '1.2 1 0', minWidth: 0, textAlign: 'center' }}>
+                <Brackets accent="yellow" style={{ padding: '32px 12px', paddingTop: 48 }}>
+                  <div className="lb-rank-pill lb-mono" style={{ marginBottom: 8, fontSize: '18px', color: 'var(--c-yellow)' }}>1</div>
+                  <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,217,59,0.15)', border: '2px solid rgba(255,217,59,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', fontFamily: '"Audiowide", sans-serif', fontSize: '26px', color: 'var(--c-yellow)' }}>
                     {top3[0].user.name.charAt(0).toUpperCase()}
                   </div>
                   <div style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '14px', marginBottom: 4 }}>{top3[0].user.name}</div>
-                  <div className="lb-mono" style={{ fontSize: '13px', color: 'var(--c-red)' }}>
+                  <div className="lb-mono" style={{ fontSize: '13px', color: 'var(--c-yellow)' }}>
                     {(isOverall ? top3[0].totalScore : top3[0].bestScore).toLocaleString()} {scoreLabel.toLowerCase()}
                   </div>
                 </Brackets>
               </div>
             )}
             {top3[2] && (
-              <div style={{ flex: 1, textAlign: 'center' }}>
-                <Brackets accent="green" style={{ padding: '24px 16px', paddingTop: 24 }}>
-                  <div className="lb-rank-pill lb-mono" style={{ marginBottom: 8, fontSize: '14px' }}>03</div>
-                  <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'rgba(94,255,122,0.15)', border: '2px solid rgba(94,255,122,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', fontFamily: '"Audiowide", sans-serif', fontSize: '20px', color: 'var(--c-green)' }}>
+              <div style={{ flex: '1 1 0', minWidth: 0, textAlign: 'center' }}>
+                <Brackets accent="green" style={{ padding: '24px 10px', paddingTop: 24 }}>
+                  <div className="lb-rank-pill lb-mono" style={{ marginBottom: 8, fontSize: '14px' }}>3</div>
+                  <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'rgba(255,217,59,0.15)', border: '2px solid rgba(255,217,59,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', fontFamily: '"Audiowide", sans-serif', fontSize: '20px', color: 'var(--c-green)' }}>
                     {top3[2].user.name.charAt(0).toUpperCase()}
                   </div>
                   <div style={{ fontFamily: '"Audiowide", sans-serif', fontSize: '12px', marginBottom: 4 }}>{top3[2].user.name}</div>
@@ -173,22 +172,22 @@ export default function LeaderboardPage() {
       )}
 
       {/* Ranks 4-12 table */}
-      <section style={{ padding: '0 56px 48px', position: 'relative', zIndex: 2 }}>
-        <Brackets tag="ranks.sorted()">
+      <section style={{ padding: '0 clamp(18px, 4vw, 56px) 48px', position: 'relative', zIndex: 2 }}>
+        <Brackets>
           <div>
-            <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 120px 80px', padding: '10px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-              {['RANK', 'PLAYER', scoreLabel, 'PLAYS'].map((h) => (
-                <span key={h} className="lb-mono" style={{ fontSize: '10px', letterSpacing: '0.15em', color: 'rgba(255,255,255,0.35)' }}>{h}</span>
+            <div className="lb-score-grid">
+              {['#', 'Player', scoreLabel, 'Plays'].map((h) => (
+                <span key={h} className="lb-mono" style={{ fontSize: 12, letterSpacing: '0.02em', color: 'var(--fg-mute)' }}>{h}</span>
               ))}
             </div>
 
             {isLoading ? (
               <div style={{ padding: '32px 20px', textAlign: 'center' }}>
-                <p className="lb-mono ts-blink" style={{ fontSize: '11px', color: 'var(--c-green)' }}>&gt; loading ranks…</p>
+                <p className="lb-mono" style={{ fontSize: '11px', color: 'var(--c-green)' }}>Loading...</p>
               </div>
             ) : leaderboard.length === 0 ? (
               <div style={{ padding: '32px 20px', textAlign: 'center' }}>
-                <p className="lb-mono" style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>no rankings yet · play a game to appear</p>
+                <p className="lb-mono" style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>No scores yet. Play a game to get on the board.</p>
               </div>
             ) : (
               rest.map((entry, i) => {
@@ -196,8 +195,8 @@ export default function LeaderboardPage() {
                 const color = ROW_COLORS[rank % ROW_COLORS.length];
                 const primary = isOverall ? entry.totalScore : entry.bestScore;
                 return (
-                  <div key={entry.user.id} className={`lb-board-row lb-row-${color}`} style={{ display: 'grid', gridTemplateColumns: '60px 1fr 120px 80px', padding: '14px 20px' }}>
-                    <span className="lb-mono lb-rank-pill">{String(rank).padStart(2, '0')}</span>
+                  <div key={entry.user.id} className={`lb-score-grid lb-row-${color}`}>
+                    <span className="lb-mono lb-rank-pill">{rank}</span>
                     <span className="lb-board-player">
                       <span className={`lb-avatar-chip lb-c-${color}`} />
                       {entry.user.name}
@@ -213,15 +212,15 @@ export default function LeaderboardPage() {
       </section>
 
       {user && userEntry && (
-        <section style={{ padding: '0 56px 80px', position: 'relative', zIndex: 2 }}>
-          <Brackets tag="your_position" accent="green">
-            <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 120px 80px', padding: '14px 20px' }}>
+        <section style={{ padding: '0 clamp(18px, 4vw, 56px) 80px', position: 'relative', zIndex: 2 }}>
+          <Brackets tag="Your position" accent="green">
+            <div className="lb-score-grid">
               <span className="lb-mono lb-rank-pill" style={{ color: 'var(--c-green)' }}>
-                {String(userIdx + 1).padStart(2, '0')}
+                {userIdx + 1}
               </span>
               <span className="lb-board-player">
                 <span className="lb-avatar-chip lb-c-green" />
-                {userEntry.user.name} <span className="lb-mono" style={{ color: 'var(--c-green)', fontSize: '10px' }}>· you</span>
+                {userEntry.user.name} <span className="lb-mono" style={{ color: 'var(--c-green)', fontSize: 12 }}>(you)</span>
               </span>
               <span className="lb-mono lb-board-score">
                 {(isOverall ? userEntry.totalScore : userEntry.bestScore).toLocaleString()}

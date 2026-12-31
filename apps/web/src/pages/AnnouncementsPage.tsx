@@ -6,7 +6,7 @@ import { BreadcrumbSchema } from '@/components/ui/schema';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Bell, Calendar, AlertCircle, Info, AlertTriangle, Megaphone, Pin, Star, ArrowRight } from 'lucide-react';
+import { Bell, Calendar, AlertCircle, Info, AlertTriangle, Pin, Star, ArrowRight } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Announcement, Poll } from '@/lib/api';
 import { PollCard } from '@/components/polls/PollCard';
@@ -16,9 +16,11 @@ import { processImageUrl } from '@/lib/imageUtils';
 const priorityConfig = {
   LOW: { color: 'bg-gray-100 dark:bg-surface-2 text-gray-700 dark:text-zinc-300 border-gray-300 dark:border-zinc-700', icon: Info },
   MEDIUM: { color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-300', icon: Bell },
-  HIGH: { color: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 border-orange-300', icon: AlertTriangle },
+  HIGH: { color: 'bg-orange-100 dark:bg-orange-100 text-orange-700 dark:text-orange-400 border-orange-300', icon: AlertTriangle },
   URGENT: { color: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-300', icon: AlertCircle },
 };
+
+const priorityLabel = { ALL: 'All', URGENT: 'Urgent', HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' };
 
 export default function AnnouncementsPage() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -73,7 +75,7 @@ export default function AnnouncementsPage() {
     <Layout>
       <SEO 
         title="Announcements"
-        description="Latest news and updates from tesseract, the official student community of IITM BS."
+        description="News and updates from Tesseract, the esports society of the IIT Madras BS programme."
         url="/announcements"
       />
       <BreadcrumbSchema
@@ -82,23 +84,18 @@ export default function AnnouncementsPage() {
           { name: 'Announcements', url: 'https://tesseract.iitm.ac.in/announcements' },
         ]}
       />
-      <section className="py-12 sm:py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 min-h-screen">
-        <div className="container mx-auto px-4">
+      <section className="py-12 sm:py-20 bg-[var(--bg)] min-h-screen">
+        <div className="mx-auto max-w-7xl px-5 lg:px-10">
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-8 sm:mb-12"
+            className="mb-8"
           >
-            <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 mb-3 sm:mb-4">
-              <Megaphone className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-            </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-amber-900 mb-3 sm:mb-4">
-              Announcements
-            </h1>
-            <p className="text-base sm:text-lg text-gray-600 dark:text-zinc-400 max-w-2xl mx-auto px-2">
-              Stay updated with the latest news, events, and important information from Tesseract
+            <h1 className="lb-headline" style={{ marginBottom: 16 }}>ANNOUNCEMENTS</h1>
+            <p className="text-base sm:text-lg text-gray-600 dark:text-zinc-400 max-w-2xl">
+              News and updates from the society.
             </p>
           </motion.div>
 
@@ -107,20 +104,16 @@ export default function AnnouncementsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="flex flex-wrap gap-2 justify-center mb-8"
+            className="flex flex-wrap gap-2 mb-8"
           >
             {(['ALL', 'URGENT', 'HIGH', 'MEDIUM', 'LOW'] as const).map((priority) => (
               <button
                 key={priority}
                 onClick={() => setFilter(priority)}
                 aria-pressed={filter === priority}
-                className={`px-4 py-2 rounded-full font-medium transition-all ${
-                  filter === priority
-                    ? 'bg-amber-600 text-white shadow-lg'
-                    : 'bg-white dark:bg-surface-1 text-gray-700 dark:text-zinc-300 hover:bg-amber-100 border border-amber-200'
-                }`}
+                className={`lb-pill${filter === priority ? ' active' : ''}`}
               >
-                {priority}
+                {priorityLabel[priority]}
               </button>
             ))}
           </motion.div>
@@ -157,8 +150,8 @@ export default function AnnouncementsPage() {
               </h3>
               <p className="text-gray-500 dark:text-zinc-400">
                 {filter === 'ALL' 
-                  ? 'Check back later for updates!' 
-                  : `No ${filter.toLowerCase()} priority announcements at the moment.`}
+                  ? 'Nothing has been posted yet.' 
+                  : `No ${filter.toLowerCase()} priority announcements right now.`}
               </p>
             </motion.div>
           )}
@@ -174,7 +167,7 @@ export default function AnnouncementsPage() {
                 <div>
                   <h2 className="text-2xl font-bold text-amber-900">Open Polls</h2>
                   <p className="text-sm text-gray-600 dark:text-zinc-400">
-                    Vote anytime, then leave feedback below each poll.
+                    You can leave feedback on a poll after voting.
                   </p>
                 </div>
               </div>
@@ -204,17 +197,16 @@ export default function AnnouncementsPage() {
                 <motion.div
                   key={announcement.id}
                   variants={itemVariants}
-                  whileHover={{ y: -5, transition: { duration: 0.2 } }}
                 >
                   <Link to={`/announcements/${announcement.slug || announcement.id}`} className="block h-full">
-                    <Card className="h-full hover:shadow-xl transition-all duration-300 border-amber-200 bg-white dark:bg-surface-1/80 backdrop-blur-sm overflow-hidden group">
+                    <Card className="h-full transition-all duration-300 border-edge-default bg-surface-1 overflow-hidden group">
                       {/* Image Header */}
                       {hasImage && (
                         <div className="relative h-40 overflow-hidden">
                           <img
                             src={processImageUrl(announcement.imageUrl!, 'card')}
                             alt={announcement.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="w-full h-full object-cover transition-transform duration-500"
                             onError={(e) => {
                               (e.target as HTMLImageElement).style.display = 'none';
                             }}
@@ -223,13 +215,13 @@ export default function AnnouncementsPage() {
                           {/* Overlay badges */}
                           <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                             {announcement.pinned && (
-                              <Badge className="bg-amber-500/90 text-white border-0 text-xs">
+                              <Badge variant="outline" className="border-edge-strong bg-surface-2 text-fg text-xs">
                                 <Pin className="h-3 w-3 mr-1" />
                                 Pinned
                               </Badge>
                             )}
                             {announcement.featured && (
-                              <Badge className="bg-purple-500/90 text-white border-0 text-xs">
+                              <Badge variant="outline" className="border-edge-strong bg-surface-2 text-fg text-xs">
                                 <Star className="h-3 w-3 mr-1" />
                                 Featured
                               </Badge>
@@ -242,16 +234,16 @@ export default function AnnouncementsPage() {
                           <div className="flex flex-wrap gap-1.5">
                             <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${config.color}`}>
                               <Icon className="h-3.5 w-3.5" />
-                              {announcement.priority}
+                              {priorityLabel[announcement.priority]}
                             </div>
                             {!hasImage && announcement.pinned && (
-                              <Badge className="bg-amber-100 text-amber-700 border-amber-300 text-xs">
+                              <Badge variant="outline" className="border-edge-strong bg-surface-2 text-fg text-xs">
                                 <Pin className="h-3 w-3 mr-1" />
                                 Pinned
                               </Badge>
                             )}
                             {!hasImage && announcement.featured && (
-                              <Badge className="bg-purple-100 text-purple-700 border-purple-300 text-xs">
+                              <Badge variant="outline" className="border-edge-strong bg-surface-2 text-fg text-xs">
                                 <Star className="h-3 w-3 mr-1" />
                                 Featured
                               </Badge>

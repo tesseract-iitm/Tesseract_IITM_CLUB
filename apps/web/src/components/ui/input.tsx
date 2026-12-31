@@ -10,7 +10,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         ref={ref}
         className={cn(
-          // Base — token-driven, dark theme. See DESIGN_SYSTEM.md §6.
+          // Base — token-driven, dark theme.
           'flex h-10 w-full bg-surface-3 px-3.5 py-2 text-sm text-fg font-mono',
           'border border-edge-default placeholder:text-fg-faint',
           'transition-colors duration-150',

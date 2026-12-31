@@ -37,7 +37,7 @@ const ACTION_LABELS: Record<string, { label: string; color: string; icon: React.
   UPDATE: { label: 'Updated', color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300', icon: PenLine },
   DELETE: { label: 'Deleted', color: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300', icon: Trash2 },
   REGISTER: { label: 'Registered', color: 'bg-emerald-100 text-emerald-700', icon: Plus },
-  UNREGISTER: { label: 'Unregistered', color: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300', icon: Trash2 },
+  UNREGISTER: { label: 'Unregistered', color: 'bg-orange-100 dark:bg-orange-100 text-orange-700 dark:text-orange-400', icon: Trash2 },
   UPDATE_ROLE: { label: 'Role Changed', color: 'bg-purple-100 text-purple-700', icon: Key },
   EXPORT: { label: 'Exported', color: 'bg-cyan-100 text-cyan-700', icon: Download },
   HIRING_APPLICATION_SUBMITTED: { label: 'Applied', color: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300', icon: Plus },
@@ -48,7 +48,7 @@ const ACTION_LABELS: Record<string, { label: string; color: string; icon: React.
   NETWORK_PROFILE_UPDATED: { label: 'Updated', color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300', icon: PenLine },
   NETWORK_PROFILE_DELETED: { label: 'Deleted', color: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300', icon: Trash2 },
   NETWORK_EXPORT: { label: 'Exported', color: 'bg-cyan-100 text-cyan-700', icon: Download },
-  NETWORK_PENDING_USER_REVERTED: { label: 'Reverted User', color: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300', icon: Users },
+  NETWORK_PENDING_USER_REVERTED: { label: 'Reverted User', color: 'bg-orange-100 dark:bg-orange-100 text-orange-700 dark:text-orange-400', icon: Users },
   NETWORK_PENDING_USER_DELETED: { label: 'Deleted User', color: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300', icon: Trash2 },
 };
 
@@ -242,7 +242,7 @@ export default function AdminAuditLog() {
             <CardContent className="pt-4 pb-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-1">
-                  <label htmlFor="audit-log-entity" className="text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Entity</label>
+                  <label htmlFor="audit-log-entity" className="text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-normal">Entity</label>
                   <select
                     id="audit-log-entity"
                     value={entityFilter}
@@ -256,7 +256,7 @@ export default function AdminAuditLog() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="audit-log-action" className="text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Action</label>
+                  <label htmlFor="audit-log-action" className="text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-normal">Action</label>
                   <select
                     id="audit-log-action"
                     value={actionFilter}
@@ -270,7 +270,7 @@ export default function AdminAuditLog() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="audit-log-search" className="text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Search</label>
+                  <label htmlFor="audit-log-search" className="text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-normal">Search</label>
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-zinc-500" />
                     <Input
@@ -336,7 +336,7 @@ export default function AdminAuditLog() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: index * 0.02 }}
-                  className="flex items-start gap-3 px-4 py-3 hover:bg-amber-50/50 transition-colors"
+                  className="flex items-start gap-3 px-4 py-3 hover:bg-amber-50 transition-colors"
                 >
                   {/* Avatar */}
                   <div className="h-8 w-8 rounded-full overflow-hidden bg-amber-200 shrink-0 mt-0.5">

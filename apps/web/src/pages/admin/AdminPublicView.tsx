@@ -588,7 +588,7 @@ export default function AdminPublicView() {
         <div>
           <h1 className="text-2xl font-bold text-gray-950 dark:text-zinc-100">Public View</h1>
           <p className="text-sm text-gray-600 dark:text-zinc-400">
-            Manage async polls, inspect responses, review feedback, and export the full data trail.
+            Manage polls, read responses and feedback, and export the results.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

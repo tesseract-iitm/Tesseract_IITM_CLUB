@@ -9,9 +9,7 @@ export interface ExtendedTeamMember extends TeamMember {
 }
 
 export const TESSERACT_TEAM_MEMBERS: ExtendedTeamMember[] = [
-  // ==========================================
   // 1. COUNCIL (TOP LEVEL)
-  // ==========================================
   {
     id: 'council-1',
     name: 'Aryan Goyal',
@@ -74,9 +72,7 @@ export const TESSERACT_TEAM_MEMBERS: ExtendedTeamMember[] = [
   //   linkedin: 'https://linkedin.com',
   // },
 
-  // ==========================================
   // 2. CORE WINGS
-  // ==========================================
 
   // --- Webops ---
   {
@@ -448,9 +444,7 @@ export const TESSERACT_TEAM_MEMBERS: ExtendedTeamMember[] = [
     expertise: 'Riddle Design, Cryptography, Writing',
   },
 
-  // ==========================================
   // 3. GAME WING (ESPORTS & TITLES)
-  // ==========================================
 
   // --- BGMI ---
   {

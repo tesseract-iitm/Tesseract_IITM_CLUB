@@ -62,7 +62,7 @@ interface ActiveSignatory {
   signatureUrl: string | null;
 }
 
-// ── SignatoryPicker ──────────────────────────────────────────────────────────
+// SignatoryPicker
 // Dropdown of saved signatories. Selecting one uses its stored signature image.
 // "Custom" mode lets admin type a name/title and optionally upload a signature
 // image — which is uploaded to Cloudinary on the spot and stored as a URL.
@@ -127,10 +127,10 @@ function SignatoryPicker({
           }
         }}
       >
-        <option value="__custom__">✏ Custom (type manually)</option>
+        <option value="__custom__">Custom (type manually)</option>
         {signatories.map(s => (
           <option key={s.id} value={s.id}>
-            {s.signatureUrl ? '🖊 ' : ''}{s.name} — {s.title}
+            {s.name} ({s.title}){s.signatureUrl ? ', signature on file' : ''}
           </option>
         ))}
       </select>
@@ -213,7 +213,7 @@ function SignatoryPicker({
               {uploading ? (
                 <><Loader2 className="w-4 h-4 animate-spin shrink-0" /><span>Uploading to Cloudinary…</span></>
               ) : (
-                <><ImageIcon className="w-4 h-4 shrink-0" /><span>Upload signature image <span className="text-xs text-gray-400 dark:text-zinc-500">(PNG/JPG — optional)</span></span></>
+                <><ImageIcon className="w-4 h-4 shrink-0" /><span>Upload signature image <span className="text-xs text-gray-400 dark:text-zinc-500">(PNG or JPG, optional)</span></span></>
               )}
               <input id={`${pickerId}-signature-file`} type="file" accept="image/*" className="hidden" disabled={uploading} onChange={handleImageFile} />
             </label>
@@ -941,7 +941,7 @@ export default function AdminCertificates() {
             <Users className="w-4 h-4" />
             Bulk Generate
           </Button>
-          <Button onClick={() => setShowGenerate(true)} className="gap-2 bg-amber-500 hover:bg-amber-600 text-white">
+          <Button onClick={() => setShowGenerate(true)} className="gap-2 bg-amber-500 hover:bg-amber-600 text-black">
             <Plus className="w-4 h-4" />
             Generate
           </Button>
@@ -959,7 +959,7 @@ export default function AdminCertificates() {
                 ({allSignatories.length} {allSignatories.length === 1 ? 'entry' : 'entries'})
               </span>
             </h2>
-            <Button size="sm" onClick={() => openSigModal()} className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-white h-8">
+            <Button size="sm" onClick={() => openSigModal()} className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-black h-8">
               <Plus className="w-3.5 h-3.5" />
               Add Signature
             </Button>
@@ -1298,7 +1298,7 @@ export default function AdminCertificates() {
           </div>
           <DialogFooter className="shrink-0 border-t border-gray-100 dark:border-zinc-800 pt-2">
             <Button variant="outline" onClick={() => setShowGenerate(false)}>Cancel</Button>
-            <Button onClick={handleGenerate} disabled={generating} className="bg-amber-500 hover:bg-amber-600 text-white">
+            <Button onClick={handleGenerate} disabled={generating} className="bg-amber-500 hover:bg-amber-600 text-black">
               {generating ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Award className="w-4 h-4 mr-2" />}
               {generating ? 'Generating…' : 'Generate'}
             </Button>
@@ -1409,7 +1409,7 @@ export default function AdminCertificates() {
                   <div className="max-h-24 overflow-y-auto space-y-0.5">
                     {bulkPreview.slice(0, 10).map((r, i) => (
                       <p key={i}>
-                        {r.name} — {r.email}
+                        {r.name} ({r.email})
                         {r.position ? ` (${r.position})` : ''}
                         {r.teamName ? ` · ${r.teamName}` : ''}
                       </p>
@@ -1432,7 +1432,7 @@ export default function AdminCertificates() {
                 Preview
               </Button>
             ) : (
-              <Button onClick={handleBulkGenerate} disabled={bulkGenerating} className="bg-amber-500 hover:bg-amber-600 text-white">
+              <Button onClick={handleBulkGenerate} disabled={bulkGenerating} className="bg-amber-500 hover:bg-amber-600 text-black">
                 {bulkGenerating ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Users className="w-4 h-4 mr-2" />}
                 {bulkGenerating ? 'Generating…' : 'Generate All'}
               </Button>
@@ -1568,7 +1568,7 @@ export default function AdminCertificates() {
           </div>
           <DialogFooter className="pt-2">
             <Button variant="outline" onClick={() => setSigModalOpen(false)} disabled={sigModalSaving}>Cancel</Button>
-            <Button onClick={saveSigModal} disabled={sigModalSaving || sigModalUploading || !sigModalName.trim()} className="bg-amber-500 hover:bg-amber-600 text-white">
+            <Button onClick={saveSigModal} disabled={sigModalSaving || sigModalUploading || !sigModalName.trim()} className="bg-amber-500 hover:bg-amber-600 text-black">
               {sigModalSaving && <Loader2 className="w-4 h-4 animate-spin mr-1.5" />}
               {sigModalEdit ? 'Save Changes' : 'Add Signature'}
             </Button>

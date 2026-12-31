@@ -59,10 +59,10 @@ export function CoreApplicationForm({
   signInNext = '/join/core',
   redirectWhenSignedOut = true,
   backLink,
-  kicker = '// build.it',
+  kicker,
   heading,
   intro = 'Future chaos architects only. Tell us who you are, what you can run, and the kind of mayhem you’ll bring.',
-  bracketTag = 'form · core_team.recruitment',
+  bracketTag = 'Application form',
   shell = (content) => content,
 }: CoreApplicationFormProps) {
   const { user, isLoading: authLoading, token } = useAuth();
@@ -211,14 +211,14 @@ export function CoreApplicationForm({
         <Link
           to={backLink.to}
           className="lb-mono text-[11px] inline-flex items-center gap-2 mb-6"
-          style={{ color: 'var(--fg-mute)', letterSpacing: '0.08em' }}
+          style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}
         >
           <ArrowLeft size={12} /> {backLink.label}
         </Link>
       )}
 
-      <Brackets tag={bracketTag} accent="green">
-        <div className="lb-kicker">{kicker}</div>
+      <Brackets tag={bracketTag}>
+        {kicker && <div className="lb-kicker">{kicker}</div>}
         <h2 className="font-display uppercase text-3xl sm:text-4xl mt-1 mb-2" style={{ letterSpacing: '0.04em' }}>
           {heading ?? (<>JOIN AS <span className="lb-h-accent">CORE MEMBER</span></>)}
         </h2>
@@ -271,7 +271,7 @@ export function CoreApplicationForm({
           </RadioField>
 
           <fieldset>
-            <legend className="lb-mono text-[10px] block mb-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
+            <legend className="lb-mono text-xs block mb-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
               WINGS / ROLES YOU'RE APPLYING FOR (PICK ONE OR MORE) *
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -293,7 +293,7 @@ export function CoreApplicationForm({
                       className="accent-emerald-400"
                     />
                     <span className="text-sm">
-                      <span aria-hidden className="mr-1">{opt.icon}</span> {opt.label}
+                      {opt.label}
                     </span>
                   </label>
                 );
@@ -301,7 +301,7 @@ export function CoreApplicationForm({
             </div>
           </fieldset>
 
-          <RadioField label="POSITION YOU'RE AIMING FOR" required>
+          <RadioField label="POSITION YOU ARE APPLYING FOR" required>
             {WING_POSITION_OPTIONS.map((opt) => (
               <Radio
                 key={opt.value}
@@ -311,14 +311,14 @@ export function CoreApplicationForm({
                 onChange={() => setPositionPreference(opt.value)}
               >
                 {opt.label}
-                <span className="lb-mono text-[10px] ml-2" style={{ color: 'var(--fg-mute)' }}>
+                <span className="lb-mono text-xs ml-2" style={{ color: 'var(--fg-mute)' }}>
                   {opt.hint}
                 </span>
               </Radio>
             ))}
           </RadioField>
 
-          <RadioField label="ANY PAST EXPERIENCE OR COOL SKILLS?" required>
+          <RadioField label="ANY PAST EXPERIENCE OR SKILLS?" required>
             <Radio name="hasExperience" value="YES" checked={hasExperience === 'YES'} onChange={() => setHasExperience('YES')}>Yes</Radio>
             <Radio name="hasExperience" value="NO" checked={hasExperience === 'NO'} onChange={() => { setHasExperience('NO'); setExperienceDesc(''); }}>No</Radio>
           </RadioField>
@@ -346,12 +346,12 @@ export function CoreApplicationForm({
             />
           </Field>
 
-          <Field label="CRAZY IDEAS YOU WANNA BRING TO THE CLUB" required>
+          <Field label="IDEAS YOU WOULD LIKE TO BRING TO THE CLUB" required>
             <textarea
               className="t-input min-h-[120px]"
               value={crazyIdeas}
               onChange={(e) => setCrazyIdeas(e.target.value)}
-              placeholder="The wilder the better. We promise we won't judge… much."
+              placeholder="Events, games, content or anything else you would like to try"
               required
             />
           </Field>
@@ -366,7 +366,7 @@ export function CoreApplicationForm({
               className="accent-emerald-400 mt-1"
             />
             <span className="text-sm">
-              I confirm that all information provided is accurate, and I'm willing to contribute to Tesseract's growth and success.
+              I confirm that the information above is accurate.
             </span>
           </label>
 
@@ -382,12 +382,12 @@ export function CoreApplicationForm({
   );
 }
 
-// ── helper components ────────────────────────────────────────────────────
+// helper components
 
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="lb-mono text-[10px] block mb-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
+      <span className="lb-mono text-xs block mb-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
         {label}{required ? ' *' : ''}
       </span>
       {children}
@@ -398,7 +398,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
 function RadioField({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className="lb-mono text-[10px] block mb-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
+      <legend className="lb-mono text-xs block mb-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
         {label}{required ? ' *' : ''}
       </legend>
       <div className="grid grid-cols-1 gap-2">{children}</div>
@@ -431,15 +431,13 @@ function PrefilledField({ label, value }: { label: string; value: string }) {
 
 function SignInPromptCard({ next }: { next: string }) {
   return (
-    <Brackets tag="auth · required" accent="yellow">
-      <div className="lb-kicker">// sign_in.required</div>
+    <Brackets accent="yellow">
       <h2 className="font-display uppercase text-3xl mt-1" style={{ letterSpacing: '0.04em' }}>
-        SIGN IN TO <span className="lb-h-accent">APPLY.</span>
+        SIGN IN TO <span className="lb-h-accent">APPLY</span>
       </h2>
       <p className="lb-sub mt-2 mb-6">
-        Core Team applications are tied to your Tesseract account, so we can track your status and
-        reach you about interviews. Sign in with your institute email to continue — everything
-        above stays readable either way.
+        Core Team applications are linked to your account, so that you can follow the status and we can
+        contact you about interviews. Sign in with your institute email to continue.
       </p>
       <Link
         to={`/signin?next=${encodeURIComponent(next)}`}
@@ -454,13 +452,12 @@ function SignInPromptCard({ next }: { next: string }) {
 
 function ClosedCard() {
   return (
-    <Brackets tag="status · closed" accent="red">
-      <div className="lb-kicker">// closed</div>
+    <Brackets accent="red">
       <h2 className="font-display uppercase text-3xl mt-1" style={{ letterSpacing: '0.04em' }}>
-        CORE INTAKE IS <span className="lb-h-accent">PAUSED.</span>
+        APPLICATIONS ARE <span className="lb-h-accent">CLOSED</span>
       </h2>
       <p className="lb-sub mt-2 mb-6">
-        We're not accepting Core Team applications right now. Watch our socials for the next call.
+        We're not accepting Core Team applications right now. Follow our social media pages for the next round.
       </p>
       <Link to="/" className="lb-btn-ghost lb-btn-lg" style={{ width: 'fit-content' }}>BACK TO HOME</Link>
     </Brackets>
@@ -469,13 +466,12 @@ function ClosedCard() {
 
 function SuccessCard() {
   return (
-    <Brackets tag="status · received" accent="green">
+    <Brackets accent="green">
       <div className="flex items-start gap-4 mb-6">
         <CheckCircle2 size={36} className="text-emerald-400 shrink-0" />
         <div>
-          <div className="lb-kicker">// pending.review</div>
           <h2 className="font-display uppercase text-3xl mt-1" style={{ letterSpacing: '0.04em' }}>
-            APPLICATION <span className="lb-h-accent">RECEIVED.</span>
+            APPLICATION <span className="lb-h-accent">RECEIVED</span>
           </h2>
           <p className="lb-sub mt-2">
             We'll review and reach out via email if you're shortlisted. Check your dashboard for status updates.
@@ -489,10 +485,9 @@ function SuccessCard() {
 
 function AlreadyAppliedCard({ status }: { status: keyof typeof STATUS_LABEL }) {
   return (
-    <Brackets tag={`status · ${status.toLowerCase()}`} accent="yellow">
-      <div className="lb-kicker">// existing.application</div>
+    <Brackets>
       <h2 className="font-display uppercase text-3xl mt-1" style={{ letterSpacing: '0.04em' }}>
-        YOU'VE ALREADY <span className="lb-h-accent">APPLIED.</span>
+        YOU'VE ALREADY <span className="lb-h-accent">APPLIED</span>
       </h2>
       <p className="lb-sub mt-2 mb-6">{STATUS_LABEL[status]}.</p>
       <Link to="/dashboard" className="lb-btn-primary lb-btn-lg w-full justify-center">OPEN DASHBOARD <ArrowRight size={14} /></Link>

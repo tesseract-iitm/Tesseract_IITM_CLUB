@@ -50,3 +50,10 @@ export function getApiBaseUrl(): string {
 
   return 'http://localhost:5001/api';
 }
+
+/** Turns an enum value such as CORE_MEMBER into "Core member". */
+export function formatRole(value?: string | null): string {
+  if (!value) return 'User';
+  const text = value.replace(/_/g, ' ').toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

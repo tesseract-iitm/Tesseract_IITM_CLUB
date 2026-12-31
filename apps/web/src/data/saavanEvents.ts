@@ -135,7 +135,7 @@ export const SAAVAN_EVENTS: SaavanEvent[] = [
     id: 'free-fire-saavan-26',
     title: 'The Battleground: Free Fire - Saavan\'26',
     slug: 'free-fire-saavan-26',
-    description: `**The Battleground: Free Fire** — Step into the battleground and put your Free Fire skills to the ultimate test. Participants will compete in intense matches where strategy, quick decision-making, teamwork, and combat skills are key to survival. Whether you dominate through aggressive plays or outsmart your opponents with calculated moves, every decision can turn the game around. Gather your squad, enter the battlefield, and fight your way to the top.
+    description: `**The Battleground: Free Fire**\n\nStep into the battleground and put your Free Fire skills to the ultimate test. Participants will compete in intense matches where strategy, quick decision-making, teamwork, and combat skills are key to survival. Whether you dominate through aggressive plays or outsmart your opponents with calculated moves, every decision can turn the game around. Gather your squad, enter the battlefield, and fight your way to the top.
 
 **Event Dates:** 24 Sep – 27 Sep 2026  
 **Venue:** Free Fire Max Application  

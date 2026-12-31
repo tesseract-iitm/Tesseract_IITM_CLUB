@@ -117,10 +117,10 @@ export default function PollDetailPage() {
   if (loading) {
     return (
       <Layout>
-        <section className="lb-hero" style={{ padding: '80px 0' }}>
+        <section className="lb-hero" style={{ padding: '80px 20px' }}>
           <div className="flex items-center justify-center w-full">
             <Loader2 className="h-6 w-6 animate-spin" style={{ color: 'var(--c-yellow)' }} />
-            <span className="lb-mono text-xs ml-3" style={{ color: 'var(--fg-mute)', letterSpacing: '0.1em' }}>
+            <span className="lb-mono text-xs ml-3" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
               loading poll…
             </span>
           </div>
@@ -132,8 +132,8 @@ export default function PollDetailPage() {
   if (notFound) {
     return (
       <Layout>
-        <section className="lb-hero" style={{ padding: '80px 0' }}>
-          <Brackets tag="poll.not_found" accent="red" className="mx-auto" style={{ maxWidth: 480 }}>
+        <section className="lb-hero" style={{ padding: '80px 20px' }}>
+          <Brackets accent="red" className="mx-auto" style={{ maxWidth: 480 }}>
             <h1 className="lb-headline" style={{ fontSize: 40, marginBottom: 12 }}>POLL NOT FOUND</h1>
             <p className="lb-sub" style={{ marginBottom: 24 }}>
               This poll either doesn't exist or isn't published yet.
@@ -154,18 +154,17 @@ export default function PollDetailPage() {
 
   return (
     <Layout>
-      <section className="lb-hero" style={{ padding: '60px 0 80px' }}>
+      <section className="lb-hero" style={{ padding: '60px 20px 80px', gridTemplateColumns: 'minmax(0, 1fr)' }}>
         <div className="w-full max-w-3xl mx-auto" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <Link
             to="/"
             className="lb-mono text-xs inline-flex items-center gap-2 self-start"
-            style={{ color: 'var(--fg-mute)', letterSpacing: '0.1em' }}
+            style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}
           >
             <ArrowLeft className="h-3.5 w-3.5" /> back
           </Link>
 
-          <Brackets tag="poll.vote" accent="green">
-            <div className="lb-kicker" style={{ marginBottom: 8 }}>// poll</div>
+          <Brackets tag="Poll" accent="green">
             <h1 className="lb-headline" style={{ fontSize: 40, lineHeight: 1.1, marginBottom: 16 }}>
               {poll.question}
             </h1>
@@ -175,16 +174,16 @@ export default function PollDetailPage() {
 
             <div className="flex flex-wrap gap-2 mb-4">
               {poll.isClosed ? (
-                <MetaChip label="STATUS" value="closed" accent="red" />
+                <MetaChip label="Status" value="Closed" accent="red" />
               ) : (
-                <MetaChip label="STATUS" value="open" accent="green" />
+                <MetaChip label="Status" value="Open" accent="green" />
               )}
               {remaining && !poll.isClosed && (
-                <MetaChip label="ENDS" value={remaining} accent="yellow" />
+                <MetaChip label="Ends" value={remaining} accent="yellow" />
               )}
-              <MetaChip label="VOTES" value={String(totalVotes)} accent="blue" />
+              <MetaChip label="Votes" value={String(totalVotes)} accent="blue" />
               {poll.allowMultipleChoices && (
-                <MetaChip label="MULTI" value="yes" accent="yellow" />
+                <MetaChip label="Multiple choice" value="Yes" accent="yellow" />
               )}
             </div>
 
@@ -206,7 +205,7 @@ export default function PollDetailPage() {
               >
                 Sign in to cast your vote.{' '}
                 <Link to={`/signin?next=${encodeURIComponent(`/polls/${poll.slug}`)}`} style={{ textDecoration: 'underline' }}>
-                  Sign in →
+                  Sign in
                 </Link>
               </div>
             )}
@@ -317,8 +316,7 @@ export default function PollDetailPage() {
           </Brackets>
 
           {user && (
-            <Brackets tag="poll.feedback" accent="yellow">
-              <div className="lb-kicker" style={{ marginBottom: 12 }}>// optional feedback</div>
+            <Brackets tag="Feedback" accent="yellow">
               <p className="lb-sub" style={{ marginBottom: 16 }}>
                 {poll.currentUserFeedback ? 'Update your existing note.' : 'Leave a short note about this poll. The team reads these.'}
               </p>
@@ -333,7 +331,6 @@ export default function PollDetailPage() {
                   background: 'var(--bg-2)',
                   border: '1px solid var(--line)',
                   color: '#fff',
-                  fontFamily: '"JetBrains Mono", monospace',
                   resize: 'vertical',
                 }}
               />
@@ -343,7 +340,7 @@ export default function PollDetailPage() {
                     <CheckCircle2 className="h-3.5 w-3.5" /> feedback saved
                   </p>
                 ) : (
-                  <span className="lb-mono text-[10px]" style={{ color: 'var(--fg-mute)' }}>
+                  <span className="lb-mono text-xs" style={{ color: 'var(--fg-mute)' }}>
                     {feedbackInput.length}/2000
                   </span>
                 )}

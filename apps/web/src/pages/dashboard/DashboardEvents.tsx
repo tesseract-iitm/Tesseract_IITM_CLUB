@@ -303,7 +303,7 @@ export default function DashboardEvents() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05, duration: 0.3 }}
                   >
-                    <div className="rounded-xl bg-white dark:bg-surface-1 shadow-sm border border-gray-100 dark:border-zinc-800 hover:shadow-md transition-shadow duration-200 overflow-hidden">
+                    <div className="rounded-xl bg-white dark:bg-surface-1 shadow-sm border border-gray-100 dark:border-zinc-800 transition-shadow duration-200 overflow-hidden">
                       {/* Card content */}
                       <div className="p-5">
                         {/* Title row */}
@@ -348,12 +348,12 @@ export default function DashboardEvents() {
                                 ) : team ? (
                                   <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 rounded-full text-xs font-medium">
                                     <Users className="h-3 w-3" />
-                                    {team.teamName} — {team.members?.length || 1}/{reg.event.teamMaxSize || 4}
+                                    {team.teamName}, {team.members?.length || 1}/{reg.event.teamMaxSize || 4}
                                   </div>
                                 ) : (
                                   <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-gray-100 dark:bg-surface-2 text-gray-600 dark:text-zinc-400 rounded-full text-xs font-medium">
                                     <Users className="h-3 w-3" />
-                                    Team Event — No team yet
+                                    Team event, no team yet
                                   </div>
                                 )}
                               </div>

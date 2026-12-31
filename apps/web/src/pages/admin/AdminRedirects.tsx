@@ -311,7 +311,7 @@ export default function AdminRedirects() {
                 </thead>
                 <tbody>
                   {filtered.map((r) => (
-                    <tr key={r.id} className="border-b border-edge-subtle last:border-0 hover:bg-surface-2/50">
+                    <tr key={r.id} className="border-b border-edge-subtle last:border-0 hover:bg-surface-2">
                       <td className="px-4 py-3 align-top">
                         <div className="flex items-center gap-2 font-mono">
                           <span className="text-fg-mute">{ORIGIN_HOST}/</span>
@@ -321,7 +321,7 @@ export default function AdminRedirects() {
                           {PINNED_SLUGS.has(r.slug) && (
                             <Badge
                               variant="secondary"
-                              className="gap-1 text-[10px]"
+                              className="gap-1 text-xs"
                               title="Also pinned in render.yaml for an instant server-side redirect. Edit render.yaml to change the static tier."
                             >
                               <Pin className="h-3 w-3" /> static
@@ -350,7 +350,7 @@ export default function AdminRedirects() {
                       </td>
                       <td className="px-4 py-3 align-top tabular-nums text-fg">{r.hits.toLocaleString()}</td>
                       <td className="px-4 py-3 align-top text-fg-mute whitespace-nowrap">
-                        {r.lastUsedAt ? formatDateTime(r.lastUsedAt) : '—'}
+                        {r.lastUsedAt ? formatDateTime(r.lastUsedAt) : '-'}
                       </td>
                       <td className="px-4 py-3 align-top">
                         <div className="flex items-center justify-end gap-1">
@@ -371,7 +371,7 @@ export default function AdminRedirects() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 opacity-40 cursor-not-allowed"
-                              title="Pinned in render.yaml — remove it there instead of deleting"
+                              title="Pinned in render.yaml, remove it there instead of deleting"
                               aria-label={`${r.slug} is pinned and cannot be deleted here`}
                               disabled
                             >
@@ -449,7 +449,7 @@ export default function AdminRedirects() {
             {editing && PINNED_SLUGS.has(editing.slug) && (
               <p className="text-xs text-amber-600 dark:text-amber-400 flex items-start gap-1.5">
                 <Pin className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
-                This slug is also pinned in render.yaml for an instant redirect. Editing here updates the in-app behavior only — change render.yaml + redeploy to update the static tier.
+                This slug is also pinned in render.yaml for an instant redirect. Editing here updates the in-app behavior only. Change render.yaml + redeploy to update the static tier.
               </p>
             )}
           </div>
@@ -475,7 +475,7 @@ export default function AdminRedirects() {
           </DialogHeader>
           {qrTarget && (
             <div className="flex flex-col items-center gap-4 py-2">
-              <div ref={qrWrapRef} className="rounded-lg bg-white p-4">
+              <div ref={qrWrapRef} className="rounded-lg bg-surface-1 p-4">
                 <QRCodeCanvas value={shortUrl(qrTarget.slug)} size={220} level="M" marginSize={4} />
               </div>
               <Button variant="outline" onClick={() => downloadQr(qrTarget.slug)}>

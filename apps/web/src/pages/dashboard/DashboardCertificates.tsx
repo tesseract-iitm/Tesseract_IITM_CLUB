@@ -10,6 +10,7 @@ import {
   CertificateQrDialog,
   buildCertificateVerifyLink,
 } from '@/components/certificates/CertificateQrDialog';
+import { formatRole } from '@/lib/utils';
 
 interface CertificateLite {
   id: string;
@@ -67,21 +68,20 @@ export default function DashboardCertificates() {
     return (
       <div className="space-y-6 max-w-2xl">
         <div>
-          <div className="lb-kicker">// dashboard.certificates</div>
           <h1 className="font-display uppercase text-3xl mt-2" style={{ letterSpacing: '0.04em' }}>
-            CERTIFICATES <span className="lb-h-accent">DISABLED.</span>
+            CERTIFICATES
           </h1>
         </div>
-        <Brackets tag="status · disabled" accent="red">
+        <Brackets accent="red">
           <div className="flex items-start gap-3 lb-mono text-xs" style={{ color: 'var(--c-red)' }}>
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <div>
-              <div className="font-semibold mb-1">CERTIFICATE GENERATION DISABLED</div>
+              <div className="font-semibold mb-1">Certificates are turned off</div>
               <p
                 className="text-[11px]"
                 style={{ color: 'var(--fg-dim)', textTransform: 'none', letterSpacing: 0 }}
               >
-                Admin has disabled certificate issuance. New certificates won't appear here until it's re-enabled.
+                New certificates will appear here once an admin turns them back on.
               </p>
             </div>
           </div>
@@ -93,9 +93,8 @@ export default function DashboardCertificates() {
   return (
     <div className="space-y-8">
       <div>
-        <div className="lb-kicker">// dashboard.certificates</div>
         <h1 className="font-display uppercase text-[clamp(28px,4vw,40px)] mt-2 leading-tight" style={{ letterSpacing: '0.04em' }}>
-          YOUR <span className="lb-h-accent">CERTIFICATES.</span>
+          CERTIFICATES
         </h1>
         <p className="lb-sub mt-2">
           {items.length} certificate{items.length === 1 ? '' : 's'} issued · download as PDF or share the verify link.
@@ -103,9 +102,9 @@ export default function DashboardCertificates() {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <MetaChip label="ISSUED" value={items.length} accent="yellow" />
-        <MetaChip label="ACTIVE" value={items.filter((c) => !c.isRevoked).length} accent="green" />
-        <MetaChip label="REVOKED" value={items.filter((c) => c.isRevoked).length} accent="red" />
+        <MetaChip label="Issued" value={items.length} accent="yellow" />
+        <MetaChip label="Active" value={items.filter((c) => !c.isRevoked).length} accent="green" />
+        <MetaChip label="Revoked" value={items.filter((c) => c.isRevoked).length} accent="red" />
       </div>
 
       {loading ? (
@@ -113,21 +112,21 @@ export default function DashboardCertificates() {
           <Loader2 className="h-6 w-6 animate-spin" style={{ color: 'var(--c-yellow)' }} />
         </div>
       ) : error ? (
-        <Brackets tag="error" accent="red">
+        <Brackets accent="red">
           <p className="lb-mono text-xs" style={{ color: 'var(--c-red)' }}>! {error}</p>
         </Brackets>
       ) : items.length === 0 ? (
-        <Brackets tag="empty" accent="yellow">
+        <Brackets accent="yellow">
           <div className="text-center py-6">
             <Award className="h-10 w-10 mx-auto mb-3" style={{ color: 'var(--fg-mute)' }} />
-            <p className="lb-mono text-xs uppercase mb-3" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
-              no certificates yet
+            <p className="lb-mono text-xs uppercase mb-3" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
+              No certificates yet
             </p>
             <p className="text-xs" style={{ color: 'var(--fg-dim)', maxWidth: 360, margin: '0 auto' }}>
               Attend events that issue certificates and they'll show up here.
             </p>
             <Link to="/events" className="lb-btn-ghost mt-4 inline-flex">
-              BROWSE EVENTS →
+              BROWSE EVENTS
             </Link>
           </div>
         </Brackets>
@@ -138,14 +137,14 @@ export default function DashboardCertificates() {
             return (
               <div key={cert.id} className={`lb-c-${accent}`}>
                 <Brackets
-                  tag={`cert · ${(cert.type ?? 'cert').toLowerCase()}`}
+                  tag={formatRole(cert.type ?? 'Certificate')}
                   accent={accent}
                 >
                   <div className="flex flex-col gap-3 py-1">
                     <div className="font-display uppercase text-base" style={{ letterSpacing: '0.04em' }}>
                       {cert.eventName || 'Tesseract'}
                     </div>
-                    <div className="lb-mono text-[10px]" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
+                    <div className="lb-mono text-xs" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
                       {cert.certId}
                       {cert.issuedAt && (
                         <> · {new Date(cert.issuedAt).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}</>
@@ -154,12 +153,12 @@ export default function DashboardCertificates() {
 
                     {cert.isRevoked && (
                       <span
-                        className="lb-mono text-[10px] px-2 py-1 self-start"
+                        className="lb-mono text-xs px-2 py-1 self-start"
                         style={{
                           background: 'rgba(255,87,87,0.12)',
                           border: '1px solid var(--c-red)',
                           color: 'var(--c-red)',
-                          letterSpacing: '0.12em',
+                          letterSpacing: '0.02em',
                         }}
                       >
                         REVOKED

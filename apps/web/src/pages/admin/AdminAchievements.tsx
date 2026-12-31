@@ -245,7 +245,7 @@ export default function AdminAchievements() {
                       id="eventName"
                       value={form.eventName}
                       onChange={(e) => setForm(f => ({ ...f, eventName: e.target.value }))}
-                      placeholder="e.g., Hackathon 2026"
+                      placeholder="e.g., BGMI Cup 2026"
                     />
                   </div>
                 </div>
@@ -326,7 +326,7 @@ export default function AdminAchievements() {
                       id="tags"
                       value={form.tags}
                       onChange={(e) => setForm(f => ({ ...f, tags: e.target.value }))}
-                      placeholder="hackathon, first-place, web-dev"
+                      placeholder="bgmi, first-place"
                     />
                   </div>
                 </div>
@@ -387,7 +387,7 @@ export default function AdminAchievements() {
             </div>
           ) : achievements.length === 0 ? (
             <div className="text-center py-12">
-              <Trophy className="h-12 w-12 text-amber-300 mx-auto mb-4" />
+              <Trophy className="h-12 w-12 text-fg mx-auto mb-4" />
               <p className="text-gray-500 dark:text-zinc-400">No achievements yet. Add your first achievement!</p>
             </div>
           ) : (

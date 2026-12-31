@@ -242,11 +242,11 @@ export default function QRTicket({
   }, [event.title, event.startDate]);
 
   return (
-    <div className="rounded-lg border border-amber-300/40 bg-[#0f1118] p-4">
+    <div className="rounded-lg border border-amber-300 bg-[#0f1118] p-4">
       {/* Header */}
       <div className="mb-3 flex items-center gap-2">
-        <QrCode className="h-4 w-4 text-amber-300" />
-        <h3 className="text-sm font-semibold text-amber-100">
+        <QrCode className="h-4 w-4 text-fg" />
+        <h3 className="text-sm font-semibold text-fg">
           Attendance QR Ticket
         </h3>
       </div>
@@ -255,7 +255,7 @@ export default function QRTicket({
       <p className="mb-1 text-sm font-medium text-zinc-100 truncate">
         {event.title}
       </p>
-      <p className="mb-4 text-xs text-zinc-400">
+      <p className="mb-4 text-xs text-fg-mute">
         {formatDate(event.startDate)}
         {event.endDate ? ` - ${formatDate(event.endDate)}` : ""}
         {" | "}
@@ -297,7 +297,7 @@ export default function QRTicket({
         <div className="flex flex-col items-center gap-3">
           <div
             ref={qrRef}
-            className="rounded-lg border-2 border-amber-300/50 bg-white p-3"
+            className="rounded-lg border-2 border-amber-300 bg-surface-1 p-3"
           >
             <QRCodeSVG
               value={attendanceToken}
@@ -312,7 +312,7 @@ export default function QRTicket({
             {nextPendingDayLabel ? ` (${nextPendingDayLabel})` : ''}
           </p>
           {normalizedEventDays > 1 && (
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-fg-mute">
               Progress: {Math.min(attendedDayCount, normalizedEventDays)} / {normalizedEventDays} days completed
             </p>
           )}
@@ -320,7 +320,7 @@ export default function QRTicket({
             variant="outline"
             size="sm"
             onClick={handleDownload}
-            className="border-amber-300/50 bg-amber-500/10 text-amber-100 hover:bg-amber-500/20 hover:text-amber-50"
+            className="border-amber-300 bg-amber-500/10 text-fg hover:bg-amber-500/20 hover:text-fg"
           >
             <Download className="mr-1.5 h-3.5 w-3.5" />
             Download QR

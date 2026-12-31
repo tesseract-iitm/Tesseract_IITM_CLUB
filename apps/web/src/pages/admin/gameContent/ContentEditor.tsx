@@ -47,7 +47,7 @@ export function ContentEditor({
     >
       <form
         onSubmit={onSubmit}
-        className="bg-background h-full w-full max-w-md flex flex-col border-l shadow-2xl"
+        className="bg-background h-full w-full max-w-md flex flex-col border-l"
       >
         <header className="flex items-center justify-between px-5 py-4 border-b">
           <h2 className="text-base font-semibold">{title}</h2>

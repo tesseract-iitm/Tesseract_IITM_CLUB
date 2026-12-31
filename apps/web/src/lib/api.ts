@@ -2337,7 +2337,7 @@ export const api = {
     return payload.data;
   },
 
-  // === Attendance ===
+  // Attendance
   getMyQR: (eventId: string, token: string) =>
     request<AttendanceQR>(`/attendance/my-qr/${eventId}`, { token }),
   scanAttendance: (qrToken: string, token: string, dayNumber: number, bypassWindow?: boolean) =>
@@ -2438,9 +2438,7 @@ export const api = {
   resendInvitationEmail: (id: string, token: string) =>
     request<EventInvitation>(`/invitations/${id}/resend`, { method: 'POST', token }),
 
-  // ========================================
   // Team registration API
-  // ========================================
   createTeam: (data: { eventId: string; teamName: string; customFieldResponses?: Record<string, unknown> }, token: string) =>
     request<{ team: EventTeam; event: { teamMinSize: number; teamMaxSize: number }; message: string }>('/teams/create', { method: 'POST', body: JSON.stringify(data), token }),
 

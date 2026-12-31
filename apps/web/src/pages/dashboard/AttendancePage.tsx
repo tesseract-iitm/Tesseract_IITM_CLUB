@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import type { Registration } from '@/lib/api';
 import { Brackets, MetaChip, RowAccent, rotateAccent } from '@/components/tesseract';
 import { formatDate } from '@/lib/dateUtils';
+import { formatRole } from '@/lib/utils';
 
 export default function AttendancePage() {
   const { user, token } = useAuth();
@@ -46,12 +47,11 @@ export default function AttendancePage() {
     return (
       <div className="space-y-6 max-w-2xl">
         <div>
-          <div className="lb-kicker">// attendance</div>
           <h1 className="font-display uppercase text-3xl mt-2" style={{ letterSpacing: '0.04em' }}>
-            ATTENDANCE <span className="lb-h-accent">DISABLED.</span>
+            ATTENDANCE
           </h1>
         </div>
-        <Brackets tag="status · disabled" accent="red">
+        <Brackets accent="red">
           <div className="flex items-start gap-3 lb-mono text-xs" style={{ color: 'var(--c-red)' }}>
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>QR attendance is disabled by an admin.</span>
@@ -64,29 +64,28 @@ export default function AttendancePage() {
   return (
     <div className="space-y-8">
       <div>
-        <div className="lb-kicker">// attendance · qr_check_in</div>
         <h1 className="font-display uppercase text-[clamp(28px,4vw,40px)] mt-2 leading-tight" style={{ letterSpacing: '0.04em' }}>
-          YOUR <span className="lb-h-accent">QR TICKETS.</span>
+          QR TICKETS
         </h1>
         <p className="lb-sub mt-2">
-          Open an event to view your QR ticket. Scanners at the venue mark attendance instantly.
+          Open an event to view your QR ticket. Show it at the venue to mark your attendance.
           Multi-day events show one ticket per day.
         </p>
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <MetaChip label="REGISTERED" value={regs.length} accent="yellow" />
-        <MetaChip label="ATTENDED" value={attended.length} accent="green" />
-        <MetaChip label="UPCOMING" value={eligibleEvents.filter((r) => r.event.status !== 'PAST').length} accent="blue" />
+        <MetaChip label="Registered" value={regs.length} accent="yellow" />
+        <MetaChip label="Attended" value={attended.length} accent="green" />
+        <MetaChip label="Upcoming" value={eligibleEvents.filter((r) => r.event.status !== 'PAST').length} accent="blue" />
       </div>
 
       {isStaff && (
-        <Brackets tag="staff · scan_panel" accent="purple">
+        <Brackets tag="Core team" accent="purple">
           <div className="flex items-center gap-3 flex-wrap">
             <QrCode className="h-5 w-5" style={{ color: 'var(--c-purple)' }} />
             <div className="flex-1 min-w-[240px]">
               <div className="lb-mono text-xs uppercase" style={{ color: 'var(--fg)', letterSpacing: '0.05em' }}>
-                CORE MEMBER ACCESS
+                Scan attendance
               </div>
               <div className="text-xs mt-1" style={{ color: 'var(--fg-dim)' }}>
                 Open an event's admin hub to scan attendees, mark manually, and export rosters.
@@ -104,33 +103,33 @@ export default function AttendancePage() {
           <Loader2 className="h-6 w-6 animate-spin" style={{ color: 'var(--c-yellow)' }} />
         </div>
       ) : error ? (
-        <Brackets tag="error" accent="red">
+        <Brackets accent="red">
           <p className="lb-mono text-xs" style={{ color: 'var(--c-red)' }}>! {error}</p>
         </Brackets>
       ) : eligibleEvents.length === 0 ? (
-        <Brackets tag="empty" accent="yellow">
+        <Brackets accent="yellow">
           <div className="text-center py-6">
             <Calendar className="h-10 w-10 mx-auto mb-3" style={{ color: 'var(--fg-mute)' }} />
-            <p className="lb-mono text-xs uppercase" style={{ color: 'var(--fg-mute)', letterSpacing: '0.12em' }}>
-              no upcoming events you've registered for
+            <p className="lb-mono text-xs uppercase" style={{ color: 'var(--fg-mute)', letterSpacing: '0.02em' }}>
+              You have not registered for any upcoming events.
             </p>
             <Link to="/events" className="lb-btn-ghost mt-4 inline-flex">
-              BROWSE EVENTS →
+              BROWSE EVENTS
             </Link>
           </div>
         </Brackets>
       ) : (
-        <Brackets tag="my.tickets" accent="yellow">
+        <Brackets tag="My tickets" accent="yellow">
           <div className="flex flex-col">
             {eligibleEvents.map((r, i) => (
               <RowAccent
                 key={r.id}
                 accent={rotateAccent(i)}
                 time={formatDate(r.event.startDate).split(',')[0]}
-                tag={r.event.status.toLowerCase()}
+                tag={formatRole(r.event.status)}
                 trailing={
                   <Link to={`/events/${r.event.slug || r.event.id}`} className="lb-btn-ghost lb-btn-sm">
-                    {r.attended ? '✓ ATTENDED' : 'OPEN QR →'}
+                    {r.attended ? 'Attended' : 'Open QR'}
                   </Link>
                 }
               >

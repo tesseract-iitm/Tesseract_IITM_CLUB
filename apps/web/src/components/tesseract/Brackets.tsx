@@ -26,10 +26,6 @@ export function Brackets({ children, tag, accent = 'yellow', className = '', sty
       style={style}
     >
       {tag && <div className="lb-bracket-tag">{tag}</div>}
-      <div className="lb-bracket-corner lb-c-tl" />
-      <div className="lb-bracket-corner lb-c-tr" />
-      <div className="lb-bracket-corner lb-c-bl" />
-      <div className="lb-bracket-corner lb-c-br" />
       {children}
     </div>
   );

@@ -560,12 +560,12 @@ export default function AdminEventRegistrations() {
                       </TabsList>
 
                       <TabsContent value="registrations" className="space-y-4">
-                        <Card className="border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-surface-1/70">
+                        <Card className="border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-surface-1">
                           <CardContent className="space-y-3 pb-4 pt-4">
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                               <div>
-                                <p className="text-sm font-semibold text-slate-700">Export Filters</p>
-                                <p className="text-xs text-slate-500">Use any combination of filters, then export only matching registrations.</p>
+                                <p className="text-sm font-semibold text-fg-dim">Export Filters</p>
+                                <p className="text-xs text-fg-mute">Use any combination of filters, then export only matching registrations.</p>
                               </div>
                               <div className="flex items-center gap-2">
                                 <select
