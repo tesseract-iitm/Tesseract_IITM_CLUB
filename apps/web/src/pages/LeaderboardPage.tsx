@@ -18,12 +18,7 @@ const GAME_TABS: GameTab[] = [
   { id: 'overall', label: 'OVERALL' },
   { id: 'smash-kart', label: 'SMASH KART' },
   { id: 'type-wars', label: 'TYPE WARS' },
-  { id: 'trivia-tower', label: 'TRIVIA TOWER' },
   { id: 'scribbl', label: 'SCRIBBL' },
-  { id: 'puzzle-run', label: 'PUZZLE RUN' },
-  { id: 'brain-teasers', label: 'BRAIN TEASERS' },
-  { id: 'cipher-lab', label: 'CIPHER LAB' },
-  { id: 'riddle-room', label: 'RIDDLE ROOM' },
 ];
 
 const RANGE_TABS: { id: GamesLeaderboardRange; label: string }[] = [

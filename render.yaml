@@ -45,8 +45,7 @@ services:
         sync: false
       - key: BREVO_API_KEY
         sync: false
-      # Required for Puzzle Run / Brain Teasers daily decks + Cipher Lab rotation
-      # to actually generate content. Without this, those games have no playable rounds.
+      # Required for event status updates and event reminder emails.
       - key: ENABLE_BACKGROUND_SCHEDULERS
         value: "true"
 

@@ -3,11 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import { PlayShell } from './PlayShell';
 
 const TypeWarsPlay = lazy(() => import('@/pages/games/TypeWarsPlay'));
-const TriviaTowerPlay = lazy(() => import('@/pages/games/TriviaTowerPlay'));
-const PuzzleRunPlay = lazy(() => import('@/pages/games/PuzzleRunPlay'));
-const BrainTeasersPlay = lazy(() => import('@/pages/games/BrainTeasersPlay'));
-const CipherLabPlay = lazy(() => import('@/pages/games/CipherLabPlay'));
-const RiddleRoomPlay = lazy(() => import('@/pages/games/RiddleRoomPlay'));
 const ScribblPlay = lazy(() => import('@/pages/games/ScribblPlay'));
 const SmashKartPlay = lazy(() => import('@/pages/games/SmashKartPlay'));
 
@@ -17,16 +12,6 @@ export default function GamePlayRouter() {
   switch (id) {
     case 'type-wars':
       return <TypeWarsPlay />;
-    case 'trivia-tower':
-      return <TriviaTowerPlay />;
-    case 'puzzle-run':
-      return <PuzzleRunPlay />;
-    case 'brain-teasers':
-      return <BrainTeasersPlay />;
-    case 'cipher-lab':
-      return <CipherLabPlay />;
-    case 'riddle-room':
-      return <RiddleRoomPlay />;
     case 'scribbl':
       return <ScribblPlay />;
     case 'smash-kart':

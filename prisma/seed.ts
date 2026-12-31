@@ -2,11 +2,6 @@ import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import * as dotenv from 'dotenv';
 import { seedTypeWarsContent } from '../apps/api/src/games/type-wars/seed.js';
-import { seedTriviaTowerContent } from '../apps/api/src/games/trivia-tower/seed.js';
-import { seedPuzzleRunContent } from '../apps/api/src/games/puzzle-run/seed.js';
-import { seedBrainTeasersContent } from '../apps/api/src/games/brain-teasers/seed.js';
-import { seedCipherLabContent } from '../apps/api/src/games/cipher-lab/seed.js';
-import { seedRiddleRoomContent } from '../apps/api/src/games/riddle-room/seed.js';
 import { seedScribblContent } from '../apps/api/src/games/scribbl/seed.js';
 import { DEFAULT_REDIRECTS } from '../apps/api/src/utils/redirectDefaults.js';
 
@@ -80,11 +75,6 @@ async function main() {
   }
 
   await seedTypeWarsContent(prisma);
-  await seedTriviaTowerContent(prisma);
-  await seedPuzzleRunContent(prisma);
-  await seedBrainTeasersContent(prisma);
-  await seedCipherLabContent(prisma);
-  await seedRiddleRoomContent(prisma);
   await seedScribblContent(prisma);
 
   console.log('✅ Database seeded successfully!');

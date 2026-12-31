@@ -5,20 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 
 const TypeWarsAdmin = lazy(() => import('@/pages/admin/gameContent/TypeWarsAdmin'));
-const TriviaTowerAdmin = lazy(() => import('@/pages/admin/gameContent/TriviaTowerAdmin'));
-const PuzzleRunAdmin = lazy(() => import('@/pages/admin/gameContent/PuzzleRunAdmin'));
-const BrainTeasersAdmin = lazy(() => import('@/pages/admin/gameContent/BrainTeasersAdmin'));
-const CipherLabAdmin = lazy(() => import('@/pages/admin/gameContent/CipherLabAdmin'));
-const RiddleRoomAdmin = lazy(() => import('@/pages/admin/gameContent/RiddleRoomAdmin'));
 const ScribblAdmin = lazy(() => import('@/pages/admin/gameContent/ScribblAdmin'));
 
 const tabs = [
   { id: 'type-wars', label: 'Type Wars', component: <TypeWarsAdmin /> },
-  { id: 'trivia-tower', label: 'Trivia Tower', component: <TriviaTowerAdmin /> },
-  { id: 'puzzle-run', label: 'Puzzle Run', component: <PuzzleRunAdmin /> },
-  { id: 'brain-teasers', label: 'Brain Teasers', component: <BrainTeasersAdmin /> },
-  { id: 'cipher-lab', label: 'Cipher Lab', component: <CipherLabAdmin /> },
-  { id: 'riddle-room', label: 'Riddle Room', component: <RiddleRoomAdmin /> },
   { id: 'scribbl', label: 'Scribbl', component: <ScribblAdmin /> },
 ] as const;
 

@@ -11,12 +11,7 @@ const LIVE_WINDOW_MS = 10 * 60 * 1000;
 const BASE_PLAYS_BY_GAME_ID: Record<string, number> = {
   'smash-kart': 0,
   scribbl: 3890,
-  'puzzle-run': 5620,
-  'brain-teasers': 2140,
-  'cipher-lab': 1890,
-  'riddle-room': 1440,
   'type-wars': 990,
-  'trivia-tower': 2310,
 };
 
 type GameStats = {
