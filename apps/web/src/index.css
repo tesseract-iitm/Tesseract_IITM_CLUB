@@ -438,6 +438,56 @@
   .lb-c-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
   .lb-c-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
 
+  /* ---- Scribbl ---- */
+  .scribbl-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; }
+  .scribbl-side { display: grid; gap: 12px; align-content: start; min-width: 0; }
+  .scribbl-panel, .scribbl-chat { border: 1px solid rgba(255, 255, 255, 0.1); padding: 12px; font-size: 12px; }
+  .scribbl-panel-title { margin: 0 0 10px; font-size: 11px; color: rgba(255, 255, 255, 0.5); }
+  .scribbl-score { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; color: rgba(255, 255, 255, 0.82); overflow-wrap: anywhere; }
+  .scribbl-score span:last-child { color: var(--c-yellow); }
+  .scribbl-score.is-away { opacity: 0.45; }
+
+  .scribbl-status { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; }
+  .scribbl-word { font-size: 16px; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .scribbl-timer { font-size: 18px; color: var(--c-yellow); }
+  .scribbl-timer.is-low { color: var(--c-red); }
+
+  .scribbl-stage { position: relative; }
+  .scribbl-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: #fff; touch-action: none; user-select: none; }
+  .scribbl-overlay {
+    position: absolute; inset: 0; padding: 16px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: rgba(8, 8, 12, 0.82); color: #fff;
+  }
+  .scribbl-overlay p { margin: 0; font-size: 15px; }
+  .scribbl-overlay .scribbl-overlay-note { font-size: 11px; color: rgba(255, 255, 255, 0.65); }
+  .scribbl-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+  .scribbl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .scribbl-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .scribbl-swatch, .scribbl-custom-color { width: 28px; height: 28px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.3); cursor: pointer; }
+  .scribbl-custom-color { background: transparent; }
+  .scribbl-size { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, 0.2); background: transparent; cursor: pointer; }
+  .scribbl-size span { border-radius: 50%; background: #fff; }
+  .scribbl-swatch[aria-pressed="true"], .scribbl-size[aria-pressed="true"] { outline: 2px solid var(--c-yellow); outline-offset: 2px; }
+
+  .scribbl-chat { display: flex; flex-direction: column; height: 400px; }
+  .scribbl-chat-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
+  /* Pushes a short conversation down so new messages always appear next to the input. */
+  .scribbl-chat-list > :first-child { margin-top: auto; }
+  .scribbl-chat-line { margin: 0; line-height: 1.45; color: rgba(255, 255, 255, 0.85); overflow-wrap: anywhere; }
+  .scribbl-chat-line.is-system { color: rgba(255, 255, 255, 0.55); }
+  .scribbl-chat-line.is-correct { color: var(--c-green); }
+  .scribbl-chat-line.is-close { color: var(--c-yellow); }
+  .scribbl-chat-form { display: flex; gap: 8px; margin-top: 10px; }
+  .scribbl-chat-form input { flex: 1; min-width: 0; padding: 9px 10px; font: inherit; color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, 0.2); }
+  .scribbl-chat-form input:disabled { opacity: 0.5; }
+
+  @media (max-width: 860px) {
+    .scribbl-layout { grid-template-columns: minmax(0, 1fr); }
+    .scribbl-chat { height: 280px; }
+  }
+
   /* ---- Per-accent color theming ---- */
   .t-red,    .lb-c-red    { --acc: #ff5757; --acc-glow: rgba(255, 87, 87, 0.18); }
   .t-orange, .lb-c-orange { --acc: #ff9a3b; --acc-glow: rgba(255, 154, 59, 0.18); }
