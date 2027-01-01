@@ -755,7 +755,7 @@
       border-color: var(--c-yellow);
     }
 
-    /* ---- 8 Wings Grid ---- */
+    /* ---- Wings Grid ---- */
     .wings-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -764,6 +764,10 @@
 
     @media (max-width: 960px) {
       .wings-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (min-width: 1200px) {
+      .wings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     .wing-card {
@@ -895,7 +899,7 @@
     /* ---- Quick Matcher ---- */
     .matcher-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
 
@@ -1195,7 +1199,7 @@
                 ▶ APPLY FOR CORE TEAM
               </a>
               <a href="#wings" class="lb-btn-ghost lb-btn-lg">
-                // explore 8 wings ↓
+                // explore 9 wings ↓
               </a>
             </div>
           </div>
@@ -1210,7 +1214,7 @@
             <div class="telemetry-list">
               <div class="lb-tel-row">
                 <span class="lb-tel-k">recruitment_wings</span>
-                <span class="lb-tel-v">08</span>
+                <span class="lb-tel-v">09</span>
               </div>
               <div class="lb-tel-row">
                 <span class="lb-tel-k">core_domains</span>
@@ -1324,25 +1328,25 @@
     </section>
 
     <!-- ============================================================
-         THE 8 RECRUITMENT WINGS
+         THE 9 RECRUITMENT WINGS
          ============================================================ -->
     <section id="wings" class="section">
       <div class="container">
         <div class="lb-section-head">
           <div>
             <div class="lb-kicker">// 02 join the team behind tesseract</div>
-            <h2 class="lb-section-title">The 8 Recruitment Wings</h2>
+            <h2 class="lb-section-title">The 9 Recruitment Wings</h2>
           </div>
           <span class="lb-kicker-right">FILTER BY DOMAIN</span>
         </div>
 
         <p class="section-desc">
-          Tesseract's operations are divided across 8 wings. Choose the domain where you want to lead,
+          Tesseract's operations are divided across 9 wings. Choose the domain where you want to lead,
           create, manage, or learn.
         </p>
 
         <div class="filter-bar" role="group" aria-label="Filter recruitment wings">
-          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All Wings (8)</button>
+          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All Wings (9)</button>
           <button type="button" class="filter-btn" data-filter="gaming" aria-pressed="false">Gaming &amp; Mind</button>
           <button type="button" class="filter-btn" data-filter="media" aria-pressed="false">Media &amp; Creative</button>
           <button type="button" class="filter-btn" data-filter="ops" aria-pressed="false">Tech &amp; Strategy</button>
@@ -1635,7 +1639,7 @@
 
               <span class="wing-label">What You Will Do</span>
               <ul class="resp-list">
-                <li><span>Builds and maintains the official Tesseract website (<a href="https://tesseractiitm.in" target="_blank" rel="noopener noreferrer">tesseractiitm.in</a>).</span></li>
+                <li><span>Builds and maintains the official Tesseract website (<a href="https://tesseract.iitmbs.org" target="_blank" rel="noopener noreferrer">tesseract.iitmbs.org</a>).</span></li>
                 <li>Develops event registration portals and tournament microsites.</li>
                 <li>Builds automation bots, Discord integrations, and internal society tools.</li>
                 <li>Open to frontend, backend, fullstack, UI/UX, or automation enthusiasts!</li>
@@ -1644,6 +1648,42 @@
 
             <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-accent">
               Apply for WebOps →
+            </a>
+          </article>
+
+          <!-- 09 GAME-DEV WING -->
+          <article class="wing-card t-green" data-category="ops" id="wing-gamedev">
+            <div>
+              <div class="wing-meta">
+                <span class="wing-badge">Wing 09 • Game Creation</span>
+                <span class="wing-glyph" aria-hidden="true">🕹️</span>
+              </div>
+              <h3 class="wing-title">Game-Dev Wing</h3>
+              <p class="wing-desc">
+                The Game-Dev Wing builds Tesseract's own games. It takes ideas from first prototype to
+                playable release, creating mini-games and interactive experiences for the community and its
+                events.
+              </p>
+
+              <span class="wing-label accent">Available Roles</span>
+              <div class="role-row">
+                <span class="role-chip">Game-Dev Head</span>
+                <span class="role-chip">Game-Dev Co-Head</span>
+                <span class="role-chip">Game Developer</span>
+                <span class="role-chip">Game-Dev Volunteer</span>
+              </div>
+
+              <span class="wing-label">What You Will Do</span>
+              <ul class="resp-list">
+                <li>Designs and builds original mini-games for the Tesseract community.</li>
+                <li>Prototypes new game ideas, mechanics, and levels for society events.</li>
+                <li>Playtests games, fixes bugs, and improves them with player feedback.</li>
+                <li>Open to programmers, game designers, artists, and curious beginners!</li>
+              </ul>
+            </div>
+
+            <a href="https://forms.gle/NFLeVpiFziPjYY2m8" target="_blank" rel="noopener noreferrer" class="lb-btn-accent">
+              Apply for Game-Dev →
             </a>
           </article>
         </div>
@@ -1707,6 +1747,11 @@
             <span class="matcher-glyph" aria-hidden="true">💻</span>
             <span class="matcher-name">Web &amp; Tech Ops</span>
             <span class="matcher-dest">→ WebOps Wing</span>
+          </a>
+          <a href="#wing-gamedev" class="matcher-tile t-green" data-jump="wing-gamedev">
+            <span class="matcher-glyph" aria-hidden="true">🕹️</span>
+            <span class="matcher-name">Game Development</span>
+            <span class="matcher-dest">→ Game-Dev Wing</span>
           </a>
         </div>
       </div>
@@ -1801,11 +1846,11 @@
         <div>
           <span class="footer-heading">Official Portal</span>
           <div style="display: flex; flex-direction: column; gap: 10px;">
-            <a href="https://tesseractiitm.in" target="_blank" rel="noopener noreferrer" class="footer-link">
-              &gt; tesseractiitm.in ↗
+            <a href="https://tesseract.iitmbs.org" target="_blank" rel="noopener noreferrer" class="footer-link">
+              &gt; tesseract.iitmbs.org ↗
             </a>
-            <a href="mailto:24f3000984@ds.study.iitm.ac.in" class="footer-link">
-              &gt; 24f3000984@ds.study.iitm.ac.in
+            <a href="mailto:esports.club@study.iitm.ac.in" class="footer-link">
+              &gt; esports.club@study.iitm.ac.in
             </a>
             <a href="/" class="footer-link">
               &gt; back to main site
@@ -1816,7 +1861,7 @@
         <div>
           <span class="footer-heading">Connect With Us</span>
           <div class="social-row">
-            <a href="https://tesseractiitm.in" target="_blank" rel="noopener noreferrer" title="Website" aria-label="Website" class="social-btn">
+            <a href="https://tesseract.iitmbs.org" target="_blank" rel="noopener noreferrer" title="Website" aria-label="Website" class="social-btn">
               <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" /></svg>
             </a>
             <a href="https://www.instagram.com/tesseract_iitm" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram" class="social-btn">
