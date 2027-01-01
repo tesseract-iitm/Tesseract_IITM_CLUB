@@ -2,7 +2,9 @@ import { prisma, withRetry } from '../../lib/prisma.js';
 import { RoomStore, type BaseRoomState } from '../lib/roomStore.js';
 import { generateRoomCode } from '../lib/gameSchemas.js';
 import { recordGameSessionsBatch } from '../lib/sessionRecorder.js';
+import { logger } from '../../utils/logger.js';
 import { scoreForRank } from './content.js';
+import { normalizePassageText, raceTimeLimitMs, rankRacers } from './rules.js';
 
 export const TYPE_WARS_GAME_ID = 'type-wars';
 const MAX_PLAYERS = 6;
@@ -21,16 +23,26 @@ export interface TypeWarsParticipantView {
   score: number;
 }
 
+type TypeWarsDifficulty = 'EASY' | 'MEDIUM' | 'HARD';
+
+interface TypeWarsPassageState {
+  id: string;
+  text: string;
+  wordCount: number;
+  difficulty: TypeWarsDifficulty;
+}
+
 interface TypeWarsParticipantState extends TypeWarsParticipantView {
   lastProgressAt: number;
   finishedAt: number | null;
   durationSeconds: number | null;
+  disconnectedAt: number;
 }
 
 export interface TypeWarsRoomState extends BaseRoomState {
   raceId: string;
   status: 'LOBBY' | 'COUNTDOWN' | 'RACING' | 'FINISHED' | 'ABORTED';
-  passage: { id: string; text: string; wordCount: number };
+  passage: TypeWarsPassageState;
   participants: Map<string, TypeWarsParticipantState>;
   startedAt: number | null;
   finishTimer: ReturnType<typeof setTimeout> | null;
@@ -47,7 +59,41 @@ export const typeWarsRooms = new RoomStore<TypeWarsRoomState>({
       room.finishTimer = null;
     }
   },
+  isInUse: (room) => Array.from(room.participants.values()).some((participant) => participant.active),
 });
+
+function newParticipant(user: { id: string; name: string; avatar?: string | null }): TypeWarsParticipantState {
+  return {
+    userId: user.id,
+    name: user.name,
+    avatar: user.avatar ?? null,
+    ready: false,
+    charsTyped: 0,
+    // Becomes active when their socket joins the room.
+    active: false,
+    finished: false,
+    wpm: 0,
+    accuracy: 0,
+    rank: null,
+    score: 0,
+    lastProgressAt: 0,
+    finishedAt: null,
+    durationSeconds: null,
+    disconnectedAt: 0,
+  };
+}
+
+function resetParticipant(participant: TypeWarsParticipantState): void {
+  participant.charsTyped = 0;
+  participant.finished = false;
+  participant.finishedAt = null;
+  participant.wpm = 0;
+  participant.accuracy = 0;
+  participant.rank = null;
+  participant.score = 0;
+  participant.lastProgressAt = 0;
+  participant.durationSeconds = null;
+}
 
 function participantView(participant: TypeWarsParticipantState): TypeWarsParticipantView {
   return {
@@ -72,8 +118,11 @@ export function serializeTypeWarsRoom(room: TypeWarsRoomState) {
     status: room.status,
     hostUserId: room.hostUserId,
     startedAt: room.startedAt,
+    // Lets clients time the race without trusting their own clock against ours.
+    elapsedMs: room.status === 'RACING' && room.startedAt ? Date.now() - room.startedAt : null,
+    timeLimitSeconds: Math.round(raceTimeLimitMs(room.passage.text.length) / 1000),
     passage: racing
-      ? room.passage
+      ? { id: room.passage.id, text: room.passage.text, wordCount: room.passage.wordCount }
       : { id: room.passage.id, wordCount: room.passage.wordCount },
     participants: Array.from(room.participants.values()).map(participantView),
   };
@@ -91,24 +140,33 @@ async function createUniqueCode(): Promise<string> {
   throw new Error('ROOM_CODE_COLLISION');
 }
 
+async function pickPassage(
+  difficulty?: TypeWarsDifficulty,
+  excludeId?: string,
+): Promise<TypeWarsPassageState | null> {
+  const candidates = await withRetry(() => prisma.typeWarsPassage.findMany({
+    where: { active: true, ...(difficulty ? { difficulty } : {}) },
+    select: { id: true },
+  }));
+  const fresh = candidates.filter((candidate) => candidate.id !== excludeId);
+  const pool = fresh.length > 0 ? fresh : candidates;
+  if (pool.length === 0) return null;
+
+  const { id } = pool[Math.floor(Math.random() * pool.length)];
+  const passage = await withRetry(() => prisma.typeWarsPassage.findUnique({
+    where: { id },
+    select: { id: true, text: true, wordCount: true, difficulty: true },
+  }));
+  return passage && { ...passage, text: normalizePassageText(passage.text) };
+}
+
 export async function createTypeWarsRoom(input: {
   host: { id: string; name: string; avatar?: string | null };
-  difficulty?: 'EASY' | 'MEDIUM' | 'HARD';
+  difficulty?: TypeWarsDifficulty;
 }) {
-  const passages = await withRetry(() => prisma.typeWarsPassage.findMany({
-    where: {
-      active: true,
-      ...(input.difficulty ? { difficulty: input.difficulty } : {}),
-    },
-    select: { id: true, text: true, wordCount: true },
-    take: 50,
-  }));
+  const passage = await pickPassage(input.difficulty);
+  if (!passage) throw new Error('NO_PASSAGES');
 
-  if (passages.length === 0) {
-    throw new Error('NO_PASSAGES');
-  }
-
-  const passage = passages[Math.floor(Math.random() * passages.length)];
   const code = await createUniqueCode();
   const race = await withRetry(() => prisma.typeWarsRace.create({
     data: {
@@ -134,24 +192,7 @@ export async function createTypeWarsRoom(input: {
     startedAt: null,
     finishTimer: null,
     sessionsRecorded: false,
-    participants: new Map([
-      [input.host.id, {
-        userId: input.host.id,
-        name: input.host.name,
-        avatar: input.host.avatar ?? null,
-        ready: false,
-        charsTyped: 0,
-        active: true,
-        finished: false,
-        wpm: 0,
-        accuracy: 0,
-        rank: null,
-        score: 0,
-        lastProgressAt: 0,
-        finishedAt: null,
-        durationSeconds: null,
-      }],
-    ]),
+    participants: new Map([[input.host.id, newParticipant(input.host)]]),
   };
 
   typeWarsRooms.set(race.code, room);
@@ -166,7 +207,7 @@ export async function getOrLoadTypeWarsRoom(code: string): Promise<TypeWarsRoomS
   const race = await withRetry(() => prisma.typeWarsRace.findUnique({
     where: { code: normalizedCode },
     include: {
-      passage: { select: { id: true, text: true, wordCount: true } },
+      passage: { select: { id: true, text: true, wordCount: true, difficulty: true } },
       participants: {
         include: {
           user: { select: { id: true, name: true, avatar: true } },
@@ -177,6 +218,16 @@ export async function getOrLoadTypeWarsRoom(code: string): Promise<TypeWarsRoomS
 
   if (!race) return null;
 
+  // Another request may have loaded the room while we waited on the DB.
+  const loadedMeanwhile = typeWarsRooms.get(normalizedCode);
+  if (loadedMeanwhile) return loadedMeanwhile;
+
+  // A race that was running when the process stopped has lost its timer and
+  // progress, so it goes back to the lobby to be started again.
+  const interrupted = race.status === 'COUNTDOWN' || race.status === 'RACING';
+  const raceFinished = race.status === 'FINISHED';
+  const passage = { ...race.passage, text: normalizePassageText(race.passage.text) };
+
   const room: TypeWarsRoomState = {
     code: race.code,
     gameId: TYPE_WARS_GAME_ID,
@@ -184,29 +235,23 @@ export async function getOrLoadTypeWarsRoom(code: string): Promise<TypeWarsRoomS
     createdAt: race.createdAt.getTime(),
     lastActivityAt: Date.now(),
     raceId: race.id,
-    status: race.status,
-    passage: race.passage,
-    startedAt: race.startedAt?.getTime() ?? null,
+    status: interrupted ? 'LOBBY' : race.status,
+    passage,
+    startedAt: raceFinished ? race.startedAt?.getTime() ?? null : null,
     finishTimer: null,
-    sessionsRecorded: race.status === 'FINISHED',
+    sessionsRecorded: raceFinished,
     participants: new Map(race.participants.map((entry) => {
-      const finishedAt = entry.finishedAt?.getTime() ?? null;
-      return [entry.userId, {
-        userId: entry.userId,
-        name: entry.user.name,
-        avatar: entry.user.avatar,
-        ready: false,
-        charsTyped: finishedAt ? race.passage.text.length : 0,
-        active: false,
-        finished: Boolean(finishedAt),
-        wpm: entry.wpm,
-        accuracy: entry.accuracy,
-        rank: entry.rank,
-        score: entry.rank ? scoreForRank(entry.wpm, entry.rank) : 0,
-        lastProgressAt: 0,
-        finishedAt,
-        durationSeconds: null,
-      }];
+      const participant = newParticipant(entry.user);
+      if (raceFinished && entry.finishedAt) {
+        participant.charsTyped = passage.text.length;
+        participant.finished = true;
+        participant.finishedAt = entry.finishedAt.getTime();
+        participant.wpm = entry.wpm;
+        participant.accuracy = entry.accuracy;
+        participant.rank = entry.rank;
+        participant.score = scoreForRank(entry.wpm, entry.rank);
+      }
+      return [entry.userId, participant];
     })),
   };
 
@@ -220,41 +265,48 @@ export async function joinTypeWarsRoom(input: {
 }): Promise<TypeWarsRoomState> {
   const room = await getOrLoadTypeWarsRoom(input.code);
   if (!room) throw new Error('ROOM_NOT_FOUND');
-  if (room.status !== 'LOBBY') throw new Error('ROOM_ALREADY_STARTED');
-  if (!room.participants.has(input.user.id) && room.participants.size >= MAX_PLAYERS) {
-    throw new Error('ROOM_FULL');
-  }
+  if (room.status === 'ABORTED') throw new Error('ROOM_CLOSED');
 
+  // Existing racers may come back at any point, e.g. after a refresh mid-race.
   if (!room.participants.has(input.user.id)) {
-    await withRetry(() => prisma.typeWarsParticipant.create({
-      data: { raceId: room.raceId, userId: input.user.id },
-      select: { id: true },
-    }));
-    room.participants.set(input.user.id, {
-      userId: input.user.id,
-      name: input.user.name,
-      avatar: input.user.avatar ?? null,
-      ready: false,
-      charsTyped: 0,
-      active: true,
-      finished: false,
-      wpm: 0,
-      accuracy: 0,
-      rank: null,
-      score: 0,
-      lastProgressAt: 0,
-      finishedAt: null,
-      durationSeconds: null,
-    });
+    if (room.status !== 'LOBBY') throw new Error('ROOM_ALREADY_STARTED');
+    if (room.participants.size >= MAX_PLAYERS) {
+      const absent = Array.from(room.participants.values()).find((p) => !p.active && p.disconnectedAt > 0);
+      if (!absent) throw new Error('ROOM_FULL');
+      await removeTypeWarsParticipants(room, [absent.userId]);
+      return joinTypeWarsRoom(input);
+    }
+    // Take the seat before waiting on the DB so simultaneous joins cannot
+    // overfill the room or insert the same racer twice.
+    room.participants.set(input.user.id, newParticipant(input.user));
+    try {
+      await withRetry(() => prisma.typeWarsParticipant.upsert({
+        where: { raceId_userId: { raceId: room.raceId, userId: input.user.id } },
+        create: { raceId: room.raceId, userId: input.user.id },
+        update: {},
+        select: { id: true },
+      }));
+    } catch (error) {
+      room.participants.delete(input.user.id);
+      throw error;
+    }
   }
 
   typeWarsRooms.touch(room.code);
   return room;
 }
 
+export async function removeTypeWarsParticipants(room: TypeWarsRoomState, userIds: string[]): Promise<void> {
+  if (userIds.length === 0) return;
+  for (const userId of userIds) room.participants.delete(userId);
+  await withRetry(() => prisma.typeWarsParticipant.deleteMany({
+    where: { raceId: room.raceId, userId: { in: userIds } },
+  }));
+}
+
 export function finalizeTypeWarsRoom(room: TypeWarsRoomState): Promise<void> {
-  if (room.status === 'FINISHED') return Promise.resolve();
   if (room.finalizingPromise) return room.finalizingPromise;
+  if (room.status === 'FINISHED') return Promise.resolve();
   room.finalizingPromise = doFinalizeTypeWarsRoom(room);
   return room.finalizingPromise;
 }
@@ -267,98 +319,81 @@ async function doFinalizeTypeWarsRoom(room: TypeWarsRoomState): Promise<void> {
     room.finishTimer = null;
   }
 
-  const ranked = Array.from(room.participants.values())
-    .map((participant) => ({
-      ...participant,
-      finishedAt: participant.finishedAt ?? Number.MAX_SAFE_INTEGER,
-    }))
-    .sort((a, b) => a.finishedAt - b.finishedAt || b.wpm - a.wpm);
+  const participants = Array.from(room.participants.values());
+  const ranks = rankRacers(participants);
+  for (const participant of participants) {
+    participant.rank = ranks.get(participant.userId) ?? null;
+    participant.score = scoreForRank(participant.wpm, participant.rank);
+  }
 
-  ranked.forEach((participant, index) => {
-    const live = room.participants.get(participant.userId);
-    if (!live) return;
-    live.finished = true;
-    live.rank = index + 1;
-    live.score = scoreForRank(live.wpm, live.rank);
-  });
-
-  await withRetry(() => prisma.$transaction([
-    prisma.typeWarsRace.update({
-      where: { id: room.raceId },
-      data: { status: 'FINISHED', endedAt: new Date() },
-    }),
-    ...Array.from(room.participants.values()).map((participant) => prisma.typeWarsParticipant.update({
-      where: {
-        raceId_userId: { raceId: room.raceId, userId: participant.userId },
-      },
-      data: {
-        wpm: participant.wpm,
-        accuracy: participant.accuracy,
-        rank: participant.rank,
-        finishedAt: participant.finishedAt ? new Date(participant.finishedAt) : null,
-      },
-    })),
-  ]));
+  try {
+    await withRetry(() => prisma.$transaction([
+      prisma.typeWarsRace.update({
+        where: { id: room.raceId },
+        data: { status: 'FINISHED', endedAt: new Date() },
+      }),
+      ...participants.map((participant) => prisma.typeWarsParticipant.updateMany({
+        where: { raceId: room.raceId, userId: participant.userId },
+        data: {
+          wpm: participant.wpm,
+          accuracy: participant.accuracy,
+          rank: participant.rank,
+          finishedAt: participant.finishedAt ? new Date(participant.finishedAt) : null,
+        },
+      })),
+    ]));
+  } catch (error) {
+    // Racers still get their results and leaderboard entry below.
+    logger.error('Failed to save Type Wars race results', {
+      code: room.code,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 
   if (!room.sessionsRecorded) {
     room.sessionsRecorded = true;
-    await recordGameSessionsBatch(Array.from(room.participants.values()).map((participant) => ({
-      gameId: TYPE_WARS_GAME_ID,
-      userId: participant.userId,
-      score: participant.score,
-      durationSeconds: participant.durationSeconds,
-    })));
+    // Only completed runs count towards the leaderboard.
+    await recordGameSessionsBatch(participants
+      .filter((participant) => participant.finished)
+      .map((participant) => ({
+        gameId: TYPE_WARS_GAME_ID,
+        userId: participant.userId,
+        score: participant.score,
+        durationSeconds: participant.durationSeconds,
+      })));
   }
 }
 
-export function markTypeWarsParticipantActive(room: TypeWarsRoomState, userId: string, active: boolean): void {
-  const participant = room.participants.get(userId);
-  if (participant) {
-    participant.active = active;
-    room.lastActivityAt = Date.now();
-  }
+export function beginTypeWarsRace(room: TypeWarsRoomState): void {
+  room.status = 'RACING';
+  room.startedAt = Date.now();
+  room.lastActivityAt = room.startedAt;
+  for (const participant of room.participants.values()) resetParticipant(participant);
 }
 
+/** Puts a finished room back in the lobby with a new passage. Returns false if it is not finished. */
 export async function resetTypeWarsRoom(
   room: TypeWarsRoomState,
-  difficulty?: 'EASY' | 'MEDIUM' | 'HARD',
-): Promise<TypeWarsRoomState> {
-  const passages = await withRetry(() => prisma.typeWarsPassage.findMany({
-    where: {
-      active: true,
-      ...(difficulty ? { difficulty } : {}),
-    },
-    select: { id: true, text: true, wordCount: true },
-    take: 50,
-  }));
+  difficulty?: TypeWarsDifficulty,
+): Promise<boolean> {
+  // Results must be saved before the scores they are built from are cleared.
+  await room.finalizingPromise;
+  const nextPassage = await pickPassage(difficulty ?? room.passage.difficulty, room.passage.id);
+  if (room.status !== 'FINISHED') return false;
 
-  if (passages.length > 0) {
-    const nextPassage = passages[Math.floor(Math.random() * passages.length)];
-    room.passage = nextPassage;
-  }
-
+  if (nextPassage) room.passage = nextPassage;
   room.status = 'LOBBY';
   room.startedAt = null;
   room.sessionsRecorded = false;
   room.finalizingPromise = undefined;
-  if (room.finishTimer) {
-    clearTimeout(room.finishTimer);
-    room.finishTimer = null;
-  }
-
+  room.lastActivityAt = Date.now();
   for (const participant of room.participants.values()) {
     participant.ready = false;
-    participant.finished = false;
-    participant.finishedAt = null;
-    participant.charsTyped = 0;
-    participant.wpm = 0;
-    participant.accuracy = 0;
-    participant.rank = null;
-    participant.score = 0;
-    participant.lastProgressAt = 0;
-    participant.durationSeconds = null;
+    resetParticipant(participant);
   }
 
+  const gone = Array.from(room.participants.values()).filter((p) => !p.active).map((p) => p.userId);
+  await removeTypeWarsParticipants(room, gone);
   await withRetry(() => prisma.typeWarsRace.update({
     where: { id: room.raceId },
     data: {
@@ -369,9 +404,5 @@ export async function resetTypeWarsRoom(
     },
     select: { id: true },
   }));
-
-  room.lastActivityAt = Date.now();
-  typeWarsRooms.touch(room.code);
-  return room;
+  return true;
 }
-

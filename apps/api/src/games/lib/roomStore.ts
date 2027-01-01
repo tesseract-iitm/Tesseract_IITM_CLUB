@@ -24,6 +24,8 @@ export interface RoomStoreOptions<T extends BaseRoomState = BaseRoomState> {
    * state to the DB. Errors are caught and logged.
    */
   onEvict?: (room: T) => void | Promise<void>;
+  /** Rooms for which this returns true are never swept as idle. */
+  isInUse?: (room: T) => boolean;
 }
 
 export class RoomStore<T extends BaseRoomState> {
@@ -32,6 +34,7 @@ export class RoomStore<T extends BaseRoomState> {
   readonly maxPlayersPerRoom: number;
   readonly idleTtlMs: number;
   private readonly onEvict: ((room: T) => void | Promise<void>) | undefined;
+  private readonly isInUse: ((room: T) => boolean) | undefined;
   private rooms = new Map<string, T>();
   private sweepHandle: ReturnType<typeof setInterval> | null = null;
 
@@ -41,6 +44,7 @@ export class RoomStore<T extends BaseRoomState> {
     this.maxPlayersPerRoom = options.maxPlayersPerRoom ?? 16;
     this.idleTtlMs = options.idleTtlMs ?? 10 * 60 * 1000;
     this.onEvict = options.onEvict;
+    this.isInUse = options.isInUse;
 
     this.sweepHandle = setInterval(() => this.sweepIdle(), Math.min(this.idleTtlMs, 60_000));
     this.sweepHandle.unref?.();
@@ -129,7 +133,7 @@ export class RoomStore<T extends BaseRoomState> {
   private sweepIdle(aggressive = false): void {
     const cutoff = Date.now() - (aggressive ? this.idleTtlMs / 2 : this.idleTtlMs);
     for (const [code, room] of this.rooms) {
-      if (room.lastActivityAt < cutoff) {
+      if (room.lastActivityAt < cutoff && !this.isInUse?.(room)) {
         this.rooms.delete(code);
         logger.info('Game room evicted (idle)', { gameId: this.gameId, code });
         this.runEvict(room);

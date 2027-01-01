@@ -80,6 +80,9 @@ router.post('/rooms/:code/join', gameAuth, async (req: Request, res: Response) =
     if (error instanceof Error && error.message === 'ROOM_ALREADY_STARTED') {
       return ApiResponse.conflict(res, 'Race already started');
     }
+    if (error instanceof Error && error.message === 'ROOM_CLOSED') {
+      return ApiResponse.conflict(res, 'This room has been closed');
+    }
     logger.error('Failed to join Type Wars room', {
       code: req.params.code,
       error: error instanceof Error ? error.message : String(error),

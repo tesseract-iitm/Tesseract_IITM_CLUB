@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { sanitizeText } from '../../utils/sanitize.js';
 import { clampWpm, wpmSanityCap } from '../lib/gameSchemas.js';
 import { logger } from '../../utils/logger.js';
+import { normalizePassageText } from './rules.js';
 
 export const typeWarsDifficultySchema = z.enum(['EASY', 'MEDIUM', 'HARD']);
 
@@ -31,7 +32,7 @@ export function countWords(text: string): number {
 }
 
 export function cleanPassageInput(input: z.infer<typeof passageInputSchema>) {
-  const text = sanitizeText(input.text).trim();
+  const text = normalizePassageText(sanitizeText(input.text));
   return {
     text,
     category: input.category ? sanitizeText(input.category).trim() || null : null,
@@ -70,7 +71,8 @@ export function computeTypingStats(input: {
   };
 }
 
-export function scoreForRank(wpm: number, rank: number): number {
+export function scoreForRank(wpm: number, rank: number | null): number {
+  if (rank === null || wpm <= 0) return 0;
   const podiumBonus = rank === 1 ? 200 : rank === 2 ? 100 : rank === 3 ? 50 : 0;
-  return Math.max(0, wpm * 10 + podiumBonus);
+  return wpm * 10 + podiumBonus;
 }
