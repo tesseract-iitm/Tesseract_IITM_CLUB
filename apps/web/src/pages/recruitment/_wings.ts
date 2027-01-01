@@ -184,7 +184,7 @@ export const WING_CATALOG: Wing[] = [
       'The WebOps Wing powers Tesseract’s digital infrastructure. It builds and maintains the official website, custom tournament microsites, automated registration engines, and internal community tools.',
     positions: ['WebOps Head', 'WebOps Co-Head', 'Frontend / Backend Dev', 'UI/UX Designer'],
     duties: [
-      'Builds and maintains the official Tesseract website (tesseractiitm.in).',
+      'Builds and maintains the official Tesseract website (tesseract.iitmbs.org).',
       'Develops event registration portals and tournament microsites.',
       'Builds automation bots, Discord integrations, and internal society tools.',
       'Open to frontend, backend, fullstack, UI/UX, or automation enthusiasts.',

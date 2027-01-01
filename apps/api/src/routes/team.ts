@@ -74,10 +74,10 @@ const normalizeExplicitOverride = (value?: string): string => {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+// Used by public routes, so it must never include the user's email or phone.
 const teamMemberUserSelect = {
   id: true,
   name: true,
-  email: true,
   avatar: true,
   bio: true,
   githubUrl: true,
@@ -205,19 +205,7 @@ teamRouter.get('/', async (req: Request, res: Response) => {
       : await prisma.teamMember.findMany({
           where,
           include: {
-            user: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-                avatar: true,
-                bio: true,
-                githubUrl: true,
-                linkedinUrl: true,
-                twitterUrl: true,
-                websiteUrl: true,
-              },
-            },
+            user: { select: teamMemberUserSelect },
           },
           orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
         });

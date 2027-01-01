@@ -141,7 +141,14 @@ export default function AdminTeam() {
     setLinkingUserId(member.userId || null);
     // Store user info if linked (will show name/email in the UI)
     if (member.userId && member.user) {
-      setLinkedUserInfo(member.user);
+      const { user } = member;
+      setLinkedUserInfo({ ...user, email: '' });
+      // The public team API leaves out the email, so read it from the admin-only one.
+      if (token) {
+        api.getUser(user.id, token)
+          .then(({ email }) => setLinkedUserInfo((prev) => (prev?.id === user.id ? { ...prev, email } : prev)))
+          .catch(() => { /* the panel still works without the email */ });
+      }
     } else if (member.userId) {
       setLinkedUserInfo({ id: member.userId, name: 'Linked User', email: '' });
     } else {

@@ -15,7 +15,7 @@ export const redirectsRouter = Router();
 // never resolve anyway; rejecting them keeps the admin UI honest) or API/infra paths.
 const RESERVED_SLUGS = new Set([
   // Top-level SPA routes (apps/web/src/App.tsx)
-  'about', 'achievements', 'admin', 'announcements', 'auth', 'dashboard',
+  'about', 'achievements', 'admin', 'announcements', 'auth', 'code-of-conduct', 'dashboard',
   'events', 'games', 'join', 'join-us', 'leaderboard', 'members', 'onboarding',
   'polls', 'privacy-policy', 'recruitment', 'signin', 'signup', 'team', 'verify',
   // API / infra / crawler paths

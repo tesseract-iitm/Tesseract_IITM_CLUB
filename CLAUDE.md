@@ -302,7 +302,7 @@ Public:
 - `/games`, `/games/:id`, `/leaderboard`
 - `/signin`, `/signup` (alias), `/auth/callback`, `/onboarding`
 - `/verify`, `/verify/:certId`
-- `/privacy-policy`, `/join-us`
+- `/code-of-conduct` (`/privacy-policy` redirects here), `/join-us`
 - `/polls/:slug`
 
 Protected (USER):

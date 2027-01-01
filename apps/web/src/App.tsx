@@ -116,7 +116,7 @@ const AnnouncementDetailPage = lazy(() => import('@/pages/AnnouncementDetailPage
 const SignInPage             = lazy(() => import('@/pages/SignInPage'));
 const AuthCallbackPage       = lazy(() => import('@/pages/AuthCallbackPage'));
 const OnboardingPage         = lazy(() => import('@/pages/OnboardingPage'));
-const PrivacyPolicyPage      = lazy(() => import('@/pages/PrivacyPolicyPage'));
+const CodeOfConductPage      = lazy(() => import('@/pages/CodeOfConductPage'));
 const PartnerPage            = lazy(() => import('@/pages/PartnerPage'));
 const VerifyCertificatePage  = lazy(() => import('@/pages/VerifyCertificatePage'));
 const JoinPage               = lazy(() => import('@/pages/JoinPage'));
@@ -213,7 +213,8 @@ function App() {
                 <Route path="/onboarding"    element={wrap(<OnboardingPage />)} />
                 <Route path="/verify"        element={wrap(<VerifyCertificatePage />)} />
                 <Route path="/verify/:certId" element={wrap(<VerifyCertificatePage />)} />
-                <Route path="/privacy-policy" element={wrap(<PrivacyPolicyPage />)} />
+                <Route path="/code-of-conduct" element={wrap(<CodeOfConductPage />)} />
+                <Route path="/privacy-policy" element={<Navigate to="/code-of-conduct" replace />} />
                 <Route path="/partner-with-us" element={wrap(<PartnerPage />)} />
                 <Route path="/recruitment"   element={<StaticRecruitmentRedirect />} />
                 <Route path="/join"          element={wrap(<JoinPage />)} />

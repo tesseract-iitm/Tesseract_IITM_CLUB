@@ -144,8 +144,8 @@ export default function SignInPage() {
           </Brackets>
 
           <p className="lb-mono text-[10px] mt-2" style={{ color: 'var(--fg-mute)', letterSpacing: '0.08em' }}>
-            // by signing in you agree to{' '}
-            <Link to="/privacy-policy" style={{ color: 'var(--c-yellow)', textDecoration: 'underline' }}>privacy.policy</Link>
+            // by signing in you agree to the{' '}
+            <Link to="/code-of-conduct" style={{ color: 'var(--c-yellow)', textDecoration: 'underline' }}>code.of.conduct</Link>
           </p>
         </div>
       </section>
