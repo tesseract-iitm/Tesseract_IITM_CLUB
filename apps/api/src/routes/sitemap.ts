@@ -78,6 +78,7 @@ sitemapRouter.get('/', async (_req: Request, res: Response) => {
       { path: '/team', priority: '0.7', changefreq: 'monthly' },
       { path: '/join-us', priority: '0.8', changefreq: 'weekly' },
       { path: '/partner-with-us', priority: '0.7', changefreq: 'monthly' },
+      { path: '/code-of-conduct', priority: '0.3', changefreq: 'yearly' },
       { path: '/recruitment', priority: '0.8', changefreq: 'weekly' },
       { path: '/join-our-network', priority: '0.7', changefreq: 'weekly' },
     ];

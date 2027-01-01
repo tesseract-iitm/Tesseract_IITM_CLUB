@@ -13,7 +13,9 @@ Allow: /announcements/
 Allow: /team
 Allow: /network
 Allow: /network/
-Allow: /join-us\nAllow: /contact\nAllow: /privacy-policy
+Allow: /join-us
+Allow: /contact
+Allow: /code-of-conduct
 
 # Disallow admin and dashboard areas from indexing
 Disallow: /admin

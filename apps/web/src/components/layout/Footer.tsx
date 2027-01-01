@@ -171,7 +171,7 @@ const socialsData = [
     ),
   },
   {
-    href: 'mailto:24f3000984@ds.study.iitm.ac.in',
+    href: 'mailto:esports.club@study.iitm.ac.in',
     label: 'Mail',
     brand: 'mail' as const,
     // Pixel-perfect gamified vector wireframe for Case B
@@ -242,7 +242,7 @@ export function Footer() {
               {/* Served as a static page outside the SPA — needs a real navigation. */}
               <a href="/recruitment">Recruitment</a>
               <Link to="/verify">Verify Certificate</Link>
-              <Link to="/privacy-policy">Privacy Policy</Link>
+              <Link to="/code-of-conduct">Code of Conduct</Link>
             </div>
             <div className="tf-col">
               <h4>CORE</h4>
