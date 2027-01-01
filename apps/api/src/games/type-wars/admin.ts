@@ -124,11 +124,11 @@ adminRouter.patch('/passages/:id', async (req: Request, res: Response) => {
     const parsed = passagePatchSchema.safeParse(req.body || {});
     if (!parsed.success) return validationError(res, parsed.error);
 
+    const cleaned = parsed.data.text !== undefined
+      ? cleanPassageInput({ text: parsed.data.text, difficulty: parsed.data.difficulty ?? 'MEDIUM' })
+      : null;
     const data = {
-      ...(parsed.data.text !== undefined ? { text: parsed.data.text, wordCount: cleanPassageInput({
-        text: parsed.data.text,
-        difficulty: parsed.data.difficulty ?? 'MEDIUM',
-      }).wordCount } : {}),
+      ...(cleaned ? { text: cleaned.text, wordCount: cleaned.wordCount } : {}),
       ...(parsed.data.category !== undefined ? { category: parsed.data.category?.trim() || null } : {}),
       ...(parsed.data.source !== undefined ? { source: parsed.data.source?.trim() || null } : {}),
       ...(parsed.data.difficulty !== undefined ? { difficulty: parsed.data.difficulty } : {}),
@@ -154,6 +154,10 @@ adminRouter.delete('/passages/:id', async (req: Request, res: Response) => {
   try {
     const user = authUser(req, res);
     if (!user) return undefined;
+    const races = await withRetry(() => prisma.typeWarsRace.count({ where: { passageId: req.params.id } }));
+    if (races > 0) {
+      return ApiResponse.conflict(res, 'This passage was used in past races, so it cannot be deleted. Turn off Active to stop using it.');
+    }
     await withRetry(() => prisma.typeWarsPassage.delete({ where: { id: req.params.id } }));
     await auditLog(user.id, 'type-wars.passage.delete', 'game_content', req.params.id, { gameId: 'type-wars' });
     return ApiResponse.noContent(res);

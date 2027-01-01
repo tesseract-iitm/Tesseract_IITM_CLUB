@@ -246,6 +246,8 @@ export interface TypeWarsRoom {
   status: GameRoomStatus;
   hostUserId: string;
   startedAt?: number | null;
+  elapsedMs?: number | null;
+  timeLimitSeconds?: number;
   passage?: { id: string; text?: string; wordCount: number };
   participants: GameParticipant[];
 }
@@ -2494,7 +2496,7 @@ export const api = {
     request<{ room: SmashKartRoom }>(`/games/smash-kart/rooms/${encodeURIComponent(code)}`, { token }),
 
   createTypeWarsRoom: (token: string, data?: { passageDifficulty?: GameDifficulty }) =>
-    request<{ code: string; passage: { id: string; text: string; wordCount: number }; room: TypeWarsRoom }>('/games/type-wars/rooms', { method: 'POST', body: JSON.stringify(data ?? {}), token }),
+    request<{ code: string; passage: { id: string; wordCount: number }; room: TypeWarsRoom }>('/games/type-wars/rooms', { method: 'POST', body: JSON.stringify(data ?? {}), token }),
   joinTypeWarsRoom: (code: string, token: string) =>
     request<{ room: TypeWarsRoom }>(`/games/type-wars/rooms/${encodeURIComponent(code)}/join`, { method: 'POST', token }),
   getTypeWarsRoom: (code: string, token: string) =>

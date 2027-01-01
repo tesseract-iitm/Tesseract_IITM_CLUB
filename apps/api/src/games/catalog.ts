@@ -59,8 +59,8 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     rules: [
       'Short duel rounds',
       'Accuracy and speed both matter',
-      'Best of three determines winner',
-      'Lag compensation is server-side',
+      'Highest words-per-minute wins',
+      'Speed is measured on the server',
     ],
   },
 ];
